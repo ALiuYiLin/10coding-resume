@@ -34,6 +34,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '编辑器', layout: 'blank' },
   },
   {
+    path: '/share/:token',
+    name: 'share',
+    component: () => import('@/views/SharedResumeView.vue'),
+    meta: { title: '分享预览', layout: 'blank' },
+  },
+  {
     path: '/templates',
     name: 'templates',
     component: () => import('@/views/TemplatesView.vue'),

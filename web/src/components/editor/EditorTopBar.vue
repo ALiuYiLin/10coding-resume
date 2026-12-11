@@ -16,6 +16,7 @@ defineProps<{
 const emit = defineEmits<{
   'update:view': [view: EditorView]
   export: []
+  share: []
 }>()
 
 const store = useResumeStore()
@@ -117,8 +118,8 @@ onBeforeUnmount(() => {
         <Redo2 :size="14" />
       </button>
       <span class="divider-v" />
-      <Button variant="secondary" size="sm">分享</Button>
-      <Button variant="secondary" size="sm">预览</Button>
+      <Button variant="secondary" size="sm" @click="emit('share')">分享</Button>
+      <Button variant="secondary" size="sm" @click="emit('update:view', 'preview')">预览</Button>
       <Button size="sm" aria-label="导出 PDF" @click="emit('export')">
         <Download />
         导出 PDF

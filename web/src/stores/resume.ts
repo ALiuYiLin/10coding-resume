@@ -55,6 +55,7 @@ export const useResumeStore = defineStore('resume', {
     hasOverflow: false,
     zoom: 70,
     forceCompact: false,
+    readonly: false,
     sectionOrder: [] as string[],
     hiddenSections: [] as string[],
     design: {
@@ -80,6 +81,7 @@ export const useResumeStore = defineStore('resume', {
 
   actions: {
     load(id: string) {
+      this.readonly = false
       this.id = id || 'resume-chen'
       const raw = globalThis.localStorage?.getItem(draftKey(this.id))
       this.restored = false
@@ -223,6 +225,49 @@ export const useResumeStore = defineStore('resume', {
 
     setZoom(zoom: number) {
       this.zoom = Math.min(150, Math.max(50, Math.round(zoom)))
+    },
+
+    createShareLink(): { url: string; expiresAt: number } {
+      const token = globalThis.crypto?.randomUUID?.() ?? `share-${Date.now()}`
+      const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000
+      const payload = {
+        resume: clone(this.resume),
+        design: { ...this.design },
+        layout: { order: [...this.sectionOrder], hidden: [...this.hiddenSections] },
+        expiresAt,
+      }
+      globalThis.localStorage?.setItem(`resume:share:${token}`, JSON.stringify(payload))
+      const origin = globalThis.location?.origin ?? ''
+      return { url: `${origin}/share/${token}`, expiresAt }
+    },
+
+    loadShare(token: string): 'ok' | 'expired' | 'invalid' {
+      const raw = globalThis.localStorage?.getItem(`resume:share:${token}`)
+      if (!raw) return 'invalid'
+      try {
+        const payload = JSON.parse(raw) as {
+          resume?: EditorResume
+          design?: {
+            font: 'inter' | 'source'
+            layout: 'single' | 'two-col' | 'compact'
+            accent: string
+          }
+          layout?: { order: string[]; hidden: string[] }
+          expiresAt?: number
+        }
+        if (!payload.resume) return 'invalid'
+        if (!payload.expiresAt || payload.expiresAt < Date.now()) return 'expired'
+        this.resume = payload.resume
+        this.design = payload.design ?? this.design
+        this.sectionOrder = payload.layout?.order ?? defaultSectionOrder(payload.resume)
+        this.hiddenSections = payload.layout?.hidden ?? []
+        this.readonly = true
+        this.resetHistory()
+        this.saveState = 'saved'
+        return 'ok'
+      } catch {
+        return 'invalid'
+      }
     },
   },
 })

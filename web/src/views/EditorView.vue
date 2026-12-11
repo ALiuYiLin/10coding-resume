@@ -8,6 +8,7 @@ import ExportDialog from '@/components/ExportDialog.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
+import ShareDialog from '@/components/ShareDialog.vue'
 import EditorTopBar from '@/components/editor/EditorTopBar.vue'
 import {
   buildDocxBlob,
@@ -26,6 +27,7 @@ const router = useRouter()
 const view = ref<EditorView>('edit')
 const activeBlock = ref('experience')
 const dialogOpen = ref(false)
+const shareOpen = ref(false)
 const exporting = ref(false)
 const exportProgress = ref(0)
 const exportStage = ref('')
@@ -154,7 +156,15 @@ async function runExport(payload: ExportPayload): Promise<void> {
   }
 }
 
+function printResume(): void {
+  window.print()
+}
+
 function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && view.value === 'preview') {
+    view.value = 'edit'
+    return
+  }
   const modifier = event.metaKey || event.ctrlKey
   if (!modifier) return
 
@@ -217,6 +227,10 @@ onBeforeRouteLeave(async () => {
   return leave
 })
 
+watch(view, (next) => {
+  if (next === 'preview') store.setZoom(100)
+})
+
 onMounted(() => {
   loadResume(String(route.params.resumeId ?? 'resume-chen'))
   window.addEventListener('keydown', onKeydown)
@@ -234,8 +248,19 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="editor">
-    <EditorTopBar v-model:view="view" @export="dialogOpen = true" />
+  <div class="editor" :class="{ 'editor--preview': view === 'preview' }">
+    <EditorTopBar
+      v-if="view !== 'preview'"
+      v-model:view="view"
+      @export="dialogOpen = true"
+      @share="shareOpen = true"
+    />
+
+    <div v-if="view === 'preview'" class="preview-bar">
+      <span class="mono">只读预览</span>
+      <button type="button" @click="view = 'edit'">退出预览</button>
+      <button type="button" class="preview-print" @click="printResume">打印 / 导出 PDF</button>
+    </div>
 
     <div class="editor-body">
       <EditorBlockPanel v-if="showLeft" v-model:active-block="activeBlock" />
@@ -249,6 +274,8 @@ onBeforeUnmount(() => {
 
       <EditorInspector v-if="showRight" :active-block="activeBlock" />
     </div>
+
+    <ShareDialog :open="shareOpen" @close="shareOpen = false" />
 
     <ExportDialog
       :open="dialogOpen"
@@ -282,6 +309,47 @@ onBeforeUnmount(() => {
   display: flex;
   flex: 1;
   min-height: 0;
+}
+
+.editor--preview :deep(.canvas) {
+  padding-top: 58px;
+}
+
+.preview-bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-panel);
+  box-shadow: 0 8px 24px rgb(20 23 26 / 10%);
+  transform: translateX(-50%);
+}
+
+.preview-bar .mono {
+  color: var(--color-ink-3);
+  font-size: 9px;
+}
+
+.preview-bar button {
+  padding: 4px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-panel-soft);
+  color: var(--color-ink-2);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.preview-bar .preview-print {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
 }
 
 .toast {

@@ -285,6 +285,9 @@ body {
   .left-panel,
   .right-panel,
   .canvas-toolbar,
+  .share-topbar,
+  .preview-bar,
+  .empty-guide,
   .overflow-banner,
   .toast {
     display: none !important;
