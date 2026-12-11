@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { ArrowUpRight, ChevronDown, FileUp, Search, SlidersHorizontal } from '@lucide/vue'
-import { Badge, Button } from '@10coding-resume/components'
+import { ChevronDown, FileUp, Search, SlidersHorizontal } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
-import PaperThumb from '@/components/PaperThumb.vue'
-import {
-  currentTemplate,
-  moreTemplates,
-  type TemplateMock,
-} from '@/data/mock'
+import CurrentTemplateCard from '@/components/templates/CurrentTemplateCard.vue'
+import TemplateGridCard from '@/components/templates/TemplateGridCard.vue'
+import { currentTemplate, moreTemplates, type TemplateMock } from '@/data/mock'
 
 const router = useRouter()
 
@@ -46,15 +43,13 @@ const filteredTemplates = computed(() => {
 
   return moreTemplates.filter((template) => {
     const matchesCategory = matcher(template)
-    const matchesQuery = !keyword || template.name.includes(keyword) || template.tag.includes(keyword)
+    const matchesQuery =
+      !keyword || template.name.includes(keyword) || template.tag.includes(keyword)
     return matchesCategory && matchesQuery
   })
 })
 
 const isCurrent = computed(() => selected.value.id === currentTemplate.id)
-const usesLabel = computed(() => selected.value.uses.toLocaleString('en-US'))
-const passLabel = computed(() => (selected.value.passRate ? `${selected.value.passRate}%` : '—'))
-const pagesLabel = computed(() => (selected.value.pages ? `${selected.value.pages} 页` : '1 页'))
 
 function select(template: TemplateMock): void {
   selected.value = template
@@ -98,52 +93,11 @@ function goEditor(): void {
       </button>
     </div>
 
-    <section class="current">
-      <div class="current-preview">
-        <PaperThumb :layout="selected.layout" :accent="selected.accent" />
-      </div>
-
-      <div class="current-info">
-        <div class="row-between">
-          <div class="badges">
-            <Badge v-if="isCurrent" variant="accent">当前使用</Badge>
-            <Badge>ATS 98 / 100</Badge>
-            <Badge>单页</Badge>
-          </div>
-          <span class="mono updated">更新于 2025.02</span>
-        </div>
-
-        <div class="title-group">
-          <h2>{{ selected.name }}</h2>
-          <p class="template-meta">{{ selected.meta }}</p>
-          <p class="template-desc">{{ selected.description }}</p>
-        </div>
-
-        <div class="metrics">
-          <div class="metric">
-            <span>使用人数</span>
-            <strong>{{ usesLabel }}</strong>
-          </div>
-          <div class="metric">
-            <span>平均过筛</span>
-            <strong>{{ passLabel }}</strong>
-          </div>
-          <div class="metric">
-            <span>页面</span>
-            <strong>{{ pagesLabel }}</strong>
-          </div>
-        </div>
-
-        <div class="actions">
-          <Button @click="goEditor">
-            <ArrowUpRight />
-            继续编辑
-          </Button>
-          <Button variant="secondary">复制为新简历</Button>
-          <Button variant="ghost">与当前对比</Button>
-        </div>
-      </div>
-    </section>
+    <CurrentTemplateCard
+      :template="selected"
+      :is-current="isCurrent"
+      @edit="goEditor"
+    />
 
     <section class="more">
       <div class="section-head">
@@ -161,25 +115,13 @@ function goEditor(): void {
       </div>
 
       <div class="template-grid">
-        <button
+        <TemplateGridCard
           v-for="template in filteredTemplates"
           :key="template.id"
-          type="button"
-          class="template-card"
-          :class="{ 'template-card--selected': selected.id === template.id }"
-          @click="select(template)"
-        >
-          <div class="template-preview">
-            <PaperThumb :layout="template.layout" :accent="template.accent" />
-          </div>
-          <div class="template-foot">
-            <div class="template-name-row">
-              <strong>{{ template.name }}</strong>
-              <span class="mono">{{ template.uses.toLocaleString('en-US') }}</span>
-            </div>
-            <span class="template-tag">{{ template.tag }}</span>
-          </div>
-        </button>
+          :template="template"
+          :selected="selected.id === template.id"
+          @select="select"
+        />
       </div>
 
       <p v-if="filteredTemplates.length === 0" class="empty">没有匹配的模板。</p>
@@ -191,96 +133,6 @@ function goEditor(): void {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.current {
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--color-line);
-  border-radius: 16px;
-  background: var(--color-panel);
-}
-
-.current-preview {
-  display: grid;
-  min-height: 288px;
-  place-items: center;
-  background: var(--color-panel-soft);
-}
-
-.current-info {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  justify-content: space-between;
-  padding: 24px;
-}
-
-.badges {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.updated {
-  font-size: 9px;
-}
-
-.title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.title-group h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.template-meta {
-  margin: 0;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 9px;
-}
-
-.template-desc {
-  max-width: 62ch;
-  margin: 4px 0 0;
-  color: var(--color-ink-2);
-  font-size: 11.5px;
-  line-height: 1.6;
-}
-
-.metrics {
-  display: flex;
-  gap: 28px;
-}
-
-.metric {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.metric span {
-  color: var(--color-ink-3);
-  font-size: 8.5px;
-}
-
-.metric strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.actions {
-  display: flex;
   gap: 8px;
   align-items: center;
 }
@@ -304,58 +156,6 @@ function goEditor(): void {
   margin-top: 14px;
 }
 
-.template-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-panel);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
-
-.template-card:hover,
-.template-card--selected {
-  border-color: var(--color-accent);
-}
-
-.template-preview {
-  display: grid;
-  height: 238px;
-  place-items: center;
-  border-bottom: 1px solid var(--color-line);
-  border-radius: 12px 12px 0 0;
-  background: var(--color-panel-soft);
-}
-
-.template-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-}
-
-.template-name-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.template-name-row strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.template-name-row .mono {
-  font-size: 9px;
-}
-
-.template-tag {
-  color: var(--color-ink-3);
-  font-size: 10px;
-}
-
 .empty {
   margin: 16px 0 0;
   color: var(--color-ink-3);
@@ -363,20 +163,12 @@ function goEditor(): void {
 }
 
 @media (max-width: 1180px) {
-  .current {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-
   .template-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 720px) {
-  .current {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .template-grid {
     grid-template-columns: minmax(0, 1fr);
   }
