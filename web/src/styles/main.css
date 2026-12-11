@@ -303,6 +303,9 @@ body {
   .canvas-toolbar,
   .share-topbar,
   .preview-bar,
+  .panel-toggles,
+  .drawer-backdrop,
+  .drawer,
   .empty-guide,
   .overflow-banner,
   .toast {
