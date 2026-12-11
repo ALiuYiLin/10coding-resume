@@ -12,11 +12,14 @@ import {
   type ResumeBlock,
   paginateBlocks,
 } from '@/lib/resume-pagination'
-import { useResumeStore } from '@/stores'
+import { useResumeStore, type DesignSettings } from '@/stores'
 
 const props = defineProps<{
   resume: EditorResume
   empty?: boolean
+  design?: DesignSettings
+  sectionOrder?: string[]
+  hiddenSections?: string[]
 }>()
 
 const emit = defineEmits<{
@@ -25,32 +28,35 @@ const emit = defineEmits<{
 }>()
 
 const store = useResumeStore()
+const design = computed(() => props.design ?? store.design)
+const sectionOrder = computed(() => props.sectionOrder ?? store.sectionOrder)
+const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSections)
 const PAGE_CONTENT_HEIGHT = 712
 
 const canvasEl = ref<HTMLElement>()
 const measureEl = ref<HTMLElement>()
 const blocks = computed(() =>
   buildResumeBlocks(props.resume, {
-    order: store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(props.resume),
-    hidden: store.hiddenSections,
-    columns: store.design.layout === 'two-col',
+    order: sectionOrder.value.length ? sectionOrder.value : defaultSectionOrder(props.resume),
+    hidden: hiddenSections.value,
+    columns: design.value.layout === 'two-col',
   }),
 )
 const pages = ref<ResumeBlock[][]>([])
 
 const canvasStyle = computed(() => ({
   '--paper-scale': String(
-    store.design.layout === 'compact' || store.forceCompact
+    design.value.layout === 'compact' || store.forceCompact
       ? 0.9
-      : store.design.layout === 'two-col'
+      : design.value.layout === 'two-col'
         ? 0.95
         : 1,
   ),
   '--paper-font':
-    store.design.font === 'source'
+    design.value.font === 'source'
       ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
       : 'var(--font-body)',
-  '--paper-accent': store.design.accent,
+  '--paper-accent': design.value.accent,
 }))
 const overflow = ref(false)
 

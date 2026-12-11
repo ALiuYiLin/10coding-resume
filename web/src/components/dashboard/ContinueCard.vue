@@ -1,16 +1,31 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { ArrowUpRight, TriangleAlert } from '@lucide/vue'
 import { Badge, Button } from '@10coding-resume/components'
 
-const emit = defineEmits<{
-  edit: []
+import type { ResumeMock } from '@/data/mock'
+
+const props = defineProps<{
+  resume?: ResumeMock
 }>()
 
-const metrics = [
-  { label: 'ATS 匹配度', value: '92', unit: '/100', hint: '高于同岗位 78%' },
+const emit = defineEmits<{
+  edit: []
+  preview: []
+  share: []
+}>()
+
+const metrics = computed(() => [
+  {
+    label: 'ATS 匹配度',
+    value: String(Number(props.resume?.score.replace(/\D/g, '')) || 0),
+    unit: '/100',
+    hint: '高于同岗位 78%',
+  },
   { label: '关键词覆盖', value: '18', unit: '/21', hint: '缺 3 个高频词' },
   { label: '内容完整度', value: '6', unit: '/6', hint: '可以直接导出' },
-]
+])
 </script>
 
 <template>
@@ -36,8 +51,8 @@ const metrics = [
       </div>
 
       <div class="continue-title-group">
-        <h2 class="continue-title">陈墨 · 高级前端工程师</h2>
-        <p class="continue-sub">针对「高级前端工程师」岗位优化 · 投递字节跳动、小红书</p>
+        <h2 class="continue-title">{{ props.resume?.title ?? '陈墨 · 高级前端工程师' }}</h2>
+        <p class="continue-sub">{{ props.resume?.note ?? '针对「高级前端工程师」岗位优化' }}</p>
       </div>
 
       <div class="metrics">
@@ -54,7 +69,7 @@ const metrics = [
       <div class="suggest">
         <TriangleAlert :size="14" />
         <span>「项目经历」缺少量化结果，补充 1 条指标可再提升 6 分。</span>
-        <Button variant="link" size="xs" class="px-0">查看</Button>
+        <Button variant="link" size="xs" class="px-0" @click="emit('edit')">查看</Button>
       </div>
 
       <div class="continue-actions">
@@ -62,8 +77,8 @@ const metrics = [
           <ArrowUpRight />
           继续编辑
         </Button>
-        <Button variant="secondary">预览</Button>
-        <Button variant="secondary">分享链接</Button>
+        <Button variant="secondary" @click="emit('preview')">预览</Button>
+        <Button variant="secondary" @click="emit('share')">分享链接</Button>
       </div>
     </div>
   </section>

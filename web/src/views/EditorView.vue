@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
 import AtsPanel from '@/components/editor/AtsPanel.vue'
@@ -18,11 +19,16 @@ import { useEditorUiStore, useResumeStore } from '@/stores'
 const store = useResumeStore()
 const ui = useEditorUiStore()
 const router = useRouter()
+const route = useRoute()
 
 useEditorDraft()
 useEditorLayout()
 useEditorShortcuts()
 useEditorLeaveGuard()
+
+onMounted(() => {
+  if (route.query.preview === '1') ui.setView('preview')
+})
 </script>
 
 <template>

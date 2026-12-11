@@ -1,57 +1,11 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue'
-
-import { CalendarDays, Plus } from '@lucide/vue'
+import { Plus } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
 import KanbanColumn from '@/components/applications/KanbanColumn.vue'
-import {
-  applicationColumns,
-  type ApplicationColumn,
-  type ApplicationColumnKey,
-} from '@/data/mock'
+import { useApplicationsStore } from '@/stores'
 
-const columns = reactive<ApplicationColumn[]>(
-  applicationColumns.map((column) => ({ ...column, items: [...column.items] })),
-)
-
-const totalCount = computed(() =>
-  columns.reduce((total, column) => total + column.items.length, 0),
-)
-
-function countOf(key: ApplicationColumnKey): number {
-  return columns.find((column) => column.key === key)?.items.length ?? 0
-}
-
-const stats = computed(() => {
-  const talking = countOf('talking')
-  const interview = countOf('interview')
-  const offer = countOf('offer')
-  const replied = talking + interview + offer
-  return [
-    { label: '已投递', value: String(countOf('applied')), unit: '个岗位' },
-    { label: '沟通中', value: String(talking), unit: '个' },
-    { label: '面试', value: String(interview), unit: '场' },
-    { label: 'Offer', value: String(offer), unit: '个' },
-    {
-      label: '平均回复率',
-      value: String(totalCount.value ? Math.round((replied / totalCount.value) * 100) : 0),
-      unit: '%',
-    },
-  ]
-})
-
-function addJob(column: ApplicationColumn): void {
-  column.items.push({
-    id: `${column.key}-new-${Date.now()}`,
-    company: '新岗位',
-    initial: '新',
-    role: '待补充职位名称',
-    source: '手动添加',
-    ats: 'ATS —',
-    time: '刚刚',
-  })
-}
+const store = useApplicationsStore()
 </script>
 
 <template>
@@ -60,17 +14,13 @@ function addJob(column: ApplicationColumn): void {
       <div>
         <h1 class="page-title">投递进度</h1>
         <p class="page-sub">
-          {{ totalCount }} 个岗位在跟进 · {{ countOf('talking') }} 个沟通中 ·
-          {{ countOf('interview') }} 场面试
+          {{ store.totalCount }} 个岗位在跟进 · {{ store.countOf('talking') }} 个沟通中 ·
+          {{ store.countOf('interview') }} 场面试
         </p>
       </div>
 
       <div class="page-actions">
-        <Button variant="secondary">
-          <CalendarDays />
-          日历视图
-        </Button>
-        <Button>
+        <Button @click="store.addJob('applied')">
           <Plus />
           记录投递
         </Button>
@@ -79,7 +29,7 @@ function addJob(column: ApplicationColumn): void {
 
     <section class="stats">
       <div class="stat-group">
-        <div v-for="item in stats" :key="item.label" class="stat">
+        <div v-for="item in store.stats" :key="item.label" class="stat">
           <span class="stat-label">{{ item.label }}</span>
           <div class="stat-value">
             <strong>{{ item.value }}</strong>
@@ -92,10 +42,9 @@ function addJob(column: ApplicationColumn): void {
 
     <section class="board">
       <KanbanColumn
-        v-for="column in columns"
+        v-for="column in store.columns"
         :key="column.key"
-        :column="column"
-        @add="addJob"
+        :column-key="column.key"
       />
     </section>
   </div>

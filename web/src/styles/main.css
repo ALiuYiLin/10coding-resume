@@ -95,33 +95,6 @@ body {
   align-items: center;
 }
 
-/* ---------- 搜索框 ---------- */
-.search {
-  display: flex;
-  width: 210px;
-  height: 36px;
-  gap: 8px;
-  align-items: center;
-  padding: 0 11px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  background: var(--color-panel);
-  color: var(--color-ink-3);
-}
-
-.search input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 12px;
-}
-
-.search input::placeholder {
-  color: var(--color-ink-3);
-}
-
 .divider-v {
   width: 1px;
   height: 18px;
@@ -197,10 +170,6 @@ body {
 @media (max-width: 860px) {
   .page {
     padding: 18px 14px 28px;
-  }
-
-  .search {
-    width: 100%;
   }
 }
 

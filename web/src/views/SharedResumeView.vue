@@ -1,21 +1,25 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 
 import { ArrowLeft, Printer } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 import { useRoute, useRouter } from 'vue-router'
 
 import EditorPaper from '@/components/editor/EditorPaper.vue'
-import { useResumeStore } from '@/stores'
+import { useSharedResumeStore } from '@/stores'
 
-const store = useResumeStore()
+const shared = useSharedResumeStore()
 const route = useRoute()
 const router = useRouter()
 
-const status = ref<'loading' | 'ok' | 'expired' | 'invalid'>('loading')
+const resume = computed(() => shared.snapshot?.resume)
 
 onMounted(() => {
-  status.value = store.loadShare(String(route.params.token ?? ''))
+  shared.load(String(route.params.token ?? ''))
+})
+
+onBeforeUnmount(() => {
+  shared.reset()
 })
 
 function print(): void {
@@ -39,16 +43,21 @@ function print(): void {
       </Button>
     </header>
 
-    <main v-if="status === 'ok'" class="share-body">
-      <EditorPaper :resume="store.resume" />
+    <main v-if="shared.status === 'ok' && resume" class="share-body">
+      <EditorPaper
+        :resume="resume"
+        :design="shared.snapshot?.design"
+        :section-order="shared.snapshot?.sectionOrder"
+        :hidden-sections="shared.snapshot?.hiddenSections"
+      />
     </main>
 
-    <main v-else-if="status === 'expired'" class="share-empty">
+    <main v-else-if="shared.status === 'expired'" class="share-empty">
       <h1>链接已失效</h1>
       <p>分享链接有效期为 7 天，请让简历所有者重新生成。</p>
     </main>
 
-    <main v-else-if="status === 'invalid'" class="share-empty">
+    <main v-else-if="shared.status === 'invalid'" class="share-empty">
       <h1>链接无效</h1>
       <p>找不到这份分享，链接可能已被删除或地址不完整。</p>
     </main>

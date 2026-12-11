@@ -1,41 +1,25 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
-import { Plus, Search, SlidersHorizontal } from '@lucide/vue'
-import { Button, Chip, ResumeCard } from '@10coding-resume/components'
+import { Plus } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
-import { moreTemplates, resumes, type ResumeStatus } from '@/data/mock'
+import ResumeFilter from '@/components/dashboard/ResumeFilter.vue'
+import ResumeGrid from '@/components/dashboard/ResumeGrid.vue'
+import SearchField from '@/components/SearchField.vue'
+import { useResumesStore } from '@/stores'
 
-const templateTotal = moreTemplates.length + 1
-
+const store = useResumesStore()
 const router = useRouter()
 
-const query = ref('')
-const filter = ref<'all' | ResumeStatus>('all')
-
-const filters: { key: 'all' | ResumeStatus; label: string }[] = [
-  { key: 'all', label: '全部' },
-  { key: 'applied', label: '投递中' },
-  { key: 'draft', label: '草稿' },
-  { key: 'archived', label: '已归档' },
-]
-
-const visibleResumes = computed(() =>
-  resumes.filter((resume) => {
-    const matchesFilter = filter.value === 'all' || resume.status === filter.value
-    const keyword = query.value.trim()
-    const matchesQuery = !keyword || resume.title.includes(keyword)
-    return matchesFilter && matchesQuery
-  }),
+const subtitle = computed(
+  () =>
+    `${store.statusCounts.all} 份简历 · ${store.statusCounts.applied} 份投递中 · ${store.statusCounts.draft} 份草稿 · ${store.statusCounts.archived} 份已归档`,
 )
 
-function openEditor(resumeId = 'resume-chen'): void {
-  void router.push(`/editor/${resumeId}`)
-}
-
-function openTemplates(): void {
-  void router.push('/templates')
+function newResume(): void {
+  void router.push(`/editor/${store.featuredResume?.id ?? 'resume-chen'}`)
 }
 </script>
 
@@ -44,127 +28,42 @@ function openTemplates(): void {
     <header class="page-head">
       <div>
         <h1 class="page-title">我的简历</h1>
-        <p class="page-sub">4 份简历 · 2 份投递中 · 1 份草稿 · 1 份已归档</p>
+        <p class="page-sub">{{ subtitle }}</p>
       </div>
 
       <div class="page-actions">
-        <label class="search">
-          <Search :size="14" />
-          <input v-model="query" type="search" placeholder="搜索简历" />
-        </label>
-        <Button @click="openTemplates">
+        <SearchField
+          :model-value="store.query"
+          placeholder="搜索简历"
+          @update:model-value="store.setQuery"
+        />
+        <Button @click="newResume">
           <Plus />
           新建简历
         </Button>
       </div>
     </header>
 
-    <div class="section-head">
-      <div class="section-title-group">
-        <h2 class="section-title">全部简历</h2>
-        <span class="count">{{ visibleResumes.length }}</span>
+    <section>
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">全部简历</h2>
+          <span class="count">{{ store.filteredResumes.length }}</span>
+        </div>
+        <ResumeFilter />
       </div>
-      <div class="filters">
-        <Chip
-          v-for="item in filters"
-          :key="item.key"
-          type="button"
-          :variant="filter === item.key ? 'selected' : 'default'"
-          @click="filter = item.key"
-        >
-          {{ item.label }}
-        </Chip>
-        <Button variant="ghost" size="icon-xs" aria-label="排序">
-          <SlidersHorizontal />
-        </Button>
-      </div>
-    </div>
 
-    <div class="resume-grid">
-      <ResumeCard
-        v-for="resume in visibleResumes"
-        :key="resume.id"
-        class="resume-card w-full"
-        :title="resume.title"
-        :score="resume.score"
-        :note="resume.note"
-        :progress="resume.progress"
-        :score-tone="resume.scoreTone"
-        @click="openEditor(resume.id)"
-      />
+      <ResumeGrid />
 
-      <Button
-        variant="secondary"
-        class="h-auto w-full flex-col items-center justify-center gap-1 border-dashed p-4 text-center"
-        @click="openTemplates"
-      >
-        <span class="new-plus"><Plus :size="15" /></span>
-        <span class="new-title">从模板新建</span>
-        <span class="new-sub">{{ templateTotal }} 套 ATS 友好模板</span>
-      </Button>
-    </div>
-
-    <p v-if="visibleResumes.length === 0" class="empty">没有匹配的简历。</p>
+      <p v-if="store.filteredResumes.length === 0" class="empty">没有匹配的简历。</p>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.filters {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-}
-
-.resume-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.resume-grid :deep(.resume-card) {
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
-
-.resume-grid :deep(.resume-card:hover) {
-  border-color: var(--color-accent);
-}
-
-.new-plus {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-panel-soft);
-  color: var(--color-ink-2);
-}
-
-.new-title {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.new-sub {
-  color: var(--color-ink-3);
-  font-size: 10.5px;
-}
-
 .empty {
   margin: 16px 0 0;
   color: var(--color-ink-3);
   font-size: 12px;
-}
-
-@media (max-width: 1180px) {
-  .resume-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 680px) {
-  .resume-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 </style>

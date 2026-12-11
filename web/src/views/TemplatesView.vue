@@ -1,63 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-
-import { ChevronDown, FileUp, Search, SlidersHorizontal } from '@lucide/vue'
+import { ChevronDown, SlidersHorizontal } from '@lucide/vue'
 import { Button, Chip } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
+import SearchField from '@/components/SearchField.vue'
 import CurrentTemplateCard from '@/components/templates/CurrentTemplateCard.vue'
 import TemplateGridCard from '@/components/templates/TemplateGridCard.vue'
-import { currentTemplate, moreTemplates, type TemplateMock } from '@/data/mock'
+import { useResumesStore, useTemplatesStore } from '@/stores'
 
+const store = useTemplatesStore()
+const resumes = useResumesStore()
 const router = useRouter()
 
-const query = ref('')
-const category = ref('全部')
-const templateTotal = moreTemplates.length + 1
-const selected = ref<TemplateMock>(currentTemplate)
-
-const categories = [
-  '全部',
-  'ATS 友好',
-  '技术岗',
-  '管理岗',
-  '学术 / 研究',
-  '学生 / 应届',
-  '创意',
-  '双栏',
-]
-
-const categoryMatchers: Record<string, (template: TemplateMock) => boolean> = {
-  '全部': () => true,
-  'ATS 友好': () => true,
-  技术岗: (template) => template.tag.includes('技术岗'),
-  管理岗: (template) => template.tag.includes('管理岗'),
-  '学术 / 研究': (template) => template.tag.includes('学术'),
-  '学生 / 应届': (template) => template.tag.includes('应届'),
-  创意: (template) => template.tag.includes('设计向'),
-  双栏: (template) => template.tag.includes('双栏'),
-}
-
-const filteredTemplates = computed(() => {
-  const matcher = categoryMatchers[category.value] ?? (() => true)
-  const keyword = query.value.trim()
-
-  return moreTemplates.filter((template) => {
-    const matchesCategory = matcher(template)
-    const matchesQuery =
-      !keyword || template.name.includes(keyword) || template.tag.includes(keyword)
-    return matchesCategory && matchesQuery
-  })
-})
-
-const isCurrent = computed(() => selected.value.id === currentTemplate.id)
-
-function select(template: TemplateMock): void {
-  selected.value = template
-}
-
 function goEditor(): void {
-  void router.push('/editor/resume-chen')
+  void router.push(`/editor/${resumes.featuredResume?.id ?? 'resume-chen'}`)
 }
 </script>
 
@@ -66,36 +22,33 @@ function goEditor(): void {
     <header class="page-head">
       <div>
         <h1 class="page-title">模板库</h1>
-        <p class="page-sub">{{ templateTotal }} 套模板，全部通过 ATS 结构校验 · 可随时切换，内容不会丢失</p>
+        <p class="page-sub">{{ store.total }} 套模板，全部通过 ATS 结构校验 · 可随时切换，内容不会丢失</p>
       </div>
 
       <div class="page-actions">
-        <label class="search">
-          <Search :size="14" />
-          <input v-model="query" type="search" placeholder="搜索模板或风格" />
-        </label>
-        <Button variant="secondary">
-          <FileUp />
-          从 PDF 导入
-        </Button>
+        <SearchField
+          :model-value="store.query"
+          placeholder="搜索模板或风格"
+          @update:model-value="store.setQuery"
+        />
       </div>
     </header>
 
     <div class="filters">
       <Chip
-        v-for="item in categories"
+        v-for="item in store.categories"
         :key="item"
         type="button"
-        :variant="category === item ? 'selected' : 'default'"
-        @click="category = item"
+        :variant="store.category === item ? 'selected' : 'default'"
+        @click="store.setCategory(item)"
       >
         {{ item }}
       </Chip>
     </div>
 
     <CurrentTemplateCard
-      :template="selected"
-      :is-current="isCurrent"
+      :template="store.selected"
+      :is-current="store.isCurrent"
       @edit="goEditor"
     />
 
@@ -103,11 +56,17 @@ function goEditor(): void {
       <div class="section-head">
         <div class="section-title-group">
           <h2 class="section-title">更多模板</h2>
-          <span class="count">{{ filteredTemplates.length }}</span>
+          <span class="count">{{ store.filteredTemplates.length }}</span>
         </div>
         <div class="sort">
-          <span>按使用量</span>
-          <Button variant="ghost" size="icon-xs" aria-label="切换排序">
+          <span>{{ store.sort === 'uses' ? '按使用量' : '按名称' }}</span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="切换排序"
+            :aria-pressed="store.sort === 'name'"
+            @click="store.toggleSort()"
+          >
             <SlidersHorizontal />
           </Button>
           <ChevronDown :size="12" class="sort-icon" />
@@ -116,15 +75,15 @@ function goEditor(): void {
 
       <div class="template-grid">
         <TemplateGridCard
-          v-for="template in filteredTemplates"
+          v-for="template in store.filteredTemplates"
           :key="template.id"
           :template="template"
-          :selected="selected.id === template.id"
-          @select="select"
+          :selected="store.selectedId === template.id"
+          @select="store.select(template.id)"
         />
       </div>
 
-      <p v-if="filteredTemplates.length === 0" class="empty">没有匹配的模板。</p>
+      <p v-if="store.filteredTemplates.length === 0" class="empty">没有匹配的模板。</p>
     </section>
   </div>
 </template>
@@ -152,8 +111,7 @@ function goEditor(): void {
 .template-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 14px;
+  gap: 12px;
 }
 
 .empty {
@@ -168,7 +126,7 @@ function goEditor(): void {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 680px) {
   .template-grid {
     grid-template-columns: minmax(0, 1fr);
   }
