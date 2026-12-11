@@ -37,6 +37,8 @@ export default defineConfig({
             { text: 'Button 按钮', link: '/components/button' },
             { text: 'Badge 徽章', link: '/components/badge' },
             { text: 'Chip 标签', link: '/components/chip' },
+            { text: 'SegmentedControl 分段控制', link: '/components/segmented-control' },
+            { text: 'ColorSwatch 色板', link: '/components/color-swatch' },
             { text: 'Alert 提示条', link: '/components/alert' },
             { text: 'EmptyState 空态', link: '/components/empty-state' },
             { text: 'Card 卡片', link: '/components/card' },
