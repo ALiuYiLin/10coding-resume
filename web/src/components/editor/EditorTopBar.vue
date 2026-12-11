@@ -5,24 +5,28 @@ import { ArrowLeft, Download, Redo2, Undo2 } from '@lucide/vue'
 import { Button, Chip } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
-import { useResumeStore } from '@/stores'
-
-type EditorView = 'edit' | 'preview' | 'suggest'
-
-defineProps<{
-  view: EditorView
-}>()
-
-const emit = defineEmits<{
-  'update:view': [view: EditorView]
-  export: []
-  share: []
-}>()
+import { useDialog } from '@/composables/useDialog'
+import ShareDialogContent from '@/components/ShareDialogContent.vue'
+import { useEditorUiStore, useExportStore, useResumeStore, type EditorViewMode } from '@/stores'
 
 const store = useResumeStore()
+const ui = useEditorUiStore()
+const exportStore = useExportStore()
+
+const shareDialog = useDialog(ShareDialogContent, {
+  dialogProps: {
+    title: '分享只读链接',
+    description: '拿到链接的人只能查看，不能编辑这份简历。',
+    width: '460px',
+  },
+})
+
+function openShare(): void {
+  void shareDialog.open()
+}
 const router = useRouter()
 
-const tabs: { key: EditorView; label: string }[] = [
+const tabs: { key: EditorViewMode; label: string }[] = [
   { key: 'edit', label: '编辑' },
   { key: 'preview', label: '预览' },
   { key: 'suggest', label: '建议' },
@@ -102,9 +106,9 @@ onBeforeUnmount(() => {
         class="px-3 py-1 text-[11.5px]"
         :id="`tab-${tab.key}`"
         aria-controls="editor-panel"
-        :variant="view === tab.key ? 'selected' : 'default'"
-        :aria-selected="view === tab.key"
-        @click="emit('update:view', tab.key)"
+        :variant="ui.view === tab.key ? 'selected' : 'default'"
+        :aria-selected="ui.view === tab.key"
+        @click="ui.setView(tab.key)"
       >
         {{ tab.label }}
       </Chip>
@@ -130,9 +134,9 @@ onBeforeUnmount(() => {
         <Redo2 />
       </Button>
       <span class="divider-v" />
-      <Button variant="secondary" size="sm" @click="emit('share')">分享</Button>
-      <Button variant="secondary" size="sm" @click="emit('update:view', 'preview')">预览</Button>
-      <Button size="sm" aria-label="导出 PDF" @click="emit('export')">
+      <Button variant="secondary" size="sm" @click="openShare">分享</Button>
+      <Button variant="secondary" size="sm" @click="ui.setView('preview')">预览</Button>
+      <Button size="sm" aria-label="导出 PDF" @click="exportStore.open()">
         <Download />
         导出 PDF
       </Button>

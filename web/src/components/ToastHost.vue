@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { Check } from '@lucide/vue'
 
-defineProps<{
-  message: string
-}>()
+import { useToastStore } from '@/stores/toast'
+
+const toast = useToastStore()
 </script>
 
 <template>
   <Transition name="toast">
-    <div v-if="message" class="toast" role="status" aria-live="polite">
+    <div v-if="toast.message" class="toast" role="status" aria-live="polite">
       <Check :size="14" />
-      {{ message }}
+      {{ toast.message }}
     </div>
   </Transition>
 </template>
@@ -20,6 +20,7 @@ defineProps<{
   position: fixed;
   bottom: 28px;
   left: 50%;
+  z-index: 80;
   display: flex;
   gap: 8px;
   align-items: center;

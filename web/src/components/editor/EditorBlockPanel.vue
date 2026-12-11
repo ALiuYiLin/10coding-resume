@@ -6,20 +6,13 @@ import { Badge, Button } from '@10coding-resume/components'
 
 import { confirm } from '@/composables/useConfirm'
 import { defaultSectionOrder, sectionCount, sectionLabel } from '@/lib/resume-pagination'
-import { useResumeStore } from '@/stores'
+import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import EditorDesignPanel from './EditorDesignPanel.vue'
 import VersionList from './VersionList.vue'
 
-const props = defineProps<{
-  activeBlock: string
-}>()
-
-const emit = defineEmits<{
-  'update:activeBlock': [key: string]
-}>()
-
 const store = useResumeStore()
+const ui = useEditorUiStore()
 
 const items = computed(() => {
   const order = store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(store.resume)
@@ -58,12 +51,12 @@ function onSectionDrop(key: string, event: DragEvent): void {
 }
 
 function select(key: string): void {
-  emit('update:activeBlock', key)
+  ui.setActiveBlock(key)
 }
 
 function add(): void {
   const key = store.addCustomSection()
-  emit('update:activeBlock', key)
+  ui.setActiveBlock(key)
 }
 
 function toggle(key: string): void {
@@ -83,7 +76,7 @@ async function remove(key: string): Promise<void> {
   })
   if (!ok) return
   store.removeCustomSection(key)
-  if (props.activeBlock === key) emit('update:activeBlock', 'basic')
+  if (ui.activeBlock === key) ui.setActiveBlock('basic')
 }
 </script>
 
@@ -103,7 +96,7 @@ async function remove(key: string): Promise<void> {
         class="block-row"
         draggable="true"
         :class="{
-          'block-row--active': props.activeBlock === item.key,
+          'block-row--active': ui.activeBlock === item.key,
           'block-row--hidden': item.hidden,
           'block-row--drag': dragKey === item.key,
           'block-row--over': overKey === item.key,

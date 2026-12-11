@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { sectionCount, sectionLabel } from '@/lib/resume-pagination'
-import { useResumeStore } from '@/stores'
+import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import InspectorAwardForm from './InspectorAwardForm.vue'
 import InspectorBasicForm from './InspectorBasicForm.vue'
@@ -11,17 +11,14 @@ import InspectorEducationForm from './InspectorEducationForm.vue'
 import InspectorExperienceForm from './InspectorExperienceForm.vue'
 import InspectorProjectForm from './InspectorProjectForm.vue'
 
-const props = defineProps<{
-  activeBlock: string
-}>()
-
 const store = useResumeStore()
+const ui = useEditorUiStore()
 
-const label = computed(() => sectionLabel(store.resume, props.activeBlock))
-const count = computed(() => sectionCount(store.resume, props.activeBlock))
-const isCustom = computed(() => props.activeBlock.startsWith('custom:'))
+const label = computed(() => sectionLabel(store.resume, ui.activeBlock))
+const count = computed(() => sectionCount(store.resume, ui.activeBlock))
+const isCustom = computed(() => ui.activeBlock.startsWith('custom:'))
 const blockIssues = computed(() =>
-  store.issues.filter((issue) => issue.blockKey === props.activeBlock),
+  store.issues.filter((issue) => issue.blockKey === ui.activeBlock),
 )
 
 function focusIssue(targetId?: string): void {
@@ -34,14 +31,14 @@ function focusIssue(targetId?: string): void {
 }
 
 const basicMode = computed(() => {
-  if (props.activeBlock === 'objective') return 'objective'
-  if (props.activeBlock === 'skills') return 'skills'
-  if (props.activeBlock === 'languages') return 'languages'
+  if (ui.activeBlock === 'objective') return 'objective'
+  if (ui.activeBlock === 'skills') return 'skills'
+  if (ui.activeBlock === 'languages') return 'languages'
   return 'basic'
 })
 
 const isBasic = computed(() =>
-  ['basic', 'objective', 'skills', 'languages'].includes(props.activeBlock),
+  ['basic', 'objective', 'skills', 'languages'].includes(ui.activeBlock),
 )
 
 const saveLabel = computed(() => {
@@ -73,13 +70,13 @@ const saveLabel = computed(() => {
 
     <InspectorCustomForm
       v-if="isCustom"
-      :section-id="props.activeBlock.slice('custom:'.length)"
+      :section-id="ui.activeBlock.slice('custom:'.length)"
     />
     <InspectorBasicForm v-else-if="isBasic" :mode="basicMode" />
-    <InspectorExperienceForm v-else-if="props.activeBlock === 'experience'" />
-    <InspectorProjectForm v-else-if="props.activeBlock === 'projects'" />
-    <InspectorEducationForm v-else-if="props.activeBlock === 'education'" />
-    <InspectorAwardForm v-else-if="props.activeBlock === 'awards'" />
+    <InspectorExperienceForm v-else-if="ui.activeBlock === 'experience'" />
+    <InspectorProjectForm v-else-if="ui.activeBlock === 'projects'" />
+    <InspectorEducationForm v-else-if="ui.activeBlock === 'education'" />
+    <InspectorAwardForm v-else-if="ui.activeBlock === 'awards'" />
 
     <div class="sidebar-spacer" />
 

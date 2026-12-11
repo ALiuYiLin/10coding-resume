@@ -5,13 +5,10 @@ import { Check, Circle, Target } from '@lucide/vue'
 
 import { Chip } from '@10coding-resume/components'
 import { computeAts } from '@/lib/ats'
-import { useResumeStore } from '@/stores'
-
-const emit = defineEmits<{
-  locate: [blockKey: string]
-}>()
+import { useEditorUiStore, useResumeStore } from '@/stores'
 
 const store = useResumeStore()
+const ui = useEditorUiStore()
 const ats = computed(() => computeAts(store.resume))
 </script>
 
@@ -54,7 +51,7 @@ const ats = computed(() => computeAts(store.resume))
           type="button"
           variant="warning"
           :data-block="keyword.blockKey"
-          @click="emit('locate', keyword.blockKey)"
+          @click="ui.locate(keyword.blockKey)"
         >
           + {{ keyword.label }}
         </Chip>

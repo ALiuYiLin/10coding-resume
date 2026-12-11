@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { Button } from '@10coding-resume/components'
 
-const emit = defineEmits<{
-  exit: []
-  print: []
-}>()
+import { useEditorUiStore, useExportStore } from '@/stores'
+
+const ui = useEditorUiStore()
+const exportStore = useExportStore()
 </script>
 
 <template>
   <div class="preview-bar">
     <span class="mono">只读预览</span>
-    <Button variant="secondary" size="xs" @click="emit('exit')">退出预览</Button>
-    <Button size="xs" @click="emit('print')">打印 / 导出 PDF</Button>
+    <Button variant="secondary" size="xs" @click="ui.setView('edit')">退出预览</Button>
+    <Button size="xs" @click="exportStore.print()">打印 / 导出 PDF</Button>
   </div>
 </template>
 

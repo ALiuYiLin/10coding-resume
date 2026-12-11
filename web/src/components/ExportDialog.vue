@@ -7,42 +7,15 @@ import { DialogShell, Field, Input } from '@10coding-resume/components'
 import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
 import ExportFooter from '@/components/export/ExportFooter.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
-import { useResumeStore } from '@/stores'
+import { useExportStore, useResumeStore } from '@/stores'
 
 const PREFS_KEY = 'resume:export-prefs'
 
-const props = withDefaults(
-  defineProps<{
-    open: boolean
-    filename?: string
-    busy?: boolean
-    progress?: number
-    stage?: string
-  }>(),
-  {
-    filename: '陈墨-高级前端工程师-2025',
-    busy: false,
-    progress: 0,
-    stage: '',
-  },
-)
-
-const emit = defineEmits<{
-  close: []
-  export: [
-    payload: {
-      format: string
-      filename: string
-      options: { fonts: boolean; links: boolean; compress: boolean }
-    },
-  ]
-  cancel: []
-}>()
-
-const fileName = ref(props.filename)
+const fileName = ref('陈墨-高级前端工程师-2025')
 const format = ref('PDF')
 const error = ref('')
 const store = useResumeStore()
+const exportStore = useExportStore()
 const issues = computed(() => store.issues)
 
 const options = ref([
@@ -60,18 +33,17 @@ function toggle(id: string): void {
 }
 
 function close(): void {
-  if (props.busy) return
-  emit('close')
+  exportStore.close()
 }
 
 function confirm(): void {
-  if (props.busy) return
+  if (exportStore.exporting) return
   if (!fileName.value.trim()) {
     error.value = '请填写文件名'
     return
   }
   error.value = ''
-  emit('export', {
+  void exportStore.run({
     format: format.value,
     filename: fileName.value,
     options: {
@@ -83,7 +55,7 @@ function confirm(): void {
 }
 
 function cancel(): void {
-  emit('cancel')
+  exportStore.cancel()
 }
 
 watch(
@@ -119,7 +91,7 @@ onMounted(() => {
 
 <template>
   <DialogShell
-    :open="open"
+    :open="exportStore.dialogOpen"
     title="导出简历"
     description="导出后仍可继续编辑，随时重新生成。"
     width="520px"
@@ -148,9 +120,9 @@ onMounted(() => {
           </div>
 
           <ExportFooter
-            :busy="props.busy"
-            :progress="props.progress"
-            :stage="props.stage"
+            :busy="exportStore.exporting"
+            :progress="exportStore.progress"
+            :stage="exportStore.stage"
             :format="format"
             :issues-count="issues.length"
             :page-count="store.pageCount"

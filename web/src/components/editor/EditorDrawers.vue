@@ -1,64 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { X } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
 import AtsPanel from '@/components/editor/AtsPanel.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
+import { useEditorUiStore } from '@/stores/editor-ui'
 
-const props = defineProps<{
-  mediaLeft: boolean
-  mediaRight: boolean
-  showLeft: boolean
-  showRight: boolean
-  leftOpen: boolean
-  rightOpen: boolean
-  activeBlock: string
-  view: string
-}>()
+const ui = useEditorUiStore()
 
-const emit = defineEmits<{
-  'update:leftOpen': [open: boolean]
-  'update:rightOpen': [open: boolean]
-  'update:activeBlock': [key: string]
-  locate: [key: string]
-}>()
-
-function pick(key: string): void {
-  emit('update:activeBlock', key)
-  if (props.mediaLeft) emit('update:leftOpen', false)
-}
-
-function locate(key: string): void {
-  emit('locate', key)
-  emit('update:rightOpen', false)
-}
+const rightPanel = computed(() => (ui.view === 'suggest' ? AtsPanel : EditorInspector))
 </script>
 
 <template>
-  <div v-if="props.showLeft && (props.mediaLeft || props.mediaRight)" class="panel-toggles">
-    <Button
-      v-if="props.mediaLeft"
-      variant="secondary"
-      size="xs"
-      @click="emit('update:leftOpen', true)"
-    >
+  <div v-if="ui.showLeft && (ui.compactLeft || ui.compactRight)" class="panel-toggles">
+    <Button v-if="ui.compactLeft" variant="secondary" size="xs" @click="ui.openLeft()">
       区块
     </Button>
-    <Button
-      v-if="props.mediaRight"
-      variant="secondary"
-      size="xs"
-      @click="emit('update:rightOpen', true)"
-    >
+    <Button v-if="ui.compactRight" variant="secondary" size="xs" @click="ui.openRight()">
       属性
     </Button>
   </div>
 
   <div
-    v-if="props.showLeft && props.mediaLeft && props.leftOpen"
+    v-if="ui.showLeft && ui.compactLeft && ui.leftOpen"
     class="drawer-backdrop drawer-backdrop--left"
-    @click.self="emit('update:leftOpen', false)"
+    @click.self="ui.closeDrawers()"
   >
     <div class="drawer drawer--left">
       <Button
@@ -66,18 +35,18 @@ function locate(key: string): void {
         size="icon-xs"
         class="absolute top-2 right-2.5 z-10"
         aria-label="关闭区块面板"
-        @click="emit('update:leftOpen', false)"
+        @click="ui.closeDrawers()"
       >
         <X />
       </Button>
-      <EditorBlockPanel :active-block="props.activeBlock" @update:active-block="pick" />
+      <EditorBlockPanel />
     </div>
   </div>
 
   <div
-    v-if="props.showRight && props.mediaRight && props.rightOpen"
+    v-if="ui.showRight && ui.compactRight && ui.rightOpen"
     class="drawer-backdrop drawer-backdrop--bottom"
-    @click.self="emit('update:rightOpen', false)"
+    @click.self="ui.closeDrawers()"
   >
     <div class="drawer drawer--bottom">
       <Button
@@ -85,15 +54,11 @@ function locate(key: string): void {
         size="icon-xs"
         class="absolute top-2 right-2.5 z-10"
         aria-label="关闭属性面板"
-        @click="emit('update:rightOpen', false)"
+        @click="ui.closeDrawers()"
       >
         <X />
       </Button>
-      <component
-        :is="props.view === 'suggest' ? AtsPanel : EditorInspector"
-        :active-block="props.activeBlock"
-        @locate="locate"
-      />
+      <component :is="rightPanel" />
     </div>
   </div>
 </template>
