@@ -23,20 +23,17 @@ function errorFor(field: string): string | undefined {
 <template>
   <div class="form">
     <template v-if="props.mode === 'basic'">
-      <Field label="姓名" for="basic-name">
+      <Field label="姓名" for="basic-name" :error="errorFor('name')">
         <Input id="basic-name" v-model="resume.name" />
-        <p v-if="errorFor('name')" class="field-error">{{ errorFor('name') }}</p>
       </Field>
       <Field label="职位方向" for="basic-headline">
         <Input id="basic-headline" v-model="resume.headline" />
       </Field>
-      <Field label="联系方式" for="basic-contact">
+      <Field label="联系方式" for="basic-contact" :error="errorFor('contact')">
         <Input id="basic-contact" v-model="resume.contact" />
-        <p v-if="errorFor('contact')" class="field-error">{{ errorFor('contact') }}</p>
       </Field>
-      <Field label="个人简介" for="basic-summary">
+      <Field label="个人简介" for="basic-summary" :error="errorFor('summary')">
         <Textarea id="basic-summary" v-model="resume.summary" />
-        <p v-if="errorFor('summary')" class="field-error">{{ errorFor('summary') }}</p>
       </Field>
     </template>
 
@@ -70,9 +67,4 @@ function errorFor(field: string): string | undefined {
   gap: 12px;
 }
 
-.field-error {
-  margin: 4px 0 0;
-  color: var(--color-danger);
-  font-size: 10px;
-}
 </style>

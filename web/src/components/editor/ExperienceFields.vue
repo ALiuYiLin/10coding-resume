@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { Field, Input } from '@10coding-resume/components'
+import { Alert, Button, Field, Input } from '@10coding-resume/components'
 
 import type { ExperienceItem } from '@/data/mock'
 import { useResumeStore } from '@/stores'
@@ -71,27 +71,24 @@ watch(
 
 <template>
   <div class="fields">
-    <Field label="公司" for="exp-company">
+    <Field label="公司" for="exp-company" :error="errorFor('company')">
       <Input id="exp-company" v-model="props.item.company" />
-      <p v-if="errorFor('company')" class="field-error">{{ errorFor('company') }}</p>
     </Field>
 
-    <Field label="职位" for="exp-role">
+    <Field label="职位" for="exp-role" :error="errorFor('role')">
       <Input id="exp-role" v-model="props.item.role" />
-      <p v-if="errorFor('role')" class="field-error">{{ errorFor('role') }}</p>
     </Field>
 
     <div class="date-row">
-      <Field label="开始时间" for="exp-start">
+      <Field label="开始时间" for="exp-start" :error="errorFor('start')">
         <Input
           id="exp-start"
           type="month"
           v-model="props.item.start"
           @update:model-value="updateDate"
         />
-        <p v-if="errorFor('start')" class="field-error">{{ errorFor('start') }}</p>
       </Field>
-      <Field label="结束时间" for="exp-end">
+      <Field label="结束时间" for="exp-end" :error="errorFor('end')">
         <div class="end-row">
           <Input
             v-if="props.item.end !== '至今'"
@@ -100,12 +97,11 @@ watch(
             v-model="props.item.end"
             @update:model-value="updateDate"
           />
-          <span v-else class="end-current">至今</span>
-          <button type="button" class="end-toggle" @click="toggleCurrent">
+          <Input v-else id="exp-end-current" model-value="至今" readonly />
+          <Button variant="link" size="xs" class="px-1" @click="toggleCurrent">
             {{ props.item.end === '至今' ? '填结束' : '至今' }}
-          </button>
+          </Button>
         </div>
-        <p v-if="errorFor('end')" class="field-error">{{ errorFor('end') }}</p>
       </Field>
     </div>
 
@@ -122,10 +118,10 @@ watch(
       @apply="applySuggestion"
     />
 
-    <div v-if="applied" class="applied-note">
+    <Alert v-if="applied" tone="accent">
       <span>已应用 AI 改写</span>
-      <button type="button" @click="undoSuggestion">撤销</button>
-    </div>
+      <Button variant="link" size="xs" class="px-0" @click="undoSuggestion">撤销</Button>
+    </Alert>
   </div>
 </template>
 
@@ -151,49 +147,4 @@ watch(
   align-items: center;
 }
 
-.end-current {
-  flex: 1;
-  padding: 9px 11px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  color: var(--color-ink-2);
-  font-size: 12.5px;
-}
-
-.end-toggle {
-  flex: none;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.field-error {
-  margin: 4px 0 0;
-  color: var(--color-danger);
-  font-size: 10px;
-}
-
-.applied-note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 9px;
-  border-radius: 6px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 10px;
-}
-
-.applied-note button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 10px;
-  text-decoration: underline;
-  cursor: pointer;
-}
 </style>

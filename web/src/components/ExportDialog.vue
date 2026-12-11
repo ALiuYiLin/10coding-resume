@@ -145,9 +145,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             </button>
           </header>
 
-          <Field label="文件名" for="export-filename">
+          <Field label="文件名" for="export-filename" :error="error">
             <Input id="export-filename" v-model="fileName" data-autofocus />
-            <p v-if="error" class="field-error">{{ error }}</p>
           </Field>
 
           <p class="label">格式</p>
@@ -274,12 +273,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 2px;
   margin: 0;
   padding-left: 14px;
-}
-
-.field-error {
-  margin: 4px 0 0;
-  color: var(--color-danger);
-  font-size: 10px;
 }
 
 .dialog-enter-active,

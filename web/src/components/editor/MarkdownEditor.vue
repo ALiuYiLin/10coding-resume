@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { Field, Textarea } from '@10coding-resume/components'
+import { Button, Field, Textarea } from '@10coding-resume/components'
 
 import { markdownLines, renderInlineMarkdown, stripListMarker } from '@/lib/markdown'
 
 const props = defineProps<{
   id: string
   label: string
+  error?: string
 }>()
 
 const model = defineModel<string>({ default: '' })
@@ -18,12 +19,12 @@ const charCount = computed(() => Array.from(model.value).length)
 </script>
 
 <template>
-  <Field :label="props.label" :for="props.id">
+  <Field :label="props.label" :for="props.id" :error="props.error">
     <div class="editor">
       <div class="toolbar">
-        <button type="button" class="toggle" @click="preview = !preview">
+        <Button variant="link" size="xs" class="px-0" @click="preview = !preview">
           {{ preview ? '编辑' : '预览' }}
-        </button>
+        </Button>
         <span class="mono">{{ charCount }} 字</span>
       </div>
 
@@ -51,15 +52,6 @@ const charCount = computed(() => Array.from(model.value).length)
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.toggle {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 10px;
-  cursor: pointer;
 }
 
 .toolbar .mono {
