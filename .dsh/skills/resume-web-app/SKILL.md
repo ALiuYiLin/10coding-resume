@@ -25,6 +25,15 @@ whenToUse: "新增或迁移 web 页面/模块、加路由与鉴权、接后端�
 | `types/` | DTO、领域模型、全局类型 | 组件 props 类型（就近定义） |
 | `utils/` | 纯函数，无 Vue 依赖、无副作用 | 有业务语义的逻辑 |
 
+## 文件规模
+
+任何 `.vue` 文件不超过 **300 行**（模板、script、scoped 样式都算）：
+
+- 页面超限：把可独立命名的区块拆到 `components/<page>/`（如 `ContinueCard.vue`、`EditorPaper.vue`），页面只保留状态与组合。
+- 复杂区块再拆：面板、卡片、选项组各自成文件，样式跟组件走。
+- 拆分后保持 props 向下、事件向上的单向数据流，不要用 `provide/inject` 逃避拆分。
+- `check-web-structure.mjs` 会校验行数，超限直接失败。
+
 ## 放哪里：决策顺序
 
 1. 是路由页面吗 → `views/`
@@ -78,7 +87,7 @@ node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs
 ```
 
 - 预览 `pnpm --filter @10coding-resume/web preview`，确认新页面渲染、标题同步、404 兜底
-- 结构检查脚本会验：views 不互引、components 不依赖 views/router、只有 `api/client.ts` 直接 fetch、每条路由有 `meta.title`
+- 结构检查脚本会验：views 不互引、components 不依赖 views/router、只有 `api/client.ts` 直接 fetch、每条路由有 `meta.title`、`utils` 纯函数、`.vue` 单文件 ≤ 300 行
 
 ## 交付
 

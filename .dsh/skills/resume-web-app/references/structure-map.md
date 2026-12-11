@@ -41,6 +41,7 @@ main.ts
 | 单一域出现 3 个页面 | 建 `features/<domain>/`，页面只做组合 |
 | 页面 > 8 或 2 人并行 | 全量切 features + `entities/` |
 | 组件 > 15 个应用级 | 按用途分子目录（`components/feedback`、`components/form`） |
+| 单个 `.vue` > 300 行 | 拆到 `components/<page>/` 子组件，样式随组件走（硬上限，检查脚本会拦） |
 | `api/` 文件 > 5 | 保留按域拆分，不建 index 汇总 |
 | 路由条目 > 10 | `router/routes/` 按域拆分，`index.ts` 只做组装 |
 

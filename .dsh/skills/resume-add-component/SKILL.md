@@ -32,6 +32,7 @@ whenToUse: "要新增组件、加 variant/size、改 props/slots，或调整组�
 - 输入类组件用 `defineModel<string>()`；其余属性自然透传到原生元素。
 - 两个导出点都要改：组件 `index.ts` 与 `src/index.ts`。
 - 渲染 `h1`–`h6` / `p` 的组件，提供 `as` prop（文档站 `.vp-doc` 会覆盖这些标签的排版）。
+- 单个 `.vue` 不超过 300 行（模板、script、样式都算）；超出拆子组件，不要靠压缩样式硬塞。
 
 ## 构建与验证
 

@@ -78,6 +78,13 @@ for (const [file, code] of contents) {
   )
 }
 
+// 6. 单文件不超过 300 行（模板 + scoped 样式都算）
+for (const [file, code] of contents) {
+  if (!file.endsWith('.vue')) continue
+  const lines = code.split('\n').length
+  check(lines <= 300, `${rel(file)} 有 ${lines} 行，超过 300 行上限，请拆分为子组件`)
+}
+
 if (problems.length > 0) {
   console.error(`✗ web/src 结构检查失败（${problems.length} 项）：\n - ${problems.join('\n - ')}`)
   process.exit(1)

@@ -14,6 +14,7 @@ rg "from '@/" packages/components/src || echo "OK: 无别名导入"
 ```
 
 - [ ] 组件 `index.ts` 与 `src/index.ts` 均已导出
+- [ ] 单文件 ≤ 300 行（模板 + script + scoped 样式），超出拆子组件或 variants
 
 ## 构建
 
