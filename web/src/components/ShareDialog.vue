@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { Check, Copy, Link2, RefreshCw, X } from '@lucide/vue'
 import { Button, Field, Input } from '@10coding-resume/components'
 
+import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useResumeStore } from '@/stores'
 
 const props = defineProps<{
@@ -18,6 +19,12 @@ const store = useResumeStore()
 const url = ref('')
 const expiresAt = ref(0)
 const copied = ref(false)
+const dialogEl = ref<HTMLElement>()
+
+useFocusTrap(
+  computed(() => props.open),
+  dialogEl,
+)
 
 const expiryText = computed(() =>
   expiresAt.value ? new Date(expiresAt.value).toLocaleString('zh-CN') : '',
@@ -61,7 +68,7 @@ watch(
   <Teleport to="body">
     <Transition name="dialog">
       <div v-if="open" class="overlay" @click.self="close">
-        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+        <div ref="dialogEl" class="dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
           <header class="dialog-head">
             <div>
               <h2 id="share-title">分享只读链接</h2>
@@ -75,7 +82,7 @@ watch(
           <Field label="分享链接" for="share-url">
             <div class="link-row">
               <Link2 :size="14" class="link-icon" />
-              <Input id="share-url" :model-value="url" readonly />
+              <Input id="share-url" :model-value="url" readonly data-autofocus />
             </div>
           </Field>
 

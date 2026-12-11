@@ -195,6 +195,18 @@ function onKeydown(event: KeyboardEvent): void {
   const modifier = event.metaKey || event.ctrlKey
   if (!modifier) return
 
+  if (event.key.toLowerCase() === 'e') {
+    event.preventDefault()
+    dialogOpen.value = true
+    return
+  }
+
+  if (event.key.toLowerCase() === 'p' && event.shiftKey) {
+    event.preventDefault()
+    view.value = view.value === 'preview' ? 'edit' : 'preview'
+    return
+  }
+
   if (event.key.toLowerCase() === 's') {
     event.preventDefault()
     void store.save()
@@ -289,7 +301,7 @@ onBeforeUnmount(() => {
       <button type="button" class="preview-print" @click="printResume">打印 / 导出 PDF</button>
     </div>
 
-    <div class="editor-body">
+    <div id="editor-panel" class="editor-body" role="tabpanel" aria-label="简历编辑区">
       <EditorBlockPanel v-if="showLeft && !mediaLeft" v-model:active-block="activeBlock" />
 
       <EditorPaper

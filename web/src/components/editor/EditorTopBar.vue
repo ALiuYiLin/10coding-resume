@@ -74,6 +74,9 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="doc-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
           :class="`doc-status--${store.saveState}`"
           :title="store.saveState === 'error' ? '点击重试保存' : '点击保存（⌘S）'"
           @click="store.save()"
@@ -90,6 +93,8 @@ onBeforeUnmount(() => {
         type="button"
         role="tab"
         class="view-tab"
+        :id="`tab-${tab.key}`"
+        aria-controls="editor-panel"
         :class="{ 'view-tab--active': view === tab.key }"
         :aria-selected="view === tab.key"
         @click="emit('update:view', tab.key)"

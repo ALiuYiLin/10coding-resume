@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { GitCompare, Eye, X } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
 import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
+import { useFocusTrap } from '@/composables/useFocusTrap'
 import { buildPlainText } from '@/lib/export-document'
 import { buildResumeBlocks } from '@/lib/resume-pagination'
 import { useResumeStore, type ResumeVersion } from '@/stores'
@@ -21,6 +22,12 @@ const emit = defineEmits<{
 }>()
 
 const store = useResumeStore()
+const dialogEl = ref<HTMLElement>()
+
+useFocusTrap(
+  computed(() => props.open && props.version !== null),
+  dialogEl,
+)
 
 const blocks = computed(() =>
   props.version ? buildResumeBlocks(props.version.resume, props.version.layout) : [],
@@ -59,7 +66,7 @@ function restore(): void {
   <Teleport to="body">
     <Transition name="dialog">
       <div v-if="open && version" class="overlay" @click.self="emit('close')">
-        <div class="dialog" role="dialog" aria-modal="true">
+        <div ref="dialogEl" class="dialog" role="dialog" aria-modal="true">
           <header class="dialog-head">
             <div>
               <h2>

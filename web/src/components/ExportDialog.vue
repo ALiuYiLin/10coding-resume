@@ -6,6 +6,7 @@ import { Button, Field, Input } from '@10coding-resume/components'
 
 import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
+import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useResumeStore } from '@/stores'
 
 const PREFS_KEY = 'resume:export-prefs'
@@ -41,8 +42,14 @@ const emit = defineEmits<{
 const fileName = ref(props.filename)
 const format = ref('PDF')
 const error = ref('')
+const dialogEl = ref<HTMLElement>()
 const store = useResumeStore()
 const issues = computed(() => store.issues)
+
+useFocusTrap(
+  computed(() => props.open),
+  dialogEl,
+)
 
 const options = ref([
   { id: 'fonts', label: '嵌入字体（思源黑体 + Inter）', note: '保证排版一致', value: true },
@@ -126,7 +133,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   <Teleport to="body">
     <Transition name="dialog">
       <div v-if="open" class="overlay" @click.self="close">
-        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
+        <div ref="dialogEl" class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
           <header class="dialog-head">
             <div class="dialog-title-group">
               <h2 id="export-title">导出简历</h2>
@@ -138,7 +145,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           </header>
 
           <Field label="文件名" for="export-filename">
-            <Input id="export-filename" v-model="fileName" />
+            <Input id="export-filename" v-model="fileName" data-autofocus />
             <p v-if="error" class="field-error">{{ error }}</p>
           </Field>
 
