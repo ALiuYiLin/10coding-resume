@@ -6,6 +6,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
+import AtsPanel from '@/components/editor/AtsPanel.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
@@ -160,6 +161,11 @@ function printResume(): void {
   window.print()
 }
 
+function locateKeyword(blockKey: string): void {
+  view.value = 'edit'
+  activeBlock.value = blockKey
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && view.value === 'preview') {
     view.value = 'edit'
@@ -272,7 +278,8 @@ onBeforeUnmount(() => {
         @templates="router.push('/templates')"
       />
 
-      <EditorInspector v-if="showRight" :active-block="activeBlock" />
+      <EditorInspector v-if="showRight && view !== 'suggest'" :active-block="activeBlock" />
+      <AtsPanel v-else-if="view === 'suggest'" @locate="locateKeyword" />
     </div>
 
     <ShareDialog :open="shareOpen" @close="shareOpen = false" />
