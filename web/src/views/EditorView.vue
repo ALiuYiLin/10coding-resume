@@ -9,6 +9,12 @@ import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
 import EditorTopBar from '@/components/editor/EditorTopBar.vue'
+import {
+  buildDocxBlob,
+  buildPlainText,
+  downloadBlob,
+  normalizeFilename,
+} from '@/lib/export-document'
 import { useResumeStore } from '@/stores'
 
 type EditorView = 'edit' | 'preview' | 'suggest'
@@ -20,6 +26,12 @@ const router = useRouter()
 const view = ref<EditorView>('edit')
 const activeBlock = ref('experience')
 const dialogOpen = ref(false)
+const exporting = ref(false)
+const exportProgress = ref(0)
+const exportStage = ref('')
+let exportCancelled = false
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const toast = ref('')
 
 let toastTimer: ReturnType<typeof setTimeout> | undefined
@@ -53,10 +65,93 @@ function loadResume(resumeId: string): void {
   }
 }
 
-function onExport(payload: { format: string; filename: string }): void {
-  dialogOpen.value = false
-  const extension = payload.format === '纯文本' ? 'txt' : payload.format.toLowerCase()
-  showToast(`已生成 ${payload.filename}.${extension}`)
+interface ExportPayload {
+  format: string
+  filename: string
+  options: { fonts: boolean; links: boolean; compress: boolean }
+}
+
+function onExport(payload: ExportPayload): void {
+  void runExport(payload)
+}
+
+function cancelExport(): void {
+  exportCancelled = true
+  exporting.value = false
+  exportProgress.value = 0
+  exportStage.value = ''
+  showToast('已取消导出')
+}
+
+async function runExport(payload: ExportPayload): Promise<void> {
+  if (exporting.value) return
+  exporting.value = true
+  exportCancelled = false
+  exportProgress.value = 10
+  exportStage.value = '准备内容…'
+
+  try {
+    await sleep(120)
+    exportProgress.value = 35
+    exportStage.value = '排版分页…'
+    await sleep(120)
+    if (exportCancelled) return
+
+    const layout = { order: [...store.sectionOrder], hidden: [...store.hiddenSections] }
+    const filename = normalizeFilename(payload.filename, payload.format)
+
+    if (payload.format === 'PDF') {
+      exportProgress.value = 70
+      exportStage.value = '正在打开打印对话框…'
+      await sleep(120)
+      if (exportCancelled) return
+
+      if (payload.options.compress && store.design.layout !== 'compact') {
+        exportStage.value = '压缩排版并重新分页…'
+        store.setForceCompact(true)
+        await sleep(400)
+        if (store.hasOverflow) {
+          exportStage.value = '压缩后仍超出单页'
+          showToast('压缩后仍超出单页，请精简内容')
+          return
+        }
+      }
+
+      document.documentElement.classList.toggle('print-compact', payload.options.compress)
+      document.documentElement.classList.toggle('print-fonts', payload.options.fonts)
+      exportProgress.value = 100
+      exportStage.value = '已打开打印对话框'
+      window.print()
+      document.documentElement.classList.remove('print-compact', 'print-fonts')
+      dialogOpen.value = false
+      showToast('已打开打印对话框，选择「另存为 PDF」即可')
+      return
+    }
+
+    if (payload.format === '纯文本') {
+      const text = buildPlainText(store.resume, payload.options, layout)
+      downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), filename)
+    } else {
+      exportProgress.value = 60
+      exportStage.value = '生成 DOCX…'
+      const blob = await buildDocxBlob(store.resume, payload.options, layout)
+      downloadBlob(blob, filename)
+    }
+
+    exportProgress.value = 100
+    dialogOpen.value = false
+    showToast(`已下载 ${filename}`)
+  } catch {
+    exportStage.value = '导出失败'
+    showToast('导出失败，请重试')
+  } finally {
+    store.setForceCompact(false)
+    setTimeout(() => {
+      exporting.value = false
+      exportProgress.value = 0
+      exportStage.value = ''
+    }, 600)
+  }
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -155,7 +250,15 @@ onBeforeUnmount(() => {
       <EditorInspector v-if="showRight" :active-block="activeBlock" />
     </div>
 
-    <ExportDialog :open="dialogOpen" @close="dialogOpen = false" @export="onExport" />
+    <ExportDialog
+      :open="dialogOpen"
+      :busy="exporting"
+      :progress="exportProgress"
+      :stage="exportStage"
+      @close="dialogOpen = false"
+      @cancel="cancelExport"
+      @export="onExport"
+    />
 
     <Transition name="toast">
       <div v-if="toast" class="toast" role="status" aria-live="polite">

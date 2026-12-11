@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Download, ShieldCheck, X } from '@lucide/vue'
 import { Button, Field, Input } from '@10coding-resume/components'
@@ -8,23 +8,39 @@ import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
 import { useResumeStore } from '@/stores'
 
+const PREFS_KEY = 'resume:export-prefs'
+
 const props = withDefaults(
   defineProps<{
     open: boolean
     filename?: string
+    busy?: boolean
+    progress?: number
+    stage?: string
   }>(),
   {
     filename: '陈墨-高级前端工程师-2025',
+    busy: false,
+    progress: 0,
+    stage: '',
   },
 )
 
 const emit = defineEmits<{
   close: []
-  export: [payload: { format: string; filename: string }]
+  export: [
+    payload: {
+      format: string
+      filename: string
+      options: { fonts: boolean; links: boolean; compress: boolean }
+    },
+  ]
+  cancel: []
 }>()
 
 const fileName = ref(props.filename)
 const format = ref('PDF')
+const error = ref('')
 const store = useResumeStore()
 const issues = computed(() => store.issues)
 
@@ -34,24 +50,75 @@ const options = ref([
   { id: 'compress', label: '单页压缩排版', note: '自动收紧行距与字号', value: false },
 ])
 
+const optionValue = (id: string): boolean =>
+  options.value.find((item) => item.id === id)?.value ?? false
+
 function toggle(id: string): void {
   const option = options.value.find((item) => item.id === id)
   if (option) option.value = !option.value
 }
 
 function close(): void {
+  if (props.busy) return
   emit('close')
 }
 
 function confirm(): void {
-  emit('export', { format: format.value, filename: fileName.value })
+  if (props.busy) return
+  if (!fileName.value.trim()) {
+    error.value = '请填写文件名'
+    return
+  }
+  error.value = ''
+  emit('export', {
+    format: format.value,
+    filename: fileName.value,
+    options: {
+      fonts: optionValue('fonts'),
+      links: optionValue('links'),
+      compress: optionValue('compress'),
+    },
+  })
+}
+
+function cancel(): void {
+  emit('cancel')
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (props.open && event.key === 'Escape') close()
+  if (props.open && !props.busy && event.key === 'Escape') close()
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+watch(
+  [format, options],
+  () => {
+    const prefs = {
+      format: format.value,
+      options: options.value.map((option) => ({ id: option.id, value: option.value })),
+    }
+    globalThis.localStorage?.setItem(PREFS_KEY, JSON.stringify(prefs))
+  },
+  { deep: true },
+)
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  const raw = globalThis.localStorage?.getItem(PREFS_KEY)
+  if (!raw) return
+  try {
+    const prefs = JSON.parse(raw) as {
+      format?: string
+      options?: { id: string; value: boolean }[]
+    }
+    if (prefs.format) format.value = prefs.format
+    for (const saved of prefs.options ?? []) {
+      const option = options.value.find((item) => item.id === saved.id)
+      if (option) option.value = saved.value
+    }
+  } catch {
+    /* 忽略损坏的偏好 */
+  }
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
@@ -72,6 +139,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
           <Field label="文件名" for="export-filename">
             <Input id="export-filename" v-model="fileName" />
+            <p v-if="error" class="field-error">{{ error }}</p>
           </Field>
 
           <p class="label">格式</p>
@@ -92,11 +160,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <span>已通过 ATS 结构检查：标题层级、联系方式与 18 个关键词均可被解析。</span>
           </div>
 
+          <div v-if="props.busy" class="progress">
+            <div class="progress-head">
+              <span>{{ props.stage || '正在导出…' }}</span>
+              <button type="button" class="progress-cancel" @click="cancel">取消导出</button>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" :style="{ width: `${props.progress}%` }" />
+            </div>
+          </div>
+
           <footer class="dialog-foot">
-            <span class="mono">A4 · 210 × 297 MM · 预计 1 页 · 214 KB</span>
+            <span class="mono">A4 · 210 × 297 MM · {{ store.pageCount }} 页</span>
             <div class="foot-actions">
-              <Button variant="secondary" @click="close">取消</Button>
-              <Button :disabled="issues.length > 0" @click="confirm">
+              <Button variant="secondary" :disabled="props.busy" @click="close">取消</Button>
+              <Button :disabled="props.busy || issues.length > 0" @click="confirm">
                 <Download />
                 导出 {{ format }}
               </Button>
@@ -197,6 +275,52 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 2px;
   margin: 0;
   padding-left: 14px;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--color-panel-soft);
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--color-ink-2);
+  font-size: 10.5px;
+}
+
+.progress-cancel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e4e8e8;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transition: width 0.2s ease;
 }
 
 .dialog-foot {

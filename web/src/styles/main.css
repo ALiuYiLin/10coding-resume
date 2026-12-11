@@ -325,3 +325,13 @@ body {
     page-break-after: auto;
   }
 }
+/* 导出选项：单页压缩与字体（仅打印时生效） */
+@media print {
+  html.print-compact .canvas {
+    --paper-scale: 0.88 !important;
+  }
+
+  html.print-fonts .print-pages .paper {
+    font-family: var(--paper-font, var(--font-body));
+  }
+}

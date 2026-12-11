@@ -54,6 +54,7 @@ export const useResumeStore = defineStore('resume', {
     pageIndex: 0,
     hasOverflow: false,
     zoom: 70,
+    forceCompact: false,
     sectionOrder: [] as string[],
     hiddenSections: [] as string[],
     design: {
@@ -214,6 +215,10 @@ export const useResumeStore = defineStore('resume', {
       this.sectionOrder = this.sectionOrder.filter((item) => item !== key)
       this.hiddenSections = this.hiddenSections.filter((item) => item !== key)
       this.saveState = 'dirty'
+    },
+
+    setForceCompact(value: boolean) {
+      this.forceCompact = value
     },
 
     setZoom(zoom: number) {

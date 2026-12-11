@@ -40,7 +40,11 @@ const pages = ref<ResumeBlock[][]>([])
 
 const canvasStyle = computed(() => ({
   '--paper-scale': String(
-    store.design.layout === 'compact' ? 0.9 : store.design.layout === 'two-col' ? 0.95 : 1,
+    store.design.layout === 'compact' || store.forceCompact
+      ? 0.9
+      : store.design.layout === 'two-col'
+        ? 0.95
+        : 1,
   ),
   '--paper-font':
     store.design.font === 'source'
