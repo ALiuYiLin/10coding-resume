@@ -1,5 +1,8 @@
 import type { EditorResume } from '@/data/mock'
 
+import { markdownLines } from './markdown'
+
+
 export type BlockKind = 'head' | 'summary' | 'section' | 'entry-head' | 'entry-line' | 'plain'
 
 export interface ResumeBlock {
@@ -9,6 +12,8 @@ export interface ResumeBlock {
   primary?: string
   secondary?: string
   meta?: string
+  /** entry-line 是否渲染为列表项（统一一个「·」） */
+  list?: boolean
 }
 
 export interface LayoutOptions {
@@ -68,11 +73,6 @@ export function sectionCount(resume: EditorResume, key: string): number | undefi
   }
 }
 
-const splitLines = (text: string): string[] =>
-  text
-    .split('\n')
-    .map((line) => line.replace(/^\s*[-·•]\s*/, '').trim())
-    .filter(Boolean)
 
 /** 把简历拆成可测量的原子块；区块顺序与显隐由 layout 控制。 */
 export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions): ResumeBlock[] {
@@ -107,7 +107,7 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
       const section = resume.customSections.find((item) => item.id === id)
       if (!section) continue
       blocks.push({ id: `${key}-title`, kind: 'section', text: section.title })
-      splitLines(section.content).forEach((line, index) => {
+      markdownLines(section.content).forEach((line, index) => {
         blocks.push({ id: `${key}-line-${index}`, kind: 'plain', text: line })
       })
       continue
@@ -123,8 +123,8 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
           secondary: item.role,
           meta: item.period,
         })
-        splitLines(item.description).forEach((line, index) => {
-          blocks.push({ id: `${item.id}-line-${index}`, kind: 'entry-line', text: line })
+        markdownLines(item.description).forEach((line, index) => {
+          blocks.push({ id: `${item.id}-line-${index}`, kind: 'entry-line', text: line, list: true })
         })
       }
       continue
@@ -144,6 +144,7 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
           id: `project-${item.name}-line`,
           kind: 'entry-line',
           text: item.description,
+          list: true,
         })
       }
       continue
@@ -164,7 +165,7 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
     }
 
     if (key === 'skills') {
-      const lines = splitLines(resume.skills)
+      const lines = markdownLines(resume.skills)
       if (lines.length > 0) {
         blocks.push({ id: 'section-skills', kind: 'section', text: '技能标签' })
         lines.forEach((line, index) => {
@@ -175,7 +176,7 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
     }
 
     if (key === 'languages') {
-      const lines = splitLines(resume.languages)
+      const lines = markdownLines(resume.languages)
       if (lines.length > 0) {
         blocks.push({ id: 'section-languages', kind: 'section', text: '语言与证书' })
         lines.forEach((line, index) => {
@@ -195,7 +196,12 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
           secondary: item.source,
           meta: item.year,
         })
-        blocks.push({ id: `award-${item.title}-line`, kind: 'entry-line', text: item.description })
+        blocks.push({
+          id: `award-${item.title}-line`,
+          kind: 'entry-line',
+          text: item.description,
+          list: true,
+        })
       }
     }
   }

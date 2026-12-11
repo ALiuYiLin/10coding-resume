@@ -2,9 +2,11 @@
 import { computed, ref, watch } from 'vue'
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue'
-import { Field, Input, Textarea } from '@10coding-resume/components'
+import { Field, Input } from '@10coding-resume/components'
 
 import { useResumeStore } from '@/stores'
+
+import MarkdownEditor from './MarkdownEditor.vue'
 
 const store = useResumeStore()
 const items = computed(() => store.resume.awards)
@@ -75,9 +77,7 @@ function move(direction: -1 | 1): void {
       <Field label="年份" for="award-year">
         <Input id="award-year" v-model="current.year" />
       </Field>
-      <Field label="说明" for="award-desc">
-        <Textarea id="award-desc" v-model="current.description" />
-      </Field>
+      <MarkdownEditor id="award-desc" label="说明" v-model="current.description" />
 
       <div class="entry-actions">
         <button type="button" class="icon-btn" aria-label="上移" @click="move(-1)">

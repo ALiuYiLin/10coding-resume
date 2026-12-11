@@ -2,11 +2,12 @@
 import { computed, ref, watch } from 'vue'
 
 import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue'
-import { Field, Input, Textarea } from '@10coding-resume/components'
+import { Field, Input } from '@10coding-resume/components'
 
 import { useResumeStore } from '@/stores'
 
 import EditorSuggestions from './EditorSuggestions.vue'
+import MarkdownEditor from './MarkdownEditor.vue'
 
 const store = useResumeStore()
 const items = computed(() => store.resume.experiences)
@@ -132,9 +133,7 @@ function updateDate(): void {
         </Field>
       </div>
 
-      <Field label="工作描述 · 支持 Markdown" for="exp-desc">
-        <Textarea id="exp-desc" v-model="current.description" />
-      </Field>
+      <MarkdownEditor id="exp-desc" label="工作描述 · 支持 Markdown" v-model="current.description" />
 
       <EditorSuggestions :suggestion="suggestion" @apply="applySuggestion" />
 

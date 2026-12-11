@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EditorResume } from '@/data/mock'
+import { renderInlineMarkdown, stripListMarker } from '@/lib/markdown'
 import type { ResumeBlock } from '@/lib/resume-pagination'
 
 const props = withDefaults(
@@ -23,7 +24,11 @@ const props = withDefaults(
       <span class="head-rule" />
     </template>
 
-    <p v-else-if="props.block.kind === 'summary'" class="summary">{{ props.block.text }}</p>
+    <p
+      v-else-if="props.block.kind === 'summary'"
+      class="summary"
+      v-html="renderInlineMarkdown(props.block.text ?? '')"
+    />
 
     <h2 v-else-if="props.block.kind === 'section'" class="section-title">{{ props.block.text }}</h2>
 
@@ -36,10 +41,16 @@ const props = withDefaults(
     </div>
 
     <p v-else-if="props.block.kind === 'entry-line'" class="bullet">
-      · <span v-if="props.continuation" class="continuation">（续）</span>{{ props.block.text }}
+      <span class="bullet-dot">·</span>
+      <span v-if="props.continuation" class="continuation">（续）</span>
+      <span v-html="renderInlineMarkdown(stripListMarker(props.block.text ?? ''))" />
     </p>
 
-    <p v-else class="plain-line">{{ props.block.text }}</p>
+    <p
+      v-else
+      class="plain-line"
+      v-html="renderInlineMarkdown(stripListMarker(props.block.text ?? ''))"
+    />
   </div>
 </template>
 
@@ -144,5 +155,15 @@ const props = withDefaults(
 
 .continuation {
   color: var(--color-ink-3);
+}
+
+.bullet-dot {
+  color: var(--color-ink-3);
+}
+
+.bullet :deep(a),
+.plain-line :deep(a) {
+  color: var(--color-accent);
+  text-decoration: underline;
 }
 </style>
