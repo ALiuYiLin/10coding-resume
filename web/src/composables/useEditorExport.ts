@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import {
   buildDocxBlob,
@@ -71,13 +71,21 @@ export function useEditorExport(notify: (message: string) => void) {
           }
         }
 
+        if (cancelled) return
+
+        // 先卸载导出弹窗与遮罩，避免它们被浏览器打印进 PDF
+        dialogOpen.value = false
+        await nextTick()
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => resolve())
+        })
+
         document.documentElement.classList.toggle('print-compact', payload.options.compress)
         document.documentElement.classList.toggle('print-fonts', payload.options.fonts)
         exportProgress.value = 100
         exportStage.value = '已打开打印对话框'
         window.print()
         document.documentElement.classList.remove('print-compact', 'print-fonts')
-        dialogOpen.value = false
         notify('已打开打印对话框，选择「另存为 PDF」即可')
         return
       }

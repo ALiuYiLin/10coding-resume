@@ -281,6 +281,22 @@ body {
     background: #fff;
   }
 
+  html,
+  body,
+  #app {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 0;
+    overflow: visible !important;
+  }
+
+  .overlay,
+  .dialog,
+  [role='dialog'] {
+    display: none !important;
+  }
+
   .topbar,
   .left-panel,
   .right-panel,
@@ -294,18 +310,27 @@ body {
   }
 
   .editor {
-    height: auto;
-    overflow: visible;
+    width: 560px;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
   }
 
   .editor-body {
-    display: block;
+    display: block !important;
+    width: 560px;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   .canvas {
-    display: block;
-    overflow: visible;
-    padding: 0;
+    display: block !important;
+    width: 560px;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .paper-stage,
@@ -315,9 +340,13 @@ body {
 
   .print-pages {
     display: block !important;
+    width: 560px;
+    margin: 0;
   }
 
   .print-pages .paper {
+    margin: 0;
+    border: 0;
     box-shadow: none;
     break-after: page;
     page-break-after: always;
