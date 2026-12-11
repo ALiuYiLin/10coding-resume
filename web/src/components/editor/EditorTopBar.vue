@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ArrowLeft, Download, Redo2, Undo2 } from '@lucide/vue'
-import { Button } from '@10coding-resume/components'
+import { Button, Chip } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
 import { useResumeStore } from '@/stores'
@@ -52,6 +52,12 @@ const statusLabel = computed(() => {
   return `已保存 · ${relativeTime(store.savedAt)}`
 })
 
+const statusClass = computed(() => ({
+  'text-warning-foreground': store.saveState === 'dirty',
+  'text-destructive-foreground': store.saveState === 'error',
+  'text-accent-foreground': store.saveState === 'saving',
+}))
+
 onMounted(() => {
   timer = setInterval(() => {
     now.value = Date.now()
@@ -66,62 +72,63 @@ onBeforeUnmount(() => {
 <template>
   <header class="topbar">
     <div class="topbar-left">
-      <button type="button" class="icon-btn" aria-label="返回工作台" @click="router.push('/')">
-        <ArrowLeft :size="15" />
-      </button>
+      <Button variant="ghost" size="icon-sm" aria-label="返回工作台" @click="router.push('/')">
+        <ArrowLeft />
+      </Button>
       <div class="doc-info">
         <div class="doc-name">{{ docName }}</div>
-        <button
-          type="button"
-          class="doc-status"
+        <Button
+          variant="ghost"
+          size="xs"
+          class="!h-auto !px-1 text-[8.5px] font-normal"
+          :class="statusClass"
           role="status"
           aria-live="polite"
           aria-atomic="true"
-          :class="`doc-status--${store.saveState}`"
           :title="store.saveState === 'error' ? '点击重试保存' : '点击保存（⌘S）'"
           @click="store.save()"
         >
           {{ statusLabel }}
-        </button>
+        </Button>
       </div>
     </div>
 
     <div class="view-tabs" role="tablist" aria-label="编辑器视图">
-      <button
+      <Chip
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
         role="tab"
-        class="view-tab"
+        class="px-3 py-1 text-[11.5px]"
         :id="`tab-${tab.key}`"
         aria-controls="editor-panel"
-        :class="{ 'view-tab--active': view === tab.key }"
+        :variant="view === tab.key ? 'selected' : 'default'"
         :aria-selected="view === tab.key"
         @click="emit('update:view', tab.key)"
       >
         {{ tab.label }}
-      </button>
+      </Chip>
     </div>
 
     <div class="topbar-right">
-      <button
-        type="button"
-        class="icon-btn"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         aria-label="撤销"
         :disabled="!store.canUndo"
         @click="store.undo()"
       >
-        <Undo2 :size="14" />
-      </button>
-      <button
-        type="button"
-        class="icon-btn"
+        <Undo2 />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
         aria-label="重做"
         :disabled="!store.canRedo"
         @click="store.redo()"
       >
-        <Redo2 :size="14" />
-      </button>
+        <Redo2 />
+      </Button>
       <span class="divider-v" />
       <Button variant="secondary" size="sm" @click="emit('share')">分享</Button>
       <Button variant="secondary" size="sm" @click="emit('update:view', 'preview')">预览</Button>
@@ -163,57 +170,12 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.doc-status {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.doc-status--dirty {
-  color: var(--color-warn);
-}
-
-.doc-status--error {
-  color: var(--color-danger);
-}
-
-.doc-status--saving {
-  color: var(--color-accent);
-}
-
-.icon-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
 .view-tabs {
   display: flex;
   gap: 2px;
   padding: 3px;
   border-radius: 8px;
   background: var(--color-panel-soft);
-}
-
-.view-tab {
-  padding: 4px 13px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-size: 11.5px;
-  cursor: pointer;
-}
-
-.view-tab--active {
-  border: 1px solid var(--color-line);
-  background: var(--color-panel);
-  color: var(--color-ink);
-  font-weight: 600;
 }
 
 .topbar-right {

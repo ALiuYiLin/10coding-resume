@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 import { GitCompare, RotateCcw, Trash2 } from '@lucide/vue'
+import { Alert, Button } from '@10coding-resume/components'
 
 import VersionDialog from '@/components/editor/VersionDialog.vue'
 import { useResumeStore, type ResumeVersion } from '@/stores'
@@ -42,32 +43,44 @@ function remove(id: string): void {
 <template>
   <section class="versions">
     <div class="version-head">
-      <span class="group-label">版本</span>
-      <button type="button" class="save-version" @click="store.createVersion()">+ 保存版本</button>
+      <span class="mono">版本</span>
+      <Button variant="link" size="xs" class="px-0" @click="store.createVersion()">
+        + 保存版本
+      </Button>
     </div>
 
-    <div v-if="store.lastRestore" class="restore-banner">
+    <Alert v-if="store.lastRestore" tone="accent">
       <span>已恢复版本</span>
-      <button type="button" @click="store.undoRestore()">撤销</button>
-    </div>
+      <Button variant="link" size="xs" class="px-0" @click="store.undoRestore()">撤销</Button>
+    </Alert>
 
-    <p v-if="store.versions.length === 0" class="version-empty">还没有版本快照</p>
+    <p v-if="store.versions.length === 0" class="empty">还没有版本快照</p>
 
     <div v-for="version in store.versions" :key="version.id" class="version-row">
-      <button type="button" class="version-main" @click="open(version, 'preview')">
-        <span class="version-name">{{ version.name }}</span>
+      <Button
+        variant="ghost"
+        size="xs"
+        class="w-full justify-between px-2 font-normal"
+        @click="open(version, 'preview')"
+      >
+        <span class="truncate">{{ version.name }}</span>
         <span class="mono">{{ relative(version.createdAt) }}</span>
-      </button>
+      </Button>
       <div class="version-actions">
-        <button type="button" aria-label="对比" @click="open(version, 'compare')">
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label="对比"
+          @click="open(version, 'compare')"
+        >
           <GitCompare :size="11" />
-        </button>
-        <button type="button" aria-label="恢复" @click="restore(version.id)">
+        </Button>
+        <Button variant="ghost" size="icon-xs" aria-label="恢复" @click="restore(version.id)">
           <RotateCcw :size="11" />
-        </button>
-        <button type="button" aria-label="删除" @click="remove(version.id)">
+        </Button>
+        <Button variant="ghost" size="icon-xs" aria-label="删除" @click="remove(version.id)">
           <Trash2 :size="11" />
-        </button>
+        </Button>
       </div>
     </div>
 
@@ -94,43 +107,7 @@ function remove(id: string): void {
   justify-content: space-between;
 }
 
-.group-label {
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-}
-
-.save-version {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 9.5px;
-  cursor: pointer;
-}
-
-.restore-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 7px;
-  border-radius: 6px;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: 9.5px;
-}
-
-.restore-banner button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font-size: 9.5px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.version-empty {
+.empty {
   margin: 0;
   color: var(--color-ink-3);
   font-size: 10px;
@@ -140,38 +117,11 @@ function remove(id: string): void {
   display: flex;
   gap: 4px;
   align-items: center;
-  padding: 2px 3px 2px 0;
   border-radius: 6px;
 }
 
 .version-row:hover {
   background: var(--color-panel-soft);
-}
-
-.version-main {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 5px 4px 7px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--color-ink-2);
-  font-size: 10.5px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.version-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.version-main .mono {
-  flex: none;
-  font-size: 8.5px;
 }
 
 .version-actions {
@@ -182,22 +132,5 @@ function remove(id: string): void {
 
 .version-row:hover .version-actions {
   opacity: 1;
-}
-
-.version-actions button {
-  display: grid;
-  width: 17px;
-  height: 17px;
-  place-items: center;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-ink-3);
-  cursor: pointer;
-}
-
-.version-actions button:hover {
-  background: var(--color-panel);
-  color: var(--color-ink);
 }
 </style>

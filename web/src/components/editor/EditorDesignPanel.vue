@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { Button, ColorSwatch, SegmentedControl } from '@10coding-resume/components'
+
 import { useResumeStore } from '@/stores'
 
 const store = useResumeStore()
@@ -12,9 +14,9 @@ const layouts = [
 ] as const
 
 const fonts = [
-  { key: 'inter', label: 'Inter' },
-  { key: 'source', label: '思源黑体' },
-] as const
+  { value: 'inter', label: 'Inter' },
+  { value: 'source', label: '思源黑体' },
+]
 
 const accents = [
   { value: '#14584a', label: '品牌绿' },
@@ -25,41 +27,45 @@ const accents = [
 const layoutLabel = computed(
   () => layouts.find((item) => item.key === store.design.layout)?.label ?? '单栏',
 )
+
+function setFont(value: string): void {
+  store.setDesign({ font: value as 'inter' | 'source' })
+}
 </script>
 
 <template>
   <section class="design">
-    <p class="group-label">设计</p>
+    <p class="mono">设计</p>
 
     <div class="layout-thumbs">
-      <button
+      <Button
         v-for="layout in layouts"
         :key="layout.key"
-        type="button"
-        class="layout-thumb"
-        :class="{ 'layout-thumb--active': store.design.layout === layout.key }"
+        variant="secondary"
+        size="icon"
+        class="h-[58px] w-[42px] flex-col gap-[3px] p-2"
+        :class="store.design.layout === layout.key ? 'border-brand ring-1 ring-brand' : ''"
         :aria-label="`版式 ${layout.label}`"
         :aria-pressed="store.design.layout === layout.key"
         @click="store.setDesign({ layout: layout.key })"
       >
-        <span v-for="line in 5" :key="line" class="thumb-line" />
-      </button>
+        <span
+          v-for="line in 5"
+          :key="line"
+          class="h-0.5 w-full rounded-[1px] bg-paper-strong"
+          :class="line === 1 && store.design.layout === layout.key ? 'bg-foreground' : ''"
+        />
+      </Button>
     </div>
 
     <div class="setting-row">
       <span>字体</span>
-      <div class="segmented">
-        <button
-          v-for="font in fonts"
-          :key="font.key"
-          type="button"
-          class="seg-btn"
-          :class="{ 'seg-btn--active': store.design.font === font.key }"
-          @click="store.setDesign({ font: font.key })"
-        >
-          {{ font.label }}
-        </button>
-      </div>
+      <SegmentedControl
+        :model-value="store.design.font"
+        :options="fonts"
+        aria-label="字体"
+        @update:model-value="setFont"
+      />
     </div>
 
     <div class="setting-row">
@@ -70,15 +76,12 @@ const layoutLabel = computed(
     <div class="setting-row">
       <span>主色</span>
       <span class="swatches">
-        <button
+        <ColorSwatch
           v-for="accent in accents"
           :key="accent.value"
-          type="button"
-          class="swatch"
-          :class="{ 'swatch--active': store.design.accent === accent.value }"
-          :style="{ background: accent.value }"
-          :aria-label="accent.label"
-          :aria-pressed="store.design.accent === accent.value"
+          :color="accent.value"
+          :label="accent.label"
+          :selected="store.design.accent === accent.value"
           @click="store.setDesign({ accent: accent.value })"
         />
       </span>
@@ -107,44 +110,9 @@ const layoutLabel = computed(
   gap: 10px;
 }
 
-.group-label {
-  margin: 0;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-}
-
 .layout-thumbs {
   display: flex;
   gap: 8px;
-}
-
-.layout-thumb {
-  display: flex;
-  width: 42px;
-  height: 58px;
-  flex-direction: column;
-  gap: 3px;
-  padding: 7px;
-  border: 1px solid var(--color-line);
-  border-radius: 5px;
-  background: var(--color-panel);
-  cursor: pointer;
-}
-
-.layout-thumb--active {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent) inset;
-}
-
-.thumb-line {
-  height: 2px;
-  border-radius: 1px;
-  background: #dfe4e4;
-}
-
-.layout-thumb--active .thumb-line:first-child {
-  background: var(--color-ink);
 }
 
 .setting-row {
@@ -161,45 +129,9 @@ const layoutLabel = computed(
   font-weight: 500;
 }
 
-.segmented {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 6px;
-  background: var(--color-panel-soft);
-}
-
-.seg-btn {
-  padding: 3px 7px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.seg-btn--active {
-  background: var(--color-panel);
-  color: var(--color-ink);
-  box-shadow: 0 0 0 1px var(--color-line);
-}
-
 .swatches {
   display: flex;
   gap: 5px;
-}
-
-.swatch {
-  width: 12px;
-  height: 12px;
-  border: 1px solid rgb(20 23 26 / 10%);
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.swatch--active {
-  box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 3px currentColor;
 }
 
 .estimate {

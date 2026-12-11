@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import { Check, Circle, Target } from '@lucide/vue'
 
+import { Chip } from '@10coding-resume/components'
 import { computeAts } from '@/lib/ats'
 import { useResumeStore } from '@/stores'
 
@@ -44,19 +45,19 @@ const ats = computed(() => computeAts(store.resume))
         <span class="mono">{{ ats.matched.length }} / {{ ats.total }}</span>
       </div>
       <div class="chips">
-        <span v-for="keyword in ats.matched" :key="keyword.label" class="kw kw--on">
+        <Chip v-for="keyword in ats.matched" :key="keyword.label" as="span" variant="accent">
           {{ keyword.label }}
-        </span>
-        <button
+        </Chip>
+        <Chip
           v-for="keyword in ats.missing"
           :key="keyword.label"
           type="button"
-          class="kw kw--miss"
+          variant="warning"
           :data-block="keyword.blockKey"
           @click="emit('locate', keyword.blockKey)"
         >
           + {{ keyword.label }}
-        </button>
+        </Chip>
       </div>
       <p class="group-note">点击带「+」的缺失词，跳到对应区块补充。</p>
     </section>
@@ -176,25 +177,6 @@ const ats = computed(() => computeAts(store.resume))
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-
-.kw {
-  padding: 3px 7px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 9.5px;
-}
-
-.kw--on {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.kw--miss {
-  border-color: var(--color-warn);
-  background: var(--color-warn-soft);
-  color: var(--color-warn);
-  cursor: pointer;
 }
 
 .group-note {

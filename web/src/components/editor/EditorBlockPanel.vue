@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from '@lucide/vue'
+import { Badge, Button } from '@10coding-resume/components'
 
 import { defaultSectionOrder, sectionCount, sectionLabel } from '@/lib/resume-pagination'
 import { useResumeStore } from '@/stores'
@@ -83,9 +84,9 @@ function remove(key: string): void {
   <aside class="left-panel">
     <div class="panel-head">
       <strong>简历区块</strong>
-      <button type="button" class="icon-btn" aria-label="添加区块" @click="add">
-        <Plus :size="13" />
-      </button>
+      <Button variant="ghost" size="icon-xs" aria-label="添加区块" @click="add">
+        <Plus />
+      </Button>
     </div>
 
     <div class="block-list">
@@ -105,38 +106,55 @@ function remove(key: string): void {
         @drop="onSectionDrop(item.key, $event)"
         @dragend="dragKey = null; overKey = null"
       >
-        <button type="button" class="block-main" @click="select(item.key)">
+        <Button
+          variant="ghost"
+          size="xs"
+          class="w-full justify-between px-2 font-normal"
+          @click="select(item.key)"
+        >
           <span>{{ item.label }}</span>
           <span class="block-meta">
-            <span v-if="item.errors" class="error-dot">{{ item.errors }}</span>
+            <Badge v-if="item.errors" variant="destructive" class="px-1 text-[8.5px]">
+              {{ item.errors }}
+            </Badge>
             <span v-if="item.count !== undefined" class="mono">{{ item.count }}</span>
           </span>
-        </button>
+        </Button>
         <div class="row-actions">
-          <button type="button" class="mini-btn" aria-label="上移" @click.stop="move(item.key, -1)">
-            <ChevronUp :size="11" />
-          </button>
-          <button type="button" class="mini-btn" aria-label="下移" @click.stop="move(item.key, 1)">
-            <ChevronDown :size="11" />
-          </button>
-          <button
-            type="button"
-            class="mini-btn"
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="上移"
+            @click.stop="move(item.key, -1)"
+          >
+            <ChevronUp />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="下移"
+            @click.stop="move(item.key, 1)"
+          >
+            <ChevronDown />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             :aria-label="item.hidden ? '显示区块' : '隐藏区块'"
             @click.stop="toggle(item.key)"
           >
-            <EyeOff v-if="item.hidden" :size="11" />
-            <Eye v-else :size="11" />
-          </button>
-          <button
+            <EyeOff v-if="item.hidden" />
+            <Eye v-else />
+          </Button>
+          <Button
             v-if="item.custom"
-            type="button"
-            class="mini-btn"
+            variant="ghost"
+            size="icon-xs"
             aria-label="删除区块"
             @click.stop="remove(item.key)"
           >
-            <Trash2 :size="11" />
-          </button>
+            <Trash2 />
+          </Button>
         </div>
       </div>
     </div>
@@ -206,46 +224,10 @@ function remove(key: string): void {
   opacity: 0.55;
 }
 
-.block-main {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px 5px 5px 9px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.block-row--active .block-main {
-  font-weight: 600;
-}
-
-.block-main .mono {
-  font-size: 9.5px;
-}
-
 .block-meta {
   display: flex;
   gap: 4px;
   align-items: center;
-}
-
-.error-dot {
-  display: grid;
-  min-width: 14px;
-  height: 14px;
-  padding: 0 3px;
-  place-items: center;
-  border-radius: 7px;
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-size: 8.5px;
-  font-weight: 600;
 }
 
 .row-actions {
@@ -258,23 +240,6 @@ function remove(key: string): void {
 .block-row:hover .row-actions,
 .block-row--active .row-actions {
   opacity: 1;
-}
-
-.mini-btn {
-  display: grid;
-  width: 18px;
-  height: 18px;
-  place-items: center;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-ink-3);
-  cursor: pointer;
-}
-
-.mini-btn:hover {
-  background: var(--color-panel);
-  color: var(--color-ink);
 }
 
 .divider-h {

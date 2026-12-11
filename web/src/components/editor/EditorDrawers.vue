@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 
 import AtsPanel from '@/components/editor/AtsPanel.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
@@ -36,10 +37,22 @@ function locate(key: string): void {
 
 <template>
   <div v-if="props.showLeft && (props.mediaLeft || props.mediaRight)" class="panel-toggles">
-    <button v-if="props.mediaLeft" type="button" @click="emit('update:leftOpen', true)">区块</button>
-    <button v-if="props.mediaRight" type="button" @click="emit('update:rightOpen', true)">
+    <Button
+      v-if="props.mediaLeft"
+      variant="secondary"
+      size="xs"
+      @click="emit('update:leftOpen', true)"
+    >
+      区块
+    </Button>
+    <Button
+      v-if="props.mediaRight"
+      variant="secondary"
+      size="xs"
+      @click="emit('update:rightOpen', true)"
+    >
       属性
-    </button>
+    </Button>
   </div>
 
   <div
@@ -48,14 +61,15 @@ function locate(key: string): void {
     @click.self="emit('update:leftOpen', false)"
   >
     <div class="drawer drawer--left">
-      <button
-        type="button"
-        class="drawer-close"
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        class="absolute top-2 right-2.5 z-10"
         aria-label="关闭区块面板"
         @click="emit('update:leftOpen', false)"
       >
-        <X :size="14" />
-      </button>
+        <X />
+      </Button>
       <EditorBlockPanel :active-block="props.activeBlock" @update:active-block="pick" />
     </div>
   </div>
@@ -66,14 +80,15 @@ function locate(key: string): void {
     @click.self="emit('update:rightOpen', false)"
   >
     <div class="drawer drawer--bottom">
-      <button
-        type="button"
-        class="drawer-close"
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        class="absolute top-2 right-2.5 z-10"
         aria-label="关闭属性面板"
         @click="emit('update:rightOpen', false)"
       >
-        <X :size="14" />
-      </button>
+        <X />
+      </Button>
       <component
         :is="props.view === 'suggest' ? AtsPanel : EditorInspector"
         :active-block="props.activeBlock"
@@ -91,17 +106,6 @@ function locate(key: string): void {
   z-index: 40;
   display: flex;
   gap: 8px;
-}
-
-.panel-toggles button {
-  padding: 8px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background: var(--color-panel);
-  color: var(--color-ink-2);
-  font-size: 11px;
-  box-shadow: 0 8px 24px rgb(20 23 26 / 12%);
-  cursor: pointer;
 }
 
 .drawer-backdrop {
@@ -145,21 +149,5 @@ function locate(key: string): void {
   max-height: 62vh;
   border-left: 0;
   border-top: 1px solid var(--color-line);
-}
-
-.drawer-close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  z-index: 2;
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 6px;
-  background: var(--color-panel);
-  color: var(--color-ink-3);
-  cursor: pointer;
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 
 defineProps<{
   pageIndex: number
@@ -21,32 +22,32 @@ const emit = defineEmits<{
     <span class="mono">A4 · 210 × 297 MM · {{ pageCount }} 页</span>
 
     <div class="page-nav">
-      <button
-        type="button"
-        class="icon-btn"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         aria-label="上一页"
         :disabled="pageIndex === 0"
         @click="emit('prev')"
       >
-        <ChevronLeft :size="13" />
-      </button>
+        <ChevronLeft />
+      </Button>
       <span class="mono">第 {{ pageIndex + 1 }} / {{ pageCount }} 页</span>
-      <button
-        type="button"
-        class="icon-btn"
+      <Button
+        variant="ghost"
+        size="icon-xs"
         aria-label="下一页"
         :disabled="pageIndex >= pageCount - 1"
         @click="emit('next')"
       >
-        <ChevronRight :size="13" />
-      </button>
+        <ChevronRight />
+      </Button>
     </div>
 
     <div class="zoom">
-      <button type="button" class="icon-btn" aria-label="缩小" @click="emit('zoomOut')">−</button>
+      <Button variant="ghost" size="icon-xs" aria-label="缩小" @click="emit('zoomOut')">−</Button>
       <span class="mono">{{ zoom }}%</span>
-      <button type="button" class="icon-btn" aria-label="放大" @click="emit('zoomIn')">＋</button>
-      <button type="button" class="zoom-fit" @click="emit('fit')">适合宽度</button>
+      <Button variant="ghost" size="icon-xs" aria-label="放大" @click="emit('zoomIn')">＋</Button>
+      <Button variant="link" size="xs" @click="emit('fit')">适合宽度</Button>
     </div>
   </div>
 </template>
@@ -60,36 +61,10 @@ const emit = defineEmits<{
   padding: 0 2px;
 }
 
-.canvas-toolbar .mono {
-  color: var(--color-ink-3);
-  font-size: 8.5px;
-}
-
 .page-nav,
 .zoom {
   display: flex;
   gap: 4px;
   align-items: center;
-}
-
-.page-nav .mono,
-.zoom .mono {
-  color: var(--color-ink-2);
-  font-size: 9px;
-}
-
-.page-nav .icon-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.zoom-fit {
-  padding: 3px 6px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-size: 9px;
-  cursor: pointer;
 }
 </style>
