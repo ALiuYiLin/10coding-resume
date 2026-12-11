@@ -20,6 +20,7 @@ pnpm type-check           # 递归 vue-tsc
 pnpm build                # components → docs → web
 pnpm docs:dev             # 先构建组件库，再起文档站
 node .dsh/skills/resume-verify/scripts/check-dist.mjs
+node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs
 ```
 
 ## 硬约束
@@ -43,4 +44,5 @@ node .dsh/skills/resume-verify/scripts/check-dist.mjs
 - 新增/改组件 → `resume-add-component`
 - 读设计稿/加令牌 → `resume-pen-extract`
 - 写文档页 → `resume-component-docs`
+- 改 web 页面/路由/API/目录 → `resume-web-app`
 - 提交前验证 → `resume-verify`
