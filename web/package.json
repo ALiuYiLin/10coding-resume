@@ -8,7 +8,8 @@
     "build": "vue-tsc --build && vite build",
     "build-only": "vite build",
     "preview": "vite preview",
-    "type-check": "vue-tsc --build"
+    "type-check": "vue-tsc --build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@10coding-resume/components": "workspace:*",
@@ -22,8 +23,10 @@
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",
+    "jsdom": "^31.0.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.1"
   }
 }
