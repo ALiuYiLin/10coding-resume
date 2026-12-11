@@ -21,6 +21,7 @@ pnpm build                # components → docs → web
 pnpm docs:dev             # 先构建组件库，再起文档站
 node .dsh/skills/resume-verify/scripts/check-dist.mjs
 node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs
+node .dsh/skills/resume-todo/scripts/check-todo.mjs
 ```
 
 ## 硬约束
@@ -45,4 +46,5 @@ node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs
 - 读设计稿/加令牌 → `resume-pen-extract`
 - 写文档页 → `resume-component-docs`
 - 改 web 页面/路由/API/目录 → `resume-web-app`
+- 推进待办/更新 TODO → `resume-todo`
 - 提交前验证 → `resume-verify`
