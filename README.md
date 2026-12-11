@@ -65,6 +65,20 @@ pnpm docs:build    # 静态站点输出到 docs/.vitepress/dist
 pnpm docs:preview  # 预览文档站构建结果
 ```
 
+## 应用页面（web）
+
+按 `ui/pencil/10coding-resume.pen` 实现，页面内视觉参数全部走组件库设计令牌：
+
+| 路由 | 页面 | 说明 |
+| --- | --- | --- |
+| `/` | 工作台 | 问候、继续编辑卡（ATS 指标 / 建议）、简历网格与筛选 |
+| `/resumes` | 我的简历 | 全部简历、状态筛选、从模板新建 |
+| `/editor` | 编辑器 | 全屏布局：区块栏、A4 预览、字段面板、AI 建议、ATS、导出对话框 |
+| `/templates` | 模板库 | 分类筛选、当前模板详情、模板网格切换 |
+| `/applications` | 投递进度 | 统计条 + 已投递 / 沟通中 / 面试 / Offer 看板 |
+
+交互均为可用的本地状态：筛选、搜索、区块切换、字段编辑实时同步到 A4 预览、模板切换、看板加岗位、导出对话框（格式与选项）。
+
 ## 技术栈
 
 | 关注点   | 选型                                                    |
@@ -92,7 +106,7 @@ import '@10coding-resume/components/style.css'
 - 路径别名：`@/` → `web/src/`（同时配置在 `web/vite.config.ts` 与 `web/tsconfig.app.json`）。
 - 设计令牌以 `ui/pencil/10coding-resume.pen` 为准，落地在
   `packages/components/src/styles/tokens.css`（accent `#14584A`、line `#E1E5E5`）。
-  `web/src/styles/main.css` 目前仍是早期的一份副本（accent `#0E7C66`），迁移到组件库时一并替换。
+  `web/src/styles/main.css` 只做 `--color-*` / `--font-*` 别名并定义应用级版式类，页面不写死颜色。
 - 新增 workspace 包：在 `packages/<name>/` 下建 `package.json`，`pnpm-workspace.yaml`
   已用 `packages/*` 通配，无需再改配置。
 - 新增组件：同步补 `docs/components/<name>.md` 与文档站侧边栏。

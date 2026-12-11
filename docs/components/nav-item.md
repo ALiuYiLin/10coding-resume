@@ -3,7 +3,7 @@
 侧边栏导航条目，对应设计稿「导航项」的 active / default 两种状态。图标由调用方传入（设计稿使用 lucide）。
 
 <script setup lang="ts">
-import { FileText, LayoutDashboard, Send, Sparkles } from 'lucide-vue-next'
+import { FileText, LayoutDashboard, Send, Sparkles } from '@lucide/vue'
 import { ref } from 'vue'
 import { NavItem } from '@10coding-resume/components'
 
@@ -34,7 +34,7 @@ const items = [
 
 ```vue
 <script setup lang="ts">
-import { LayoutDashboard } from 'lucide-vue-next'
+import { LayoutDashboard } from '@lucide/vue'
 import { ref } from 'vue'
 import { NavItem } from '@10coding-resume/components'
 

@@ -3,7 +3,7 @@
 触发操作的基础按钮。对应设计稿「按钮」组：primary / secondary / ghost，另提供 link 形态。
 
 <script setup lang="ts">
-import { ArrowRight } from 'lucide-vue-next'
+import { ArrowRight } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 </script>
 

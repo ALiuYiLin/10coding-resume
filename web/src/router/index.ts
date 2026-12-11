@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
-import HomeView from '@/views/HomeView.vue'
+import DashboardView from '@/views/DashboardView.vue'
 import { setupRouterGuards } from './guards'
 
 declare module 'vue-router' {
@@ -9,22 +9,41 @@ declare module 'vue-router' {
     title?: string
     /** 为 true 时由 router/guards.ts 的登录守卫拦截 */
     requiresAuth?: boolean
+    /** blank：无侧边栏的全屏布局（编辑器等） */
+    layout?: 'default' | 'blank'
   }
 }
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    name: 'home',
-    component: HomeView,
-    meta: { title: '首页' },
+    name: 'dashboard',
+    component: DashboardView,
+    meta: { title: '工作台' },
   },
   {
-    path: '/about',
-    name: 'about',
-    // 路由级懒加载：只有访问时才拉取对应 chunk。
-    component: () => import('@/views/AboutView.vue'),
-    meta: { title: '关于' },
+    path: '/resumes',
+    name: 'resumes',
+    component: () => import('@/views/ResumesView.vue'),
+    meta: { title: '我的简历' },
+  },
+  {
+    path: '/editor',
+    name: 'editor',
+    component: () => import('@/views/EditorView.vue'),
+    meta: { title: '编辑器', layout: 'blank' },
+  },
+  {
+    path: '/templates',
+    name: 'templates',
+    component: () => import('@/views/TemplatesView.vue'),
+    meta: { title: '模板库' },
+  },
+  {
+    path: '/applications',
+    name: 'applications',
+    component: () => import('@/views/ApplicationsView.vue'),
+    meta: { title: '投递进度' },
   },
   {
     path: '/:pathMatch(.*)*',

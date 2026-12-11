@@ -30,7 +30,7 @@ node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs
 - 换行统一 LF（`.gitattributes`），编辑器不要引入 CRLF。
 - 组件内部只用相对路径引用 `lib/utils`；`@/` 会破坏产出的 `.d.ts`。
 - 样式只写语义类（`bg-card`、`text-muted-foreground`），设计值进 `tokens.css`，映射进 `theme.css`。
-- 设计稿 `ui/pencil/10coding-resume.pen` 是令牌来源（accent `#14584A`）。`ui/README.md` 的 `#0E7C66` 与 `web/src/styles/main.css` 是旧副本，迁移前不要以它们为准。
+- 设计稿 `ui/pencil/10coding-resume.pen` 是令牌来源（accent `#14584A`）。web 通过组件库 `style.css` 的 `--resume-*` 取色，`web/src/styles/main.css` 只做 `--color-*` 别名，不要在页面里写死 hex。
 - 组件库 `dist/style.css` 的 `@layer` 顺序是刻意为之：VitePress 的样式不分层，文档站必须单独编译不分层 Tailwind，不要“统一”两套样式。
 - 文档示例里 `CardTitle`/`CardDescription` 用 `as="div"` / `as="span"`，避免 `.vp-doc h3/p` 覆盖。
 

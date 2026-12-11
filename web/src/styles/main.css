@@ -1,136 +1,271 @@
 /* ------------------------------------------------------------------
- * 设计变量
- * 取自 ui/pencil/10coding-resume.pen：accent #0E7C66、line #E4E7EC，
- * 圆角与字号按设计稿取值。组件里统一用 var(--color-*)。
+ * 设计令牌
+ * 来源：ui/pencil/10coding-resume.pen 的 variables。
+ * 组件库已在 @10coding-resume/components/style.css 中定义 --resume-*，
+ * 这里做应用层别名，页面只使用 --color-* / --font-*。
  * ------------------------------------------------------------------ */
 :root {
-  color-scheme: light;
+  --color-bg: var(--resume-bg, #eff1f1);
+  --color-panel: var(--resume-panel, #ffffff);
+  --color-panel-soft: var(--resume-panel-soft, #f5f7f7);
 
-  --color-accent: #0e7c66;
-  --color-accent-soft: #e6f4f0;
-  --color-text: #1b2430;
-  --color-muted: #5b6676;
-  --color-line: #e4e7ec;
-  --color-surface: #ffffff;
-  --color-panel: #f7f9fa;
-  --color-bg: #fbfcfd;
+  --color-ink: var(--resume-ink, #14171a);
+  --color-ink-2: var(--resume-ink-2, #5c6366);
+  --color-ink-3: var(--resume-ink-3, #8b9295);
+  --color-line: var(--resume-line, #e1e5e5);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --color-accent: var(--resume-accent, #14584a);
+  --color-accent-soft: var(--resume-accent-soft, #e2efeb);
+  --color-warn: var(--resume-warn, #9a6512);
+  --color-warn-soft: var(--resume-warn-soft, #faeeda);
+  --color-danger: var(--resume-danger, #b23b30);
+  --color-danger-soft: var(--resume-danger-soft, #f8e4e1);
+  --color-inverse: var(--resume-inverse, #16191b);
 
-  --font-sans:
-    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system,
-    'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas,
-    monospace;
+  --font-display: var(--resume-font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  --font-body: var(--resume-font-body, 'Inter', system-ui, sans-serif);
+  --font-mono: var(--resume-font-mono, ui-monospace, monospace);
+
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --shadow-paper: 0 8px 24px rgb(20 23 26 / 10%);
 }
 
-html[data-theme='dark'] {
-  color-scheme: dark;
-
-  --color-accent: #35c4a5;
-  --color-accent-soft: #12352e;
-  --color-text: #e8eef2;
-  --color-muted: #93a1b0;
-  --color-line: #26313a;
-  --color-surface: #131b21;
-  --color-panel: #182129;
-  --color-bg: #0f1519;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
+html,
+body,
+#app {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
   background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.6;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-#app {
+::selection {
+  background: var(--color-accent-soft);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink-3) 35%, transparent) transparent;
+}
+
+/* ---------- 页面骨架 ---------- */
+.page {
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 32px 40px;
 }
 
-h1,
-h2,
-h3 {
-  line-height: 1.25;
-}
-
-a {
-  color: var(--color-accent);
-}
-
-code {
-  padding: 1px 5px;
-  border-radius: 5px;
-  background: var(--color-panel);
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-/* 通用按钮：页面与组件共用 */
-.button {
-  display: inline-flex;
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
+  justify-content: space-between;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.page-sub {
+  margin: 5px 0 0;
+  color: var(--color-ink-2);
+  font-size: 12.5px;
+}
+
+.page-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------- 搜索框 ---------- */
+.search {
+  display: flex;
+  width: 210px;
+  height: 36px;
+  gap: 8px;
+  align-items: center;
+  padding: 0 11px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  text-decoration: none;
+  border-radius: 8px;
+  background: var(--color-panel);
+  color: var(--color-ink-3);
+}
+
+.search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 12px;
+}
+
+.search input::placeholder {
+  color: var(--color-ink-3);
+}
+
+/* ---------- 图标按钮 ---------- */
+.icon-btn {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-ink-2);
   cursor: pointer;
   transition:
-    border-color 0.15s ease,
     background-color 0.15s ease,
     color 0.15s ease;
 }
 
-.button:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.icon-btn:hover {
+  background: var(--color-panel-soft);
+  color: var(--color-ink);
 }
 
-.button--primary {
-  border-color: transparent;
-  background: var(--color-accent);
-  color: #fff;
+.icon-btn--boxed {
+  background: var(--color-panel-soft);
 }
 
-.button--primary:hover {
-  background: color-mix(in srgb, var(--color-accent) 88%, #000);
-  color: #fff;
+.divider-v {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: var(--color-line);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+/* ---------- 筛选 chip ---------- */
+.chip {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-ink-3);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chip:hover {
+  color: var(--color-ink);
+}
+
+.chip--active {
+  background: var(--color-ink);
+  color: var(--color-panel);
+  font-weight: 600;
+}
+
+.chip--active:hover {
+  color: var(--color-panel);
+}
+
+.chip--outline {
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-panel);
+  color: var(--color-ink-2);
+}
+
+.chip--outline.chip--active {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+}
+
+/* ---------- 文本 ---------- */
+.mono {
+  font-family: var(--font-mono);
+  color: var(--color-ink-3);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title-group {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.count {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+/* ---------- 布局工具 ---------- */
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .page {
+    padding: 22px 20px 32px;
+  }
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding: 18px 14px 28px;
+  }
+
+  .search {
+    width: 100%;
   }
 }

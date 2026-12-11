@@ -7,3 +7,4 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@types/node@26.6.12'
   - vue-router@5.7.0
+  - '@lucide/vue@1.90.0'
