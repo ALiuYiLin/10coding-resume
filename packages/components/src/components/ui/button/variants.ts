@@ -13,12 +13,17 @@ export const buttonVariants = cva(
         secondary:
           'border border-border bg-secondary text-secondary-foreground hover:bg-muted',
         ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/80',
+        'danger-ghost':
+          'text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground',
         link: 'text-accent-foreground underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-[14px] py-[9px]',
         sm: 'h-8 px-3 text-[12px]',
         icon: 'size-9 p-0',
+        xs: 'h-5 gap-[5px] px-2 text-[10px] [&_svg]:size-[11px]',
+        'icon-xs': 'size-5 p-0 [&_svg]:size-[11px]',
       },
     },
     defaultVariants: {

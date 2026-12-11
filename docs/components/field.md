@@ -34,6 +34,22 @@ const description = ref('主导增长中台前端架构升级，将活动页搭�
 
 `hint` 渲染在控件下方，字号 10.5，颜色 `ink-3`。
 
+## 错误
+
+<div class="demo demo--stack" style="max-width: 320px">
+  <Field label="项目名称" for="field-error" error="请填写项目名称">
+    <Input id="field-error" model-value="" />
+  </Field>
+</div>
+
+```vue
+<Field label="项目名称" for="field-error" error="请填写项目名称">
+  <Input id="field-error" model-value="" />
+</Field>
+```
+
+`error` 渲染在 hint 下方，使用 `danger` 色；非 Field 场景可单独使用 `FieldError`。
+
 ## API
 
 ### Props
@@ -43,6 +59,7 @@ const description = ref('主导增长中台前端架构升级，将活动页搭�
 | `label` | `string` | — | 字段名（必填） |
 | `for` | `string` | — | 关联控件的 id，透传给 `Label` |
 | `hint` | `string` | — | 控件下方的帮助文字 |
+| `error` | `string` | — | 校验错误文案 |
 | `class` | `string` | — | 追加 class |
 
 ### 插槽

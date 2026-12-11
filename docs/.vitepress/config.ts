@@ -36,6 +36,9 @@ export default defineConfig({
           items: [
             { text: 'Button 按钮', link: '/components/button' },
             { text: 'Badge 徽章', link: '/components/badge' },
+            { text: 'Chip 标签', link: '/components/chip' },
+            { text: 'Alert 提示条', link: '/components/alert' },
+            { text: 'EmptyState 空态', link: '/components/empty-state' },
             { text: 'Card 卡片', link: '/components/card' },
             { text: 'Input 输入框', link: '/components/input' },
             { text: 'Field 字段', link: '/components/field' },
