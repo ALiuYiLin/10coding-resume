@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
 import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
+import PaperToolbar from '@/components/editor/PaperToolbar.vue'
 import type { EditorResume } from '@/data/mock'
 import {
   buildResumeBlocks,
@@ -103,38 +103,16 @@ watch(blocks, scheduleMeasure, { deep: true })
 
 <template>
   <section ref="canvasEl" class="canvas" :style="canvasStyle">
-    <div class="canvas-toolbar">
-      <span class="mono">A4 · 210 × 297 MM · {{ store.pageCount }} 页</span>
-
-      <div class="page-nav">
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="上一页"
-          :disabled="store.pageIndex === 0"
-          @click="store.setPageIndex(store.pageIndex - 1)"
-        >
-          <ChevronLeft :size="13" />
-        </button>
-        <span class="mono">第 {{ store.pageIndex + 1 }} / {{ store.pageCount }} 页</span>
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="下一页"
-          :disabled="store.pageIndex >= store.pageCount - 1"
-          @click="store.setPageIndex(store.pageIndex + 1)"
-        >
-          <ChevronRight :size="13" />
-        </button>
-      </div>
-
-      <div class="zoom">
-        <button type="button" class="icon-btn" aria-label="缩小" @click="zoomOut">−</button>
-        <span class="mono">{{ store.zoom }}%</span>
-        <button type="button" class="icon-btn" aria-label="放大" @click="zoomIn">＋</button>
-        <button type="button" class="zoom-fit" @click="fitWidth">适合宽度</button>
-      </div>
-    </div>
+    <PaperToolbar
+      :page-index="store.pageIndex"
+      :page-count="store.pageCount"
+      :zoom="store.zoom"
+      @prev="store.setPageIndex(store.pageIndex - 1)"
+      @next="store.setPageIndex(store.pageIndex + 1)"
+      @zoom-in="zoomIn"
+      @zoom-out="zoomOut"
+      @fit="fitWidth"
+    />
 
     <div v-if="props.empty" class="empty-guide">
       <strong>简历还是空的</strong>
@@ -194,52 +172,6 @@ watch(blocks, scheduleMeasure, { deep: true })
   align-items: center;
   overflow: auto;
   padding: 16px 24px 32px;
-}
-
-.canvas-toolbar {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.canvas-toolbar .mono {
-  font-size: 8.5px;
-}
-
-.page-nav {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.page-nav .mono {
-  font-size: 9px;
-}
-
-.page-nav .icon-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.zoom {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.zoom .mono {
-  font-size: 9px;
-}
-
-.zoom-fit {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-size: 10px;
-  cursor: pointer;
 }
 
 .empty-guide {

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { Download, ShieldCheck, X } from '@lucide/vue'
-import { Button, Field, Input } from '@10coding-resume/components'
+import { ShieldCheck, X } from '@lucide/vue'
+import { Field, Input } from '@10coding-resume/components'
 
 import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
+import ExportFooter from '@/components/export/ExportFooter.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useResumeStore } from '@/stores'
@@ -167,26 +168,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <span>已通过 ATS 结构检查：标题层级、联系方式与 18 个关键词均可被解析。</span>
           </div>
 
-          <div v-if="props.busy" class="progress">
-            <div class="progress-head">
-              <span>{{ props.stage || '正在导出…' }}</span>
-              <button type="button" class="progress-cancel" @click="cancel">取消导出</button>
-            </div>
-            <div class="progress-track">
-              <div class="progress-bar" :style="{ width: `${props.progress}%` }" />
-            </div>
-          </div>
-
-          <footer class="dialog-foot">
-            <span class="mono">A4 · 210 × 297 MM · {{ store.pageCount }} 页</span>
-            <div class="foot-actions">
-              <Button variant="secondary" :disabled="props.busy" @click="close">取消</Button>
-              <Button :disabled="props.busy || issues.length > 0" @click="confirm">
-                <Download />
-                导出 {{ format }}
-              </Button>
-            </div>
-          </footer>
+          <ExportFooter
+            :busy="props.busy"
+            :progress="props.progress"
+            :stage="props.stage"
+            :format="format"
+            :issues-count="issues.length"
+            :page-count="store.pageCount"
+            @cancel="cancel"
+            @close="close"
+            @confirm="confirm"
+          />
         </div>
       </div>
     </Transition>
@@ -288,65 +280,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   margin: 4px 0 0;
   color: var(--color-danger);
   font-size: 10px;
-}
-
-.progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 9px 11px;
-  border-radius: 8px;
-  background: var(--color-panel-soft);
-}
-
-.progress-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--color-ink-2);
-  font-size: 10.5px;
-}
-
-.progress-cancel {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-danger);
-  font-size: 10px;
-  cursor: pointer;
-}
-
-.progress-track {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #e4e8e8;
-}
-
-.progress-bar {
-  height: 100%;
-  border-radius: 2px;
-  background: var(--color-accent);
-  transition: width 0.2s ease;
-}
-
-.dialog-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 13px;
-  border-top: 1px solid var(--color-line);
-}
-
-.dialog-foot .mono {
-  font-size: 8.5px;
-}
-
-.foot-actions {
-  display: flex;
-  gap: 8px;
 }
 
 .dialog-enter-active,
