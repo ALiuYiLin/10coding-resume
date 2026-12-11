@@ -1,6 +1,6 @@
 # 10coding Resume
 
-在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`ui/` 存放 Pencil 设计稿。
+在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`docs/` 为 VitePress 组件文档站，`ui/` 存放 Pencil 设计稿。
 
 ## 目录结构
 
@@ -11,11 +11,14 @@
 │       ├── src/
 │       │   ├── components/    # button / badge / card / input / textarea / label / field / nav-item / resume-card
 │       │   ├── lib/utils.ts   # cn()
-│       │   ├── styles/        # tokens.css 设计令牌 + style.css（Tailwind v4 入口）
+│       │   ├── styles/        # tokens.css 设计令牌 + theme.css 语义映射 + style.css 入口
 │       │   └── index.ts
-│       ├── playground/        # 组件预览（vite，端口 5174）
 │       ├── rollup.config.mjs  # JS + 类型构建
 │       └── gulpfile.mjs       # 样式构建
+├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
+│   ├── .vitepress/       # 站点配置与主题
+│   ├── guide/            # 快速开始、设计令牌
+│   └── components/       # 每个组件一页，含在线示例与 API
 ├── ui/                   # 设计稿与交付素材，不参与构建
 │   ├── pencil/           # .pen 设计文件
 │   └── README.md
@@ -47,15 +50,19 @@
 ```bash
 pnpm install      # 安装 workspace 依赖
 pnpm dev          # web 开发服务器（http://localhost:5173）
-pnpm build        # 递归构建所有包（web + components）
+pnpm build        # 递归构建所有包（components → docs → web）
 pnpm preview      # 预览 web 构建产物
 pnpm type-check   # 递归做 vue-tsc 类型检查
 
-# 组件库单独操作
-pnpm --filter @10coding-resume/components dev        # 组件预览（http://localhost:5174）
+# 组件库
 pnpm --filter @10coding-resume/components build      # rollup（JS/类型）+ gulp（样式）
 pnpm --filter @10coding-resume/components build:js   # 只构建 JS 与 .d.ts
 pnpm --filter @10coding-resume/components build:css  # 只构建样式
+
+# 文档站（会先构建组件库）
+pnpm docs:dev      # http://localhost:5175
+pnpm docs:build    # 静态站点输出到 docs/.vitepress/dist
+pnpm docs:preview  # 预览文档站构建结果
 ```
 
 ## 技术栈
@@ -67,6 +74,7 @@ pnpm --filter @10coding-resume/components build:css  # 只构建样式
 | 应用     | Vite 8 + Vue 3 + Pinia + Vue Router（`web/`）            |
 | 组件库   | shadcn-vue 风格（reka-ui + cva + Tailwind v4）           |
 | 组件构建 | rollup（ESM/CJS + vue-tsc 声明）+ gulp（Tailwind 样式）  |
+| 文档站   | VitePress（`docs/`，示例直接使用组件库构建产物）         |
 | 样式     | 设计令牌 CSS 变量 + Tailwind 语义色                      |
 
 ## 组件库用法
@@ -76,7 +84,8 @@ import { Button, Badge, ResumeCard } from '@10coding-resume/components'
 import '@10coding-resume/components/style.css'
 ```
 
-组件清单、令牌表、构建细节见 [packages/components/README.md](packages/components/README.md)。
+组件清单、构建细节见 [packages/components/README.md](packages/components/README.md)；
+在线文档与示例见 `docs/`（`pnpm docs:dev`）。
 
 ## 约定
 
@@ -86,4 +95,5 @@ import '@10coding-resume/components/style.css'
   `web/src/styles/main.css` 目前仍是早期的一份副本（accent `#0E7C66`），迁移到组件库时一并替换。
 - 新增 workspace 包：在 `packages/<name>/` 下建 `package.json`，`pnpm-workspace.yaml`
   已用 `packages/*` 通配，无需再改配置。
+- 新增组件：同步补 `docs/components/<name>.md` 与文档站侧边栏。
 - 提交前建议执行 `pnpm type-check && pnpm build`。

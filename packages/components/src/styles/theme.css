@@ -1,0 +1,50 @@
+/*
+ * 设计令牌 → Tailwind 语义色（shadcn-vue 命名）。
+ *
+ * 组件里只写语义类名（bg-card / text-muted-foreground ...），换皮只改 tokens.css。
+ * 单独成文件，供两类构建复用：
+ * - 组件库 dist/style.css（规则在 @layer 内，不污染宿主）
+ * - 文档站（规则不分层，避免被 VitePress 的 unlayered 样式覆盖）
+ */
+@theme inline {
+  --color-background: var(--resume-bg);
+  --color-foreground: var(--resume-ink);
+
+  --color-card: var(--resume-panel);
+  --color-card-foreground: var(--resume-ink);
+
+  --color-muted: var(--resume-panel-soft);
+  --color-muted-foreground: var(--resume-ink-2);
+  --color-subtle: var(--resume-ink-3);
+
+  --color-border: var(--resume-line);
+  --color-input: var(--resume-line);
+  --color-ring: var(--resume-accent);
+
+  --color-primary: var(--resume-inverse);
+  --color-primary-foreground: var(--resume-panel);
+  --color-secondary: var(--resume-panel);
+  --color-secondary-foreground: var(--resume-ink);
+
+  --color-accent: var(--resume-accent-soft);
+  --color-accent-foreground: var(--resume-accent);
+  --color-brand: var(--resume-accent);
+
+  --color-warning: var(--resume-warn-soft);
+  --color-warning-foreground: var(--resume-warn);
+  --color-destructive: var(--resume-danger-soft);
+  --color-destructive-foreground: var(--resume-danger);
+
+  --color-canvas: var(--resume-cover);
+  --color-paper-line: var(--resume-paper-line);
+  --color-paper-strong: var(--resume-paper-strong);
+  --color-track: var(--resume-track);
+
+  --font-sans: var(--resume-font-body);
+  --font-display: var(--resume-font-display);
+  --font-mono: var(--resume-font-mono);
+
+  --radius-chip: var(--resume-radius-chip);
+  --radius-control: var(--resume-radius-control);
+  --radius-card: var(--resume-radius-card);
+}

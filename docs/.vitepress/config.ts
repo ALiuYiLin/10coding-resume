@@ -1,0 +1,70 @@
+import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vitepress'
+
+export default defineConfig({
+  lang: 'zh-CN',
+  title: '10coding Resume',
+  titleTemplate: ':title · 10coding Resume 组件库',
+  description: '从 ui/pencil 设计稿提取的 Vue 3 组件库，shadcn-vue 实现方式',
+  cleanUrls: true,
+  lastUpdated: true,
+  // 设计稿只有浅色一套，关掉暗色切换避免组件与站点主题不一致
+  appearance: false,
+  head: [['link', { rel: 'icon', href: '/favicon.svg' }]],
+
+  themeConfig: {
+    logo: '/favicon.svg',
+
+    nav: [
+      { text: '指南', link: '/guide/getting-started', activeMatch: '/guide/' },
+      { text: '组件', link: '/components/button', activeMatch: '/components/' },
+    ],
+
+    sidebar: {
+      '/guide/': [
+        {
+          text: '指南',
+          items: [
+            { text: '快速开始', link: '/guide/getting-started' },
+            { text: '设计令牌', link: '/guide/tokens' },
+          ],
+        },
+      ],
+      '/components/': [
+        {
+          text: '基础组件',
+          items: [
+            { text: 'Button 按钮', link: '/components/button' },
+            { text: 'Badge 徽章', link: '/components/badge' },
+            { text: 'Card 卡片', link: '/components/card' },
+            { text: 'Input 输入框', link: '/components/input' },
+            { text: 'Field 字段', link: '/components/field' },
+          ],
+        },
+        {
+          text: '业务组件',
+          items: [
+            { text: 'NavItem 导航项', link: '/components/nav-item' },
+            { text: 'ResumeCard 简历卡片', link: '/components/resume-card' },
+          ],
+        },
+      ],
+    },
+
+    search: { provider: 'local' },
+    outline: { level: [2, 3], label: '本页目录' },
+    docFooter: { prev: '上一篇', next: '下一篇' },
+    returnToTopLabel: '回到顶部',
+    sidebarMenuLabel: '目录',
+    footer: {
+      message: '设计参数取自 ui/pencil/10coding-resume.pen',
+      copyright: '© 2026 10coding Resume',
+    },
+  },
+
+  vite: {
+    // 文档站自己编译一份不分层的 Tailwind，避免 VitePress 样式覆盖组件
+    plugins: [tailwindcss()],
+    server: { port: 5175 },
+  },
+})

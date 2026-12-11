@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'web'
+  - 'docs'
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

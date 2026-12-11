@@ -1,0 +1,92 @@
+/*
+ * 文档站样式入口。
+ *
+ * 组件库发布的 dist/style.css 把规则都放在 @layer 里（避免污染宿主），
+ * 而 VitePress 的 normalize / 排版规则不带 layer —— 未分层的规则优先级更高，
+ * 会覆盖按钮、输入框等组件样式。因此文档站单独编译一份「不分层」的 Tailwind：
+ * theme + utilities + 设计令牌 + 同一份语义映射，且不加 preflight（VitePress 自带 reset）。
+ */
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
+@import '@10coding-resume/components/tokens.css';
+@import '../../../packages/components/src/styles/theme.css';
+
+@source '../../../packages/components/src/**/*.vue';
+@source '../../../packages/components/src/**/*.ts';
+
+/* 品牌色对齐设计稿 accent #14584A */
+:root {
+  --vp-c-brand-1: #14584a;
+  --vp-c-brand-2: #1b6d5b;
+  --vp-c-brand-3: #0f473c;
+  --vp-c-brand-soft: #e2efeb;
+
+  --vp-font-family-base:
+    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --vp-font-family-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/* 示例区：与设计稿底色一致，组件在外层容器里保持原样 */
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--resume-bg);
+}
+
+.demo--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.demo--sidebar {
+  display: block;
+  width: 264px;
+  max-width: 100%;
+  padding: 12px;
+}
+
+.demo--sidebar .demo-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.demo--center {
+  justify-content: center;
+}
+
+.demo--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* 设计令牌色卡 */
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.swatch strong {
+  font-family: var(--vp-font-family-base);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 组件 API 表格里的代码更紧凑一点 */
+.vp-doc table code {
+  white-space: nowrap;
+}
