@@ -60,7 +60,7 @@ const progressWidth = computed(() => `${Math.min(100, Math.max(0, props.progress
         </span>
       </div>
 
-      <p v-if="note" class="font-sans text-[10px] leading-none text-subtle">{{ note }}</p>
+      <span v-if="note" class="block font-sans text-[10px] leading-none text-subtle">{{ note }}</span>
 
       <div class="h-1 w-full overflow-hidden rounded-full bg-track">
         <div

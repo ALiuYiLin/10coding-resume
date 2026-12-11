@@ -18,8 +18,8 @@ const props = defineProps<Props>()
   <div :class="cn('flex w-full flex-col gap-1.5', props.class)">
     <Label :for="props.for">{{ props.label }}</Label>
     <slot />
-    <p v-if="props.hint" class="font-sans text-[10.5px] leading-none text-subtle">
+    <span v-if="props.hint" class="block font-sans text-[10.5px] leading-none text-subtle">
       {{ props.hint }}
-    </p>
+    </span>
   </div>
 </template>

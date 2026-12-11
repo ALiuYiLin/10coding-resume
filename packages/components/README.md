@@ -25,11 +25,12 @@ packages/components
 │   │   ├── nav-item              # 设计稿「导航项」：active / default
 │   │   └── resume-card           # 设计稿「简历卡片」复合组件
 │   └── index.ts                  # 包入口
-├── playground                    # 组件预览与调试（vite + @tailwindcss/vite）
 ├── rollup.config.mjs             # JS/类型构建
 ├── gulpfile.mjs                  # 样式构建
 └── tsconfig.json / tsconfig.build.json
 ```
+
+组件预览与说明文档在仓库根目录的 `docs/`（VitePress，见 [docs/README.md](../../docs/README.md)）。
 
 ## 组件
 
@@ -61,12 +62,13 @@ import '@10coding-resume/components/style.css'
 ## 构建
 
 ```bash
-pnpm dev       # playground：http://localhost:5174
 pnpm build     # clean → build:js → build:css
 pnpm build:js  # rollup（dist/index.mjs + dist/index.cjs）+ vue-tsc 声明（dist/types）
 pnpm build:css # gulp：dist/style.css + dist/tokens.css
 pnpm clean     # 删除 dist
 ```
+
+预览组件请启动仓库根目录的文档站：`pnpm docs:dev`（会先构建本包）。
 
 产物：
 
@@ -101,5 +103,5 @@ dist/
 
 - 组件写法对齐 shadcn-vue：`<script setup lang="ts">` + `Primitive` + cva 变体 + `cn()`，方便后续用 `shadcn-vue add` 的代码替换。
 - 组件内部使用**相对路径**导入（如 `../../../lib/utils`），不配置 `@/` 别名：这样 `vue-tsc` 发出的 `.d.ts` 里的模块路径对使用方同样可解析。
-- 新增组件：在 `src/components/ui/<name>/` 下加 `<Name>.vue`、`variants.ts`（可选）、`index.ts`，并在 `src/index.ts` 导出；记得补 `playground/src/App.vue` 的预览。
+- 新增组件：在 `src/components/ui/<name>/` 下加 `<Name>.vue`、`variants.ts`（可选）、`index.ts`，并在 `src/index.ts` 导出；同时在 `docs/components/` 补一页说明与示例。
 - 暂无暗色主题、暂无 `components.json`（未接入 shadcn CLI 的初始化流程），需要时再加。
