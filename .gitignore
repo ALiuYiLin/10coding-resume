@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+dist-ssr/
+*.local
+coverage/
+*.tsbuildinfo
+.vite/
+
+# logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+pnpm-error.log*
+
+# editor / os
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# env (secrets stay local; committed defaults use .env)
+.env.*.local

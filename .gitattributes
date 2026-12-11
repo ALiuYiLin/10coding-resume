@@ -1,0 +1,11 @@
+# 仓库统一使用 LF；Windows 检出也不转 CRLF（与 .editorconfig 一致）
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
