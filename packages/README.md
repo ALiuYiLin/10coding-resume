@@ -1,17 +1,16 @@
 # packages — 共享包
 
-pnpm workspace 成员，例如：
+pnpm workspace 成员，包名统一带 `@10coding-resume/` 前缀。
 
 ```
 packages/
-├── components/     # Vue 组件库（含 src/styles/tokens.css 设计令牌）
-├── shared/         # 通用工具函数、类型定义
-└── ...
+└── components/     # Vue 组件库（shadcn-vue + Tailwind v4 + rollup/gulp 构建）
 ```
 
 约定：
 
-- 包名统一带 `@10coding-resume/` 前缀，`private: true` 且不发布。
 - 每个包自带 `package.json` 与 `tsconfig.json`（继承根目录 `tsconfig.base.json`）。
 - 设计令牌只维护一份：`ui/` 设计稿 → `packages/components/src/styles/tokens.css`，
-  `web/` 直接引用，不在应用里重写一套。
+  `web/` 等宿主应用通过 `@10coding-resume/components/style.css`（或 `tokens.css`）引用，
+  不要在应用里再抄一套。
+- 构建各自独立：`components` 用 rollup（JS/类型）+ gulp（样式），不依赖 `web/` 的 vite 配置。

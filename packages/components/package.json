@@ -1,0 +1,59 @@
+{
+  "name": "@10coding-resume/components",
+  "version": "0.1.0",
+  "private": true,
+  "description": "10coding Resume 组件库：shadcn-vue 约定 + ui/pencil 设计稿令牌",
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "pnpm run clean && pnpm run build:js && pnpm run build:css",
+    "build:js": "rollup -c rollup.config.mjs && vue-tsc -p tsconfig.build.json",
+    "build:css": "gulp css",
+    "clean": "gulp clean",
+    "type-check": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.22"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "reka-ui": "^2.12.0",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "esbuild": "^0.28.2",
+    "gulp": "^5.0.1",
+    "gulp-postcss": "^10.0.0",
+    "lucide-vue-next": "^1.0.0",
+    "postcss": "^8.5.34",
+    "rollup": "^4.70.2",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "unplugin-vue": "^8.0.1",
+    "vite": "^8.4.2",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
+  }
+}

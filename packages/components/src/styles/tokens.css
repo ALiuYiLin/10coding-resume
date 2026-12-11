@@ -1,0 +1,42 @@
+/*
+ * 设计令牌（Design Tokens）
+ * 来源：ui/pencil/10coding-resume.pen 的 variables 与各组件变体。
+ * 命名沿用设计稿（bg / panel / ink / line / accent / warn ...），
+ * 前面加 resume- 前缀，避免与宿主应用或 Tailwind 默认变量冲突。
+ */
+:root {
+  --resume-bg: #eff1f1;
+  --resume-panel: #ffffff;
+  --resume-panel-soft: #f5f7f7;
+
+  --resume-ink: #14171a;
+  --resume-ink-2: #5c6366;
+  --resume-ink-3: #8b9295;
+  --resume-line: #e1e5e5;
+
+  --resume-accent: #14584a;
+  --resume-accent-soft: #e2efeb;
+
+  --resume-warn: #9a6512;
+  --resume-warn-soft: #faeeda;
+
+  --resume-danger: #b23b30;
+  --resume-danger-soft: #f8e4e1;
+
+  --resume-inverse: #16191b;
+
+  /* 简历卡片插图专用 */
+  --resume-cover: #e8ecec;
+  --resume-paper-line: #dde3e3;
+  --resume-paper-strong: #cbd1d1;
+  --resume-track: #eaeded;
+
+  --resume-font-display: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+  --resume-font-body:
+    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --resume-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --resume-radius-chip: 4px;
+  --resume-radius-control: 8px;
+  --resume-radius-card: 12px;
+}

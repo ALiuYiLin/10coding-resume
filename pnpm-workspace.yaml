@@ -1,6 +1,8 @@
 packages:
   - 'packages/*'
   - 'web'
+allowBuilds:
+  esbuild: true
 minimumReleaseAgeExclude:
   - '@types/node@26.6.12'
   - vue-router@5.7.0

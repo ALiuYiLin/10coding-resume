@@ -1,0 +1,11 @@
+@import '../../src/styles/style.css';
+
+@source './**/*.vue';
+
+body {
+  margin: 0;
+  background: var(--resume-bg);
+  color: var(--resume-ink);
+  font-family: var(--resume-font-body);
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,67 @@
+/*
+ * 组件库样式入口（由 gulp 编译为 dist/style.css）
+ *
+ * - theme：Tailwind 默认主题变量
+ * - base：preflight（组件开箱即用所需的重置，宿主若有自己的 reset 可改用 tokens.css）
+ * - utilities：只输出 src/ 下组件实际用到的原子类
+ *
+ * 不包含暗色主题：设计稿 ui/pencil/10coding-resume.pen 只有浅色一套。
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@import './tokens.css';
+
+@source '../**/*.vue';
+@source '../**/*.ts';
+
+/*
+ * 设计令牌 → Tailwind 语义色。
+ * 采用 shadcn-vue 的语义命名（background / foreground / card / primary ...），
+ * 组件里只写语义类名，换皮只改 tokens.css。
+ */
+@theme inline {
+  --color-background: var(--resume-bg);
+  --color-foreground: var(--resume-ink);
+
+  --color-card: var(--resume-panel);
+  --color-card-foreground: var(--resume-ink);
+
+  --color-muted: var(--resume-panel-soft);
+  --color-muted-foreground: var(--resume-ink-2);
+  --color-subtle: var(--resume-ink-3);
+
+  --color-border: var(--resume-line);
+  --color-input: var(--resume-line);
+  --color-ring: var(--resume-accent);
+
+  --color-primary: var(--resume-inverse);
+  --color-primary-foreground: var(--resume-panel);
+  --color-secondary: var(--resume-panel);
+  --color-secondary-foreground: var(--resume-ink);
+
+  --color-accent: var(--resume-accent-soft);
+  --color-accent-foreground: var(--resume-accent);
+  --color-brand: var(--resume-accent);
+
+  --color-warning: var(--resume-warn-soft);
+  --color-warning-foreground: var(--resume-warn);
+  --color-destructive: var(--resume-danger-soft);
+  --color-destructive-foreground: var(--resume-danger);
+
+  --color-canvas: var(--resume-cover);
+  --color-paper-line: var(--resume-paper-line);
+  --color-paper-strong: var(--resume-paper-strong);
+  --color-track: var(--resume-track);
+
+  --font-sans: var(--resume-font-body);
+  --font-display: var(--resume-font-display);
+  --font-mono: var(--resume-font-mono);
+
+  --radius-chip: var(--resume-radius-chip);
+  --radius-control: var(--resume-radius-control);
+  --radius-card: var(--resume-radius-card);
+}
