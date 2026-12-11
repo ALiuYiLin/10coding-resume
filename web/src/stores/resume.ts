@@ -231,6 +231,36 @@ export const useResumeStore = defineStore('resume', {
       this.saveState = 'dirty'
     },
 
+    moveSectionTo(fromKey: string, toKey: string) {
+      if (fromKey === toKey) return
+      const from = this.sectionOrder.indexOf(fromKey)
+      const to = this.sectionOrder.indexOf(toKey)
+      if (from < 0 || to < 0) return
+      const [item] = this.sectionOrder.splice(from, 1)
+      if (!item) return
+      this.sectionOrder.splice(to, 0, item)
+      this.saveState = 'dirty'
+    },
+
+    moveArray<T>(list: T[], from: number, to: number): void {
+      if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return
+      const [item] = list.splice(from, 1)
+      if (!item) return
+      list.splice(to, 0, item)
+    },
+
+    moveEntry(
+      kind: 'experiences' | 'projects' | 'education' | 'awards',
+      from: number,
+      to: number,
+    ) {
+      if (kind === 'experiences') this.moveArray(this.resume.experiences, from, to)
+      else if (kind === 'projects') this.moveArray(this.resume.projects, from, to)
+      else if (kind === 'education') this.moveArray(this.resume.education, from, to)
+      else this.moveArray(this.resume.awards, from, to)
+      this.saveState = 'dirty'
+    },
+
     addCustomSection(): string {
       const id = `custom-${Date.now()}`
       this.resume.customSections.push({ id, title: '自定义区块', content: '' })

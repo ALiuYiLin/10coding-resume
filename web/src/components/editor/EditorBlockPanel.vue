@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from '@lucide/vue'
 
@@ -30,6 +30,30 @@ const items = computed(() => {
     custom: key.startsWith('custom:'),
   }))
 })
+
+const dragKey = ref<string | null>(null)
+const overKey = ref<string | null>(null)
+
+function onSectionDragStart(key: string, event: DragEvent): void {
+  dragKey.value = key
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', key)
+  }
+}
+
+function onSectionDragOver(key: string, event: DragEvent): void {
+  event.preventDefault()
+  overKey.value = key
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+}
+
+function onSectionDrop(key: string, event: DragEvent): void {
+  event.preventDefault()
+  if (dragKey.value && dragKey.value !== key) store.moveSectionTo(dragKey.value, key)
+  dragKey.value = null
+  overKey.value = null
+}
 
 function select(key: string): void {
   emit('update:activeBlock', key)
@@ -69,10 +93,17 @@ function remove(key: string): void {
         v-for="item in items"
         :key="item.key"
         class="block-row"
+        draggable="true"
         :class="{
           'block-row--active': props.activeBlock === item.key,
           'block-row--hidden': item.hidden,
+          'block-row--drag': dragKey === item.key,
+          'block-row--over': overKey === item.key,
         }"
+        @dragstart="onSectionDragStart(item.key, $event)"
+        @dragover="onSectionDragOver(item.key, $event)"
+        @drop="onSectionDrop(item.key, $event)"
+        @dragend="dragKey = null; overKey = null"
       >
         <button type="button" class="block-main" @click="select(item.key)">
           <span>{{ item.label }}</span>
@@ -161,6 +192,14 @@ function remove(key: string): void {
 .block-row:hover,
 .block-row--active {
   background: var(--color-panel-soft);
+}
+
+.block-row--drag {
+  opacity: 0.5;
+}
+
+.block-row--over {
+  box-shadow: inset 0 2px 0 var(--color-accent);
 }
 
 .block-row--hidden {

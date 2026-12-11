@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue'
 import { Field, Input } from '@10coding-resume/components'
 
+import { useDragSort } from '@/composables/useDragSort'
 import { useResumeStore } from '@/stores'
 
 import EditorSuggestions from './EditorSuggestions.vue'
@@ -13,6 +14,13 @@ const store = useResumeStore()
 const items = computed(() => store.resume.experiences)
 const index = ref(0)
 const current = computed(() => items.value[index.value])
+
+function moveTo(from: number, to: number): void {
+  store.moveEntry('experiences', from, to)
+  index.value = to
+}
+
+const { dragIndex, overIndex, onDragStart, onDragOver, onDrop, onDragEnd } = useDragSort(moveTo)
 
 const currentIssues = computed(() =>
   store.issues.filter(
@@ -119,8 +127,17 @@ function updateDate(): void {
         :key="item.id"
         type="button"
         class="switch-chip"
-        :class="{ 'switch-chip--active': itemIndex === index }"
+        draggable="true"
+        :class="{
+          'switch-chip--active': itemIndex === index,
+          'switch-chip--drag': dragIndex === itemIndex,
+          'switch-chip--over': overIndex === itemIndex,
+        }"
         @click="index = itemIndex"
+        @dragstart="onDragStart(itemIndex, $event)"
+        @dragover="onDragOver(itemIndex, $event)"
+        @drop="onDrop(itemIndex, $event)"
+        @dragend="onDragEnd"
       >
         {{ item.company }}
       </button>
@@ -273,6 +290,14 @@ function updateDate(): void {
   color: var(--color-ink-3);
   font-size: 9.5px;
   cursor: pointer;
+}
+
+.switch-chip--drag {
+  opacity: 0.4;
+}
+
+.switch-chip--over {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
 .switch-chip--active {
