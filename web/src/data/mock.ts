@@ -306,6 +306,12 @@ export interface AwardItem {
   description: string
 }
 
+export interface CustomSection {
+  id: string
+  title: string
+  content: string
+}
+
 export interface EditorResume {
   name: string
   headline: string
@@ -313,6 +319,7 @@ export interface EditorResume {
   targetRole: string
   targetCompanies: string
   summary: string
+  customSections: CustomSection[]
   experiences: ExperienceItem[]
   projects: ProjectItem[]
   education: EducationItem[]
@@ -327,6 +334,7 @@ export const editorResume: EditorResume = {
   contact: '上海 · 138 0013 8000 · chenmo@mail.com · github.com/chenmo',
   targetRole: '高级前端工程师',
   targetCompanies: '字节跳动、小红书',
+  customSections: [],
   summary:
     '6 年前端经验，专注 B 端与增长中台建设。主导 3 次架构升级，将核心页面 LCP 从 3.2s 优化至 0.9s，支撑日均 2600 万 PV。熟悉跨端渲染、数据可视化与低代码搭建，习惯用量化结果衡量技术价值。',
   experiences: [

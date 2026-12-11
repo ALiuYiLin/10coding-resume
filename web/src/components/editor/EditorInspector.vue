@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { sectionCount, sectionLabel } from '@/lib/resume-pagination'
+import { useResumeStore } from '@/stores'
+
 import InspectorAwardForm from './InspectorAwardForm.vue'
 import InspectorBasicForm from './InspectorBasicForm.vue'
+import InspectorCustomForm from './InspectorCustomForm.vue'
 import InspectorEducationForm from './InspectorEducationForm.vue'
 import InspectorExperienceForm from './InspectorExperienceForm.vue'
 import InspectorProjectForm from './InspectorProjectForm.vue'
-import { useResumeStore } from '@/stores'
 
 const props = defineProps<{
   activeBlock: string
@@ -14,47 +17,42 @@ const props = defineProps<{
 
 const store = useResumeStore()
 
-const basicBlocks = ['基本信息', '求职意向', '技能标签', '语言与证书']
-
-const isBasic = computed(() => basicBlocks.includes(props.activeBlock))
+const label = computed(() => sectionLabel(store.resume, props.activeBlock))
+const count = computed(() => sectionCount(store.resume, props.activeBlock))
+const isCustom = computed(() => props.activeBlock.startsWith('custom:'))
 
 const basicMode = computed(() => {
-  if (props.activeBlock === '求职意向') return 'objective'
-  if (props.activeBlock === '技能标签') return 'skills'
-  if (props.activeBlock === '语言与证书') return 'languages'
+  if (props.activeBlock === 'objective') return 'objective'
+  if (props.activeBlock === 'skills') return 'skills'
+  if (props.activeBlock === 'languages') return 'languages'
   return 'basic'
 })
 
-const subtitle = computed(() => {
-  switch (props.activeBlock) {
-    case '工作经历':
-      return `${store.resume.experiences.length} 条经历`
-    case '项目经历':
-      return `${store.resume.projects.length} 个项目`
-    case '教育经历':
-      return `${store.resume.education.length} 段教育`
-    case '荣誉与奖项':
-      return `${store.resume.awards.length} 个奖项`
-    default:
-      return '点击左侧区块切换'
-  }
-})
+const isBasic = computed(() =>
+  ['basic', 'objective', 'skills', 'languages'].includes(props.activeBlock),
+)
 </script>
 
 <template>
   <aside class="right-panel">
     <div class="panel-head">
       <div>
-        <h3>{{ props.activeBlock }}</h3>
-        <span class="mono">{{ subtitle }}</span>
+        <h3>{{ label }}</h3>
+        <span class="mono">
+          {{ count !== undefined ? `${count} 条内容` : '点击左侧区块切换' }}
+        </span>
       </div>
     </div>
 
-    <InspectorBasicForm v-if="isBasic" :mode="basicMode" />
-    <InspectorExperienceForm v-else-if="props.activeBlock === '工作经历'" />
-    <InspectorProjectForm v-else-if="props.activeBlock === '项目经历'" />
-    <InspectorEducationForm v-else-if="props.activeBlock === '教育经历'" />
-    <InspectorAwardForm v-else />
+    <InspectorCustomForm
+      v-if="isCustom"
+      :section-id="props.activeBlock.slice('custom:'.length)"
+    />
+    <InspectorBasicForm v-else-if="isBasic" :mode="basicMode" />
+    <InspectorExperienceForm v-else-if="props.activeBlock === 'experience'" />
+    <InspectorProjectForm v-else-if="props.activeBlock === 'projects'" />
+    <InspectorEducationForm v-else-if="props.activeBlock === 'education'" />
+    <InspectorAwardForm v-else-if="props.activeBlock === 'awards'" />
 
     <div class="sidebar-spacer" />
 
@@ -75,12 +73,6 @@ const subtitle = computed(() => {
   padding: 16px;
   border-left: 1px solid var(--color-line);
   background: var(--color-panel);
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .panel-head h3 {

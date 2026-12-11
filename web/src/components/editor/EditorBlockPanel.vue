@@ -1,75 +1,114 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { Plus } from '@lucide/vue'
+import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from '@lucide/vue'
 
+import { defaultSectionOrder, sectionCount, sectionLabel } from '@/lib/resume-pagination'
 import { useResumeStore } from '@/stores'
 
 import EditorDesignPanel from './EditorDesignPanel.vue'
 
-const store = useResumeStore()
-
-defineProps<{
+const props = defineProps<{
   activeBlock: string
 }>()
 
 const emit = defineEmits<{
-  'update:activeBlock': [block: string]
+  'update:activeBlock': [key: string]
 }>()
 
-const blocks = computed(() => [
-  { name: '基本信息' },
-  { name: '求职意向' },
-  { name: '教育经历', count: store.resume.education.length },
-  { name: '工作经历', count: store.resume.experiences.length },
-  { name: '项目经历', count: store.resume.projects.length },
-  { name: '技能标签', count: skillCount.value },
-  { name: '语言与证书', count: languageCount.value },
-  { name: '荣誉与奖项', count: store.resume.awards.length },
-])
+const store = useResumeStore()
 
-const skillCount = computed(() =>
-  store.resume.skills
-    .split('·')
-    .map((item) => item.trim())
-    .filter(Boolean).length,
-)
-
-const languageCount = computed(() =>
-  store.resume.languages
-    .split('·')
-    .map((item) => item.trim())
-    .filter(Boolean).length,
-)
+const items = computed(() => {
+  const order = store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(store.resume)
+  return order.map((key) => ({
+    key,
+    label: sectionLabel(store.resume, key),
+    count: sectionCount(store.resume, key),
+    hidden: store.hiddenSections.includes(key),
+    custom: key.startsWith('custom:'),
+  }))
+})
 
 const versions = [
   { name: 'v3 · 当前版本', time: '刚刚', active: true },
   { name: 'v2 · 导出前', time: '昨天 18:24', active: false },
   { name: 'v1 · 初稿', time: '3 天前', active: false },
 ]
+
+function select(key: string): void {
+  emit('update:activeBlock', key)
+}
+
+function add(): void {
+  const key = store.addCustomSection()
+  emit('update:activeBlock', key)
+}
+
+function toggle(key: string): void {
+  store.toggleSection(key)
+}
+
+function move(key: string, direction: -1 | 1): void {
+  store.moveSection(key, direction)
+}
+
+function remove(key: string): void {
+  if (!window.confirm('删除这个区块？')) return
+  store.removeCustomSection(key)
+  if (props.activeBlock === key) emit('update:activeBlock', 'basic')
+}
 </script>
 
 <template>
   <aside class="left-panel">
     <div class="panel-head">
       <strong>简历区块</strong>
-      <button type="button" class="icon-btn" aria-label="添加区块">
+      <button type="button" class="icon-btn" aria-label="添加区块" @click="add">
         <Plus :size="13" />
       </button>
     </div>
 
     <div class="block-list">
-      <button
-        v-for="block in blocks"
-        :key="block.name"
-        type="button"
+      <div
+        v-for="item in items"
+        :key="item.key"
         class="block-row"
-        :class="{ 'block-row--active': activeBlock === block.name }"
-        @click="emit('update:activeBlock', block.name)"
+        :class="{
+          'block-row--active': props.activeBlock === item.key,
+          'block-row--hidden': item.hidden,
+        }"
       >
-        <span>{{ block.name }}</span>
-        <span v-if="block.count !== undefined" class="mono">{{ block.count }}</span>
-      </button>
+        <button type="button" class="block-main" @click="select(item.key)">
+          <span>{{ item.label }}</span>
+          <span v-if="item.count !== undefined" class="mono">{{ item.count }}</span>
+        </button>
+        <div class="row-actions">
+          <button type="button" class="mini-btn" aria-label="上移" @click.stop="move(item.key, -1)">
+            <ChevronUp :size="11" />
+          </button>
+          <button type="button" class="mini-btn" aria-label="下移" @click.stop="move(item.key, 1)">
+            <ChevronDown :size="11" />
+          </button>
+          <button
+            type="button"
+            class="mini-btn"
+            :aria-label="item.hidden ? '显示区块' : '隐藏区块'"
+            @click.stop="toggle(item.key)"
+          >
+            <EyeOff v-if="item.hidden" :size="11" />
+            <Eye v-else :size="11" />
+          </button>
+          <button
+            v-if="item.custom"
+            type="button"
+            class="mini-btn"
+            aria-label="删除区块"
+            @click.stop="remove(item.key)"
+          >
+            <Trash2 :size="11" />
+          </button>
+        </div>
+      </div>
     </div>
 
     <span class="divider-h" />
@@ -120,9 +159,27 @@ const versions = [
 
 .block-row {
   display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 4px 2px 0;
+  border-radius: 7px;
+}
+
+.block-row:hover,
+.block-row--active {
+  background: var(--color-panel-soft);
+}
+
+.block-row--hidden {
+  opacity: 0.55;
+}
+
+.block-main {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 9px;
+  padding: 5px 5px 5px 9px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -132,17 +189,41 @@ const versions = [
   cursor: pointer;
 }
 
-.block-row:hover {
-  background: var(--color-panel-soft);
-}
-
-.block-row--active {
-  background: var(--color-panel-soft);
+.block-row--active .block-main {
   font-weight: 600;
 }
 
-.block-row .mono {
+.block-main .mono {
   font-size: 9.5px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.block-row:hover .row-actions,
+.block-row--active .row-actions {
+  opacity: 1;
+}
+
+.mini-btn {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+.mini-btn:hover {
+  background: var(--color-panel);
+  color: var(--color-ink);
 }
 
 .divider-h {

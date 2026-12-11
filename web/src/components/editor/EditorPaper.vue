@@ -5,7 +5,12 @@ import { ChevronLeft, ChevronRight } from '@lucide/vue'
 
 import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
 import type { EditorResume } from '@/data/mock'
-import { buildResumeBlocks, type ResumeBlock, paginateBlocks } from '@/lib/resume-pagination'
+import {
+  buildResumeBlocks,
+  defaultSectionOrder,
+  type ResumeBlock,
+  paginateBlocks,
+} from '@/lib/resume-pagination'
 import { useResumeStore } from '@/stores'
 
 const props = defineProps<{
@@ -17,7 +22,12 @@ const PAGE_CONTENT_HEIGHT = 712
 
 const canvasEl = ref<HTMLElement>()
 const measureEl = ref<HTMLElement>()
-const blocks = computed(() => buildResumeBlocks(props.resume))
+const blocks = computed(() =>
+  buildResumeBlocks(props.resume, {
+    order: store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(props.resume),
+    hidden: store.hiddenSections,
+  }),
+)
 const pages = ref<ResumeBlock[][]>([])
 const overflow = ref(false)
 

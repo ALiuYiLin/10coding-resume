@@ -11,82 +11,197 @@ export interface ResumeBlock {
   meta?: string
 }
 
+export interface LayoutOptions {
+  order: string[]
+  hidden: string[]
+}
+
+interface FixedSection {
+  key: string
+  label: string
+}
+
+export const FIXED_SECTIONS: FixedSection[] = [
+  { key: 'basic', label: '基本信息' },
+  { key: 'objective', label: '求职意向' },
+  { key: 'experience', label: '工作经历' },
+  { key: 'projects', label: '项目经历' },
+  { key: 'education', label: '教育经历' },
+  { key: 'skills', label: '技能标签' },
+  { key: 'languages', label: '语言与证书' },
+  { key: 'awards', label: '荣誉与奖项' },
+]
+
+export function customSectionKey(id: string): string {
+  return `custom:${id}`
+}
+
+export function defaultSectionOrder(resume: EditorResume): string[] {
+  return [
+    ...FIXED_SECTIONS.map((section) => section.key),
+    ...resume.customSections.map((section) => customSectionKey(section.id)),
+  ]
+}
+
+export function sectionLabel(resume: EditorResume, key: string): string {
+  if (key.startsWith('custom:')) {
+    const id = key.slice('custom:'.length)
+    return resume.customSections.find((section) => section.id === id)?.title ?? '自定义区块'
+  }
+  return FIXED_SECTIONS.find((section) => section.key === key)?.label ?? key
+}
+
+export function sectionCount(resume: EditorResume, key: string): number | undefined {
+  switch (key) {
+    case 'experience':
+      return resume.experiences.length
+    case 'projects':
+      return resume.projects.length
+    case 'education':
+      return resume.education.length
+    case 'awards':
+      return resume.awards.length
+    case 'skills':
+      return resume.skills.split('·').map((item) => item.trim()).filter(Boolean).length
+    default:
+      return undefined
+  }
+}
+
 const splitLines = (text: string): string[] =>
   text
     .split('\n')
     .map((line) => line.replace(/^\s*[-·•]\s*/, '').trim())
     .filter(Boolean)
 
-/** 把简历拆成可测量的原子块：标题、条目头、每条 bullet。 */
-export function buildResumeBlocks(resume: EditorResume): ResumeBlock[] {
-  const blocks: ResumeBlock[] = [{ id: 'head', kind: 'head' }]
-  if (resume.summary.trim()) {
-    blocks.push({ id: 'summary', kind: 'summary', text: resume.summary })
-  }
-  if (resume.targetRole.trim() || resume.targetCompanies.trim()) {
-    blocks.push({
-      id: 'objective',
-      kind: 'plain',
-      text: `求职意向：${resume.targetRole} · ${resume.targetCompanies}`,
-    })
+/** 把简历拆成可测量的原子块；区块顺序与显隐由 layout 控制。 */
+export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions): ResumeBlock[] {
+  const order = layout?.order.length ? layout.order : defaultSectionOrder(resume)
+  const hidden = new Set(layout?.hidden ?? [])
+  const blocks: ResumeBlock[] = []
+
+  for (const key of order) {
+    if (hidden.has(key)) continue
+
+    if (key === 'basic') {
+      blocks.push({ id: 'head', kind: 'head' })
+      if (resume.summary.trim()) {
+        blocks.push({ id: 'summary', kind: 'summary', text: resume.summary })
+      }
+      continue
+    }
+
+    if (key === 'objective') {
+      if (resume.targetRole.trim() || resume.targetCompanies.trim()) {
+        blocks.push({
+          id: 'objective',
+          kind: 'plain',
+          text: `求职意向：${resume.targetRole} · ${resume.targetCompanies}`,
+        })
+      }
+      continue
+    }
+
+    if (key.startsWith('custom:')) {
+      const id = key.slice('custom:'.length)
+      const section = resume.customSections.find((item) => item.id === id)
+      if (!section) continue
+      blocks.push({ id: `${key}-title`, kind: 'section', text: section.title })
+      splitLines(section.content).forEach((line, index) => {
+        blocks.push({ id: `${key}-line-${index}`, kind: 'plain', text: line })
+      })
+      continue
+    }
+
+    if (key === 'experience' && resume.experiences.length > 0) {
+      blocks.push({ id: 'section-experience', kind: 'section', text: '工作经历' })
+      for (const item of resume.experiences) {
+        blocks.push({
+          id: `${item.id}-head`,
+          kind: 'entry-head',
+          primary: item.company,
+          secondary: item.role,
+          meta: item.period,
+        })
+        splitLines(item.description).forEach((line, index) => {
+          blocks.push({ id: `${item.id}-line-${index}`, kind: 'entry-line', text: line })
+        })
+      }
+      continue
+    }
+
+    if (key === 'projects' && resume.projects.length > 0) {
+      blocks.push({ id: 'section-projects', kind: 'section', text: '项目经历' })
+      for (const item of resume.projects) {
+        blocks.push({
+          id: `project-${item.name}-head`,
+          kind: 'entry-head',
+          primary: item.name,
+          secondary: item.role,
+          meta: item.year,
+        })
+        blocks.push({
+          id: `project-${item.name}-line`,
+          kind: 'entry-line',
+          text: item.description,
+        })
+      }
+      continue
+    }
+
+    if (key === 'education' && resume.education.length > 0) {
+      blocks.push({ id: 'section-education', kind: 'section', text: '教育经历' })
+      for (const item of resume.education) {
+        blocks.push({
+          id: `edu-${item.school}-head`,
+          kind: 'entry-head',
+          primary: item.school,
+          secondary: item.degree,
+          meta: item.period,
+        })
+      }
+      continue
+    }
+
+    if (key === 'skills') {
+      const lines = splitLines(resume.skills)
+      if (lines.length > 0) {
+        blocks.push({ id: 'section-skills', kind: 'section', text: '技能标签' })
+        lines.forEach((line, index) => {
+          blocks.push({ id: `skill-${index}-${line}`, kind: 'plain', text: line })
+        })
+      }
+      continue
+    }
+
+    if (key === 'languages') {
+      const lines = splitLines(resume.languages)
+      if (lines.length > 0) {
+        blocks.push({ id: 'section-languages', kind: 'section', text: '语言与证书' })
+        lines.forEach((line, index) => {
+          blocks.push({ id: `language-${index}-${line}`, kind: 'plain', text: line })
+        })
+      }
+      continue
+    }
+
+    if (key === 'awards' && resume.awards.length > 0) {
+      blocks.push({ id: 'section-awards', kind: 'section', text: '荣誉与奖项' })
+      for (const item of resume.awards) {
+        blocks.push({
+          id: `award-${item.title}-head`,
+          kind: 'entry-head',
+          primary: item.title,
+          secondary: item.source,
+          meta: item.year,
+        })
+        blocks.push({ id: `award-${item.title}-line`, kind: 'entry-line', text: item.description })
+      }
+    }
   }
 
-  blocks.push({ id: 'section-experience', kind: 'section', text: '工作经历' })
-  for (const item of resume.experiences) {
-    blocks.push({
-      id: `${item.id}-head`,
-      kind: 'entry-head',
-      primary: item.company,
-      secondary: item.role,
-      meta: item.period,
-    })
-    splitLines(item.description).forEach((line, index) => {
-      blocks.push({ id: `${item.id}-line-${index}`, kind: 'entry-line', text: line })
-    })
-  }
-
-  blocks.push({ id: 'section-projects', kind: 'section', text: '项目经历' })
-  for (const item of resume.projects) {
-    blocks.push({
-      id: `project-${item.name}-head`,
-      kind: 'entry-head',
-      primary: item.name,
-      secondary: item.role,
-      meta: item.year,
-    })
-    blocks.push({
-      id: `project-${item.name}-line`,
-      kind: 'entry-line',
-      text: item.description,
-    })
-  }
-
-  blocks.push({ id: 'section-education', kind: 'section', text: '教育经历' })
-  for (const item of resume.education) {
-    blocks.push({
-      id: `edu-${item.school}-head`,
-      kind: 'entry-head',
-      primary: item.school,
-      secondary: item.degree,
-      meta: item.period,
-    })
-  }
-
-  blocks.push({ id: 'section-skills', kind: 'section', text: '技能与语言' })
-  for (const line of [...splitLines(resume.skills), ...splitLines(resume.languages)]) {
-    blocks.push({ id: `plain-${line}`, kind: 'plain', text: line })
-  }
-
-  blocks.push({ id: 'section-awards', kind: 'section', text: '荣誉与奖项' })
-  for (const item of resume.awards) {
-    blocks.push({
-      id: `award-${item.title}-head`,
-      kind: 'entry-head',
-      primary: item.title,
-      secondary: item.source,
-      meta: item.year,
-    })
-    blocks.push({ id: `award-${item.title}-line`, kind: 'entry-line', text: item.description })
+  if (blocks.length === 0) {
+    blocks.push({ id: 'empty', kind: 'plain', text: '' })
   }
 
   return blocks

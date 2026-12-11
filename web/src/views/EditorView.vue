@@ -17,7 +17,7 @@ const store = useResumeStore()
 const route = useRoute()
 
 const view = ref<EditorView>('edit')
-const activeBlock = ref('工作经历')
+const activeBlock = ref('experience')
 const dialogOpen = ref(false)
 const toast = ref('')
 
