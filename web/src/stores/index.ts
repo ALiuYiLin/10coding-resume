@@ -6,5 +6,7 @@ import { createPinia } from 'pinia'
  */
 export const pinia = createPinia()
 
+export { useResumeStore } from './resume'
 export { useSessionStore } from './session'
 export type { SessionUser } from './session'
+export type { SaveState } from './resume'

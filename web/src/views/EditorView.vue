@@ -1,46 +1,133 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Check } from '@lucide/vue'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
 import EditorTopBar from '@/components/editor/EditorTopBar.vue'
-import { editorResume } from '@/data/mock'
+import { useResumeStore } from '@/stores'
 
 type EditorView = 'edit' | 'preview' | 'suggest'
 
-const resume = reactive(structuredClone(editorResume))
-const experience = resume.experiences[0]!
+const store = useResumeStore()
+const route = useRoute()
 
 const view = ref<EditorView>('edit')
 const activeBlock = ref('工作经历')
 const dialogOpen = ref(false)
 const toast = ref('')
+
 let toastTimer: ReturnType<typeof setTimeout> | undefined
+let historyTimer: ReturnType<typeof setTimeout> | undefined
+let autosaveTimer: ReturnType<typeof setTimeout> | undefined
+let hydrating = 0
+
+const resume = computed(() => store.resume)
 
 const showLeft = computed(() => view.value !== 'preview')
 const showRight = computed(() => view.value !== 'preview')
 
-function applySuggestion(text: string): void {
-  const rest = experience.description.split('\n').slice(1).join('\n')
-  experience.description = rest ? `${text}\n${rest}` : text
+function showToast(message: string, duration = 2600): void {
+  toast.value = message
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value = ''
+  }, duration)
+}
+
+function loadResume(resumeId: string): void {
+  hydrating += 1
+  try {
+    store.load(resumeId)
+    if (store.restored) showToast('已恢复上次编辑的草稿')
+  } finally {
+    void nextTick(() => {
+      hydrating -= 1
+    })
+  }
 }
 
 function onExport(payload: { format: string; filename: string }): void {
   dialogOpen.value = false
   const extension = payload.format === '纯文本' ? 'txt' : payload.format.toLowerCase()
-  toast.value = `已生成 ${payload.filename}.${extension}`
-  if (toastTimer) clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value = ''
-  }, 2600)
+  showToast(`已生成 ${payload.filename}.${extension}`)
 }
 
+function onKeydown(event: KeyboardEvent): void {
+  const modifier = event.metaKey || event.ctrlKey
+  if (!modifier) return
+
+  if (event.key.toLowerCase() === 's') {
+    event.preventDefault()
+    void store.save()
+    showToast('已保存')
+    return
+  }
+
+  if (event.key.toLowerCase() === 'z' && !event.shiftKey) {
+    event.preventDefault()
+    store.undo()
+    return
+  }
+
+  if ((event.key.toLowerCase() === 'z' && event.shiftKey) || event.key.toLowerCase() === 'y') {
+    event.preventDefault()
+    store.redo()
+  }
+}
+
+function onBeforeUnload(event: BeforeUnloadEvent): void {
+  if (!store.isDirty) return
+  event.preventDefault()
+  event.returnValue = ''
+}
+
+watch(
+  () => route.params.resumeId,
+  (resumeId) => loadResume(String(resumeId ?? 'resume-chen')),
+)
+
+watch(
+  () => store.resume,
+  () => {
+    if (hydrating > 0) return
+    store.markDirty()
+
+    if (historyTimer) clearTimeout(historyTimer)
+    historyTimer = setTimeout(() => store.commitHistory(), 600)
+
+    if (autosaveTimer) clearTimeout(autosaveTimer)
+    autosaveTimer = setTimeout(() => {
+      void store.save()
+    }, 1500)
+  },
+  { deep: true },
+)
+
+onBeforeRouteLeave(async () => {
+  if (!store.isDirty) return true
+  const leave = window.confirm('有未保存的修改，确定离开吗？')
+  if (leave) await store.save()
+  return leave
+})
+
+onMounted(() => {
+  loadResume(String(route.params.resumeId ?? 'resume-chen'))
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('beforeunload', onBeforeUnload)
+})
+
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('beforeunload', onBeforeUnload)
   if (toastTimer) clearTimeout(toastTimer)
+  if (historyTimer) clearTimeout(historyTimer)
+  if (autosaveTimer) clearTimeout(autosaveTimer)
+  if (store.isDirty) void store.save()
 })
 </script>
 
@@ -53,18 +140,13 @@ onBeforeUnmount(() => {
 
       <EditorPaper :resume="resume" />
 
-      <EditorInspector
-        v-if="showRight"
-        :experience="experience"
-        :others="resume.experiences.slice(1)"
-        @apply-suggestion="applySuggestion"
-      />
+      <EditorInspector v-if="showRight" :active-block="activeBlock" />
     </div>
 
     <ExportDialog :open="dialogOpen" @close="dialogOpen = false" @export="onExport" />
 
     <Transition name="toast">
-      <div v-if="toast" class="toast">
+      <div v-if="toast" class="toast" role="status" aria-live="polite">
         <Check :size="14" />
         {{ toast }}
       </div>

@@ -29,8 +29,8 @@ const resumes = computed(() =>
   }),
 )
 
-function openEditor(): void {
-  void router.push('/editor')
+function openEditor(resumeId = 'resume-chen'): void {
+  void router.push(`/editor/${resumeId}`)
 }
 
 function openTemplates(): void {
@@ -55,14 +55,14 @@ function openTemplates(): void {
           <FileUp />
           导入 PDF
         </Button>
-        <Button @click="openEditor">
+        <Button @click="openEditor()">
           <Plus />
           新建简历
         </Button>
       </div>
     </header>
 
-    <ContinueCard @edit="openEditor" />
+    <ContinueCard @edit="openEditor()" />
 
     <section class="resumes">
       <div class="section-head">
@@ -98,7 +98,7 @@ function openTemplates(): void {
           :note="resume.note"
           :progress="resume.progress"
           :score-tone="resume.scoreTone"
-          @click="openEditor"
+          @click="openEditor(resume.id)"
         />
 
         <button type="button" class="new-card" @click="openTemplates">

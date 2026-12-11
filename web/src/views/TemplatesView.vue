@@ -56,7 +56,7 @@ function select(template: TemplateMock): void {
 }
 
 function goEditor(): void {
-  void router.push('/editor')
+  void router.push('/editor/resume-chen')
 }
 </script>
 

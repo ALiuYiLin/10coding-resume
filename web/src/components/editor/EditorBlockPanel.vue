@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { Plus } from '@lucide/vue'
 
+import { useResumeStore } from '@/stores'
+
 import EditorDesignPanel from './EditorDesignPanel.vue'
+
+const store = useResumeStore()
 
 defineProps<{
   activeBlock: string
@@ -11,15 +17,30 @@ const emit = defineEmits<{
   'update:activeBlock': [block: string]
 }>()
 
-const blocks = [
+const blocks = computed(() => [
   { name: '基本信息' },
   { name: '求职意向' },
-  { name: '教育经历', count: '2' },
-  { name: '工作经历', count: '3' },
-  { name: '项目经历', count: '2' },
-  { name: '技能标签', count: '12' },
-  { name: '语言与证书', count: '2' },
-]
+  { name: '教育经历', count: store.resume.education.length },
+  { name: '工作经历', count: store.resume.experiences.length },
+  { name: '项目经历', count: store.resume.projects.length },
+  { name: '技能标签', count: skillCount.value },
+  { name: '语言与证书', count: languageCount.value },
+  { name: '荣誉与奖项', count: store.resume.awards.length },
+])
+
+const skillCount = computed(() =>
+  store.resume.skills
+    .split('·')
+    .map((item) => item.trim())
+    .filter(Boolean).length,
+)
+
+const languageCount = computed(() =>
+  store.resume.languages
+    .split('·')
+    .map((item) => item.trim())
+    .filter(Boolean).length,
+)
 
 const versions = [
   { name: 'v3 · 当前版本', time: '刚刚', active: true },
@@ -47,7 +68,7 @@ const versions = [
         @click="emit('update:activeBlock', block.name)"
       >
         <span>{{ block.name }}</span>
-        <span v-if="block.count" class="mono">{{ block.count }}</span>
+        <span v-if="block.count !== undefined" class="mono">{{ block.count }}</span>
       </button>
     </div>
 

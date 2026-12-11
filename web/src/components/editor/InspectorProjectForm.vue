@@ -1,0 +1,157 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+
+import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue'
+import { Field, Input, Textarea } from '@10coding-resume/components'
+
+import { useResumeStore } from '@/stores'
+
+const store = useResumeStore()
+const items = computed(() => store.resume.projects)
+const index = ref(0)
+const current = computed(() => items.value[index.value])
+
+watch(
+  () => items.value.length,
+  (length) => {
+    if (index.value > length - 1) index.value = Math.max(0, length - 1)
+  },
+)
+
+function add(): void {
+  items.value.push({
+    name: '新项目',
+    role: '核心开发',
+    year: String(new Date().getFullYear()),
+    description: '',
+  })
+  index.value = items.value.length - 1
+  store.markDirty()
+}
+
+function remove(): void {
+  if (!window.confirm('删除这个项目？')) return
+  items.value.splice(index.value, 1)
+  index.value = Math.max(0, index.value - 1)
+  store.markDirty()
+}
+
+function move(direction: -1 | 1): void {
+  const target = index.value + direction
+  if (target < 0 || target >= items.value.length) return
+  const [item] = items.value.splice(index.value, 1)
+  if (!item) return
+  items.value.splice(target, 0, item)
+  index.value = target
+  store.markDirty()
+}
+</script>
+
+<template>
+  <div class="form">
+    <div class="switcher">
+      <button
+        v-for="(item, itemIndex) in items"
+        :key="item.name"
+        type="button"
+        class="switch-chip"
+        :class="{ 'switch-chip--active': itemIndex === index }"
+        @click="index = itemIndex"
+      >
+        {{ item.name }}
+      </button>
+      <button type="button" class="switch-add" aria-label="新增项目" @click="add">
+        <Plus :size="12" />
+      </button>
+    </div>
+
+    <template v-if="current">
+      <Field label="项目名称" for="project-name">
+        <Input id="project-name" v-model="current.name" />
+      </Field>
+      <Field label="角色" for="project-role">
+        <Input id="project-role" v-model="current.role" />
+      </Field>
+      <Field label="年份" for="project-year">
+        <Input id="project-year" v-model="current.year" />
+      </Field>
+      <Field label="项目描述" for="project-desc">
+        <Textarea id="project-desc" v-model="current.description" />
+      </Field>
+
+      <div class="entry-actions">
+        <button type="button" class="icon-btn" aria-label="上移" @click="move(-1)">
+          <ChevronUp :size="13" />
+        </button>
+        <button type="button" class="icon-btn" aria-label="下移" @click="move(1)">
+          <ChevronDown :size="13" />
+        </button>
+        <button type="button" class="delete-btn" @click="remove">
+          <Trash2 :size="13" />
+          删除这个项目
+        </button>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.switch-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-ink-3);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.switch-chip--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.switch-add {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px dashed var(--color-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.delete-btn {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--color-danger);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+</style>

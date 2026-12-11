@@ -28,7 +28,7 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '我的简历' },
   },
   {
-    path: '/editor',
+    path: '/editor/:resumeId?',
     name: 'editor',
     component: () => import('@/views/EditorView.vue'),
     meta: { title: '编辑器', layout: 'blank' },

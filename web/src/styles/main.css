@@ -269,3 +269,59 @@ body {
     width: 100%;
   }
 }
+
+/* ---------- 打印 / 导出 PDF ---------- */
+@media print {
+  @page {
+    size: 560px 792px;
+    margin: 0;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .topbar,
+  .left-panel,
+  .right-panel,
+  .canvas-toolbar,
+  .overflow-banner,
+  .toast {
+    display: none !important;
+  }
+
+  .editor {
+    height: auto;
+    overflow: visible;
+  }
+
+  .editor-body {
+    display: block;
+  }
+
+  .canvas {
+    display: block;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .paper-stage,
+  .screen-page {
+    display: none !important;
+  }
+
+  .print-pages {
+    display: block !important;
+  }
+
+  .print-pages .paper {
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-pages .paper:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

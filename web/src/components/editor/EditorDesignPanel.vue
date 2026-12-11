@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useResumeStore } from '@/stores'
+
+const store = useResumeStore()
+
 const layoutThumbs = ['single', 'two-col', 'dense'] as const
 </script>
 
@@ -38,9 +42,15 @@ const layoutThumbs = ['single', 'two-col', 'dense'] as const
     <div class="estimate">
       <div class="row-between">
         <span class="estimate-label">页数预估</span>
-        <span class="estimate-value">1 页</span>
+        <span class="estimate-value">{{ store.pageCount }} 页</span>
       </div>
-      <p>距离溢出第 2 页还有 62pt 空间</p>
+      <p>
+        {{
+          store.hasOverflow
+            ? '内容超出单页高度，建议压缩排版'
+            : `当前第 ${store.pageIndex + 1} / ${store.pageCount} 页`
+        }}
+      </p>
     </div>
   </section>
 </template>

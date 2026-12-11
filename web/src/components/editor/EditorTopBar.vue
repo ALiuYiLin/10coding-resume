@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { ArrowLeft, Download, Redo2, Undo2 } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
+
+import { useResumeStore } from '@/stores'
 
 type EditorView = 'edit' | 'preview' | 'suggest'
 
@@ -14,6 +18,7 @@ const emit = defineEmits<{
   export: []
 }>()
 
+const store = useResumeStore()
 const router = useRouter()
 
 const tabs: { key: EditorView; label: string }[] = [
@@ -21,6 +26,40 @@ const tabs: { key: EditorView; label: string }[] = [
   { key: 'preview', label: '预览' },
   { key: 'suggest', label: '建议' },
 ]
+
+const now = ref(Date.now())
+let timer: ReturnType<typeof setInterval> | undefined
+
+const docName = computed(() => {
+  const role = store.resume.headline.split(' · ')[0] ?? store.resume.headline
+  return `${store.resume.name} · ${role}`
+})
+
+function relativeTime(timestamp: number): string {
+  const minutes = Math.max(0, Math.round((now.value - timestamp) / 60000))
+  if (minutes < 1) return '刚刚'
+  if (minutes < 60) return `${minutes} 分钟前`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} 小时前`
+  return `${Math.round(hours / 24)} 天前`
+}
+
+const statusLabel = computed(() => {
+  if (store.saveState === 'saving') return '保存中…'
+  if (store.saveState === 'dirty') return '未保存'
+  if (store.saveState === 'error') return '保存失败，点击重试'
+  return `已保存 · ${relativeTime(store.savedAt)}`
+})
+
+onMounted(() => {
+  timer = setInterval(() => {
+    now.value = Date.now()
+  }, 30_000)
+})
+
+onBeforeUnmount(() => {
+  if (timer) clearInterval(timer)
+})
 </script>
 
 <template>
@@ -30,8 +69,16 @@ const tabs: { key: EditorView; label: string }[] = [
         <ArrowLeft :size="15" />
       </button>
       <div class="doc-info">
-        <div class="doc-name">陈墨 · 高级前端工程师</div>
-        <div class="doc-status">已保存 · 2 分钟前</div>
+        <div class="doc-name">{{ docName }}</div>
+        <button
+          type="button"
+          class="doc-status"
+          :class="`doc-status--${store.saveState}`"
+          :title="store.saveState === 'error' ? '点击重试保存' : '点击保存（⌘S）'"
+          @click="store.save()"
+        >
+          {{ statusLabel }}
+        </button>
       </div>
     </div>
 
@@ -51,10 +98,22 @@ const tabs: { key: EditorView; label: string }[] = [
     </div>
 
     <div class="topbar-right">
-      <button type="button" class="icon-btn" aria-label="撤销">
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="撤销"
+        :disabled="!store.canUndo"
+        @click="store.undo()"
+      >
         <Undo2 :size="14" />
       </button>
-      <button type="button" class="icon-btn" aria-label="重做">
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="重做"
+        :disabled="!store.canRedo"
+        @click="store.redo()"
+      >
         <Redo2 :size="14" />
       </button>
       <span class="divider-v" />
@@ -99,9 +158,31 @@ const tabs: { key: EditorView; label: string }[] = [
 }
 
 .doc-status {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-ink-3);
   font-family: var(--font-mono);
   font-size: 8.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.doc-status--dirty {
+  color: var(--color-warn);
+}
+
+.doc-status--error {
+  color: var(--color-danger);
+}
+
+.doc-status--saving {
+  color: var(--color-accent);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .view-tabs {

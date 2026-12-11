@@ -1,92 +1,64 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, Plus, Trash2 } from '@lucide/vue'
-import { Field, Input, Textarea } from '@10coding-resume/components'
+import { computed } from 'vue'
 
-import type { ExperienceItem } from '@/data/mock'
-
-import EditorSuggestions from './EditorSuggestions.vue'
+import InspectorAwardForm from './InspectorAwardForm.vue'
+import InspectorBasicForm from './InspectorBasicForm.vue'
+import InspectorEducationForm from './InspectorEducationForm.vue'
+import InspectorExperienceForm from './InspectorExperienceForm.vue'
+import InspectorProjectForm from './InspectorProjectForm.vue'
+import { useResumeStore } from '@/stores'
 
 const props = defineProps<{
-  experience: ExperienceItem
-  others: ExperienceItem[]
+  activeBlock: string
 }>()
 
-const emit = defineEmits<{
-  'apply-suggestion': [text: string]
-}>()
+const store = useResumeStore()
 
-const suggestion =
-  '主导增长中台架构升级，活动页搭建耗时由 3 天降至 4 小时，覆盖 120+ 营销页。'
+const basicBlocks = ['基本信息', '求职意向', '技能标签', '语言与证书']
+
+const isBasic = computed(() => basicBlocks.includes(props.activeBlock))
+
+const basicMode = computed(() => {
+  if (props.activeBlock === '求职意向') return 'objective'
+  if (props.activeBlock === '技能标签') return 'skills'
+  if (props.activeBlock === '语言与证书') return 'languages'
+  return 'basic'
+})
+
+const subtitle = computed(() => {
+  switch (props.activeBlock) {
+    case '工作经历':
+      return `${store.resume.experiences.length} 条经历`
+    case '项目经历':
+      return `${store.resume.projects.length} 个项目`
+    case '教育经历':
+      return `${store.resume.education.length} 段教育`
+    case '荣誉与奖项':
+      return `${store.resume.awards.length} 个奖项`
+    default:
+      return '点击左侧区块切换'
+  }
+})
 </script>
 
 <template>
   <aside class="right-panel">
     <div class="panel-head">
       <div>
-        <h3>工作经历</h3>
-        <span class="mono">第 1 条 / 共 3 条</span>
-      </div>
-      <div class="panel-actions">
-        <button type="button" class="icon-btn" aria-label="上移">
-          <ChevronUp :size="13" />
-        </button>
-        <button type="button" class="icon-btn" aria-label="下移">
-          <ChevronDown :size="13" />
-        </button>
-        <button type="button" class="icon-btn" aria-label="删除">
-          <Trash2 :size="13" />
-        </button>
+        <h3>{{ props.activeBlock }}</h3>
+        <span class="mono">{{ subtitle }}</span>
       </div>
     </div>
 
-    <Field label="公司" for="exp-company">
-      <Input id="exp-company" v-model="props.experience.company" />
-    </Field>
-
-    <Field label="职位" for="exp-role">
-      <Input id="exp-role" v-model="props.experience.role" />
-    </Field>
-
-    <div class="date-row">
-      <Field label="开始时间" for="exp-start">
-        <Input id="exp-start" v-model="props.experience.start" />
-      </Field>
-      <Field label="结束时间" for="exp-end">
-        <Input id="exp-end" v-model="props.experience.end" />
-      </Field>
-    </div>
-
-    <Field label="工作描述 · 支持 Markdown" for="exp-desc">
-      <Textarea id="exp-desc" v-model="props.experience.description" />
-    </Field>
-
-    <EditorSuggestions :suggestion="suggestion" @apply="emit('apply-suggestion', $event)" />
-
-    <section class="other-entries">
-      <div class="row-between other-head">
-        <span class="mono">同区块其他条目</span>
-        <span class="mono">{{ props.others.length }}</span>
-      </div>
-      <button v-for="item in props.others" :key="item.id" type="button" class="other-row">
-        <div>
-          <strong>{{ item.company }}</strong>
-          <span>{{ item.role }}</span>
-        </div>
-        <span class="mono">{{ item.period }}</span>
-      </button>
-      <button type="button" class="add-entry">
-        <Plus :size="12" />
-        添加一条工作经历
-      </button>
-    </section>
+    <InspectorBasicForm v-if="isBasic" :mode="basicMode" />
+    <InspectorExperienceForm v-else-if="props.activeBlock === '工作经历'" />
+    <InspectorProjectForm v-else-if="props.activeBlock === '项目经历'" />
+    <InspectorEducationForm v-else-if="props.activeBlock === '教育经历'" />
+    <InspectorAwardForm v-else />
 
     <div class="sidebar-spacer" />
 
     <footer class="right-foot">
-      <button type="button" class="delete-btn">
-        <Trash2 :size="13" />
-        删除这条经历
-      </button>
       <span class="mono">⌘S 已保存</span>
     </footer>
   </aside>
@@ -121,95 +93,13 @@ const suggestion =
   font-size: 8.5px;
 }
 
-.panel-actions {
-  display: flex;
-  gap: 2px;
-}
-
-.date-row {
-  display: flex;
-  gap: 8px;
-}
-
-.date-row > * {
-  flex: 1;
-}
-
-.other-entries {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.other-head {
-  padding-bottom: 6px;
-}
-
-.other-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 9px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-panel-soft);
-  text-align: left;
-  cursor: pointer;
-}
-
-.other-row div {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.other-row strong {
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.other-row span {
-  color: var(--color-ink-3);
-  font-size: 9.5px;
-}
-
-.other-row .mono {
-  font-size: 8.5px;
-}
-
-.add-entry {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 9px;
-  border: 1px solid var(--color-line);
-  border-radius: 7px;
-  background: transparent;
-  color: var(--color-ink-3);
-  font-size: 10.5px;
-  cursor: pointer;
-}
-
 .sidebar-spacer {
   flex: 1;
 }
 
 .right-foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.delete-btn {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  border: 0;
-  background: none;
-  color: var(--color-danger);
-  font-size: 10.5px;
-  cursor: pointer;
+  justify-content: flex-end;
 }
 
 .right-foot .mono {

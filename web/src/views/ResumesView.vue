@@ -28,8 +28,8 @@ const visibleResumes = computed(() =>
   }),
 )
 
-function openEditor(): void {
-  void router.push('/editor')
+function openEditor(resumeId = 'resume-chen'): void {
+  void router.push(`/editor/${resumeId}`)
 }
 
 function openTemplates(): void {
@@ -89,7 +89,7 @@ function openTemplates(): void {
         :note="resume.note"
         :progress="resume.progress"
         :score-tone="resume.scoreTone"
-        @click="openEditor"
+        @click="openEditor(resume.id)"
       />
 
       <button type="button" class="new-card" @click="openTemplates">
