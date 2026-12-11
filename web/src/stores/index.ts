@@ -8,3 +8,5 @@ export const pinia = createPinia()
 
 export { useAppStore } from './app'
 export { useCounterStore } from './counter'
+export { useSessionStore } from './session'
+export type { SessionUser } from './session'

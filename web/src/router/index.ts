@@ -2,10 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
 import HomeView from '@/views/HomeView.vue'
+import { setupRouterGuards } from './guards'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
+    /** 为 true 时由 router/guards.ts 的登录守卫拦截 */
+    requiresAuth?: boolean
   }
 }
 
@@ -37,9 +40,6 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.afterEach((to) => {
-  const title = to.meta.title
-  document.title = title ? `${title} · 10coding Resume` : '10coding Resume'
-})
+setupRouterGuards(router)
 
 export default router
