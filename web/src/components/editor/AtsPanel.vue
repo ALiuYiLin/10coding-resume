@@ -233,9 +233,5 @@ const ats = computed(() => computeAts(store.resume))
   color: var(--color-accent);
 }
 
-@media (max-width: 900px) {
-  .right-panel {
-    display: none;
-  }
-}
+
 </style>

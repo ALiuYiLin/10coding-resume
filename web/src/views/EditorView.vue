@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { Check } from '@lucide/vue'
+import { Check, X } from '@lucide/vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
@@ -17,6 +17,7 @@ import {
   downloadBlob,
   normalizeFilename,
 } from '@/lib/export-document'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useResumeStore } from '@/stores'
 
 type EditorView = 'edit' | 'preview' | 'suggest'
@@ -46,6 +47,21 @@ const resume = computed(() => store.resume)
 
 const showLeft = computed(() => view.value !== 'preview')
 const showRight = computed(() => view.value !== 'preview')
+
+const mediaLeft = useMediaQuery('(max-width: 1199px)')
+const mediaRight = useMediaQuery('(max-width: 899px)')
+const leftOpen = ref(false)
+const rightOpen = ref(false)
+
+watch([mediaLeft, mediaRight], () => {
+  leftOpen.value = false
+  rightOpen.value = false
+})
+
+function onBlockSelect(key: string): void {
+  activeBlock.value = key
+  if (mediaLeft.value) leftOpen.value = false
+}
 
 function showToast(message: string, duration = 2600): void {
   toast.value = message
@@ -166,6 +182,11 @@ function locateKeyword(blockKey: string): void {
   activeBlock.value = blockKey
 }
 
+function onDrawerLocate(blockKey: string): void {
+  locateKeyword(blockKey)
+  rightOpen.value = false
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape' && view.value === 'preview') {
     view.value = 'edit'
@@ -269,7 +290,7 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="editor-body">
-      <EditorBlockPanel v-if="showLeft" v-model:active-block="activeBlock" />
+      <EditorBlockPanel v-if="showLeft && !mediaLeft" v-model:active-block="activeBlock" />
 
       <EditorPaper
         :resume="resume"
@@ -278,8 +299,50 @@ onBeforeUnmount(() => {
         @templates="router.push('/templates')"
       />
 
-      <EditorInspector v-if="showRight && view !== 'suggest'" :active-block="activeBlock" />
-      <AtsPanel v-else-if="view === 'suggest'" @locate="locateKeyword" />
+      <component
+        :is="view === 'suggest' ? AtsPanel : EditorInspector"
+        v-if="showRight && !mediaRight"
+        :active-block="activeBlock"
+        @locate="locateKeyword"
+      />
+    </div>
+
+    <div v-if="showLeft && (mediaLeft || mediaRight)" class="panel-toggles">
+      <button v-if="mediaLeft" type="button" @click="leftOpen = true">区块</button>
+      <button v-if="mediaRight" type="button" @click="rightOpen = true">属性</button>
+    </div>
+
+    <div
+      v-if="showLeft && mediaLeft && leftOpen"
+      class="drawer-backdrop drawer-backdrop--left"
+      @click.self="leftOpen = false"
+    >
+      <div class="drawer drawer--left">
+        <button type="button" class="drawer-close" aria-label="关闭区块面板" @click="leftOpen = false">
+          <X :size="14" />
+        </button>
+        <EditorBlockPanel
+          :active-block="activeBlock"
+          @update:active-block="onBlockSelect"
+        />
+      </div>
+    </div>
+
+    <div
+      v-if="showRight && mediaRight && rightOpen"
+      class="drawer-backdrop drawer-backdrop--bottom"
+      @click.self="rightOpen = false"
+    >
+      <div class="drawer drawer--bottom">
+        <button type="button" class="drawer-close" aria-label="关闭属性面板" @click="rightOpen = false">
+          <X :size="14" />
+        </button>
+        <component
+          :is="view === 'suggest' ? AtsPanel : EditorInspector"
+          :active-block="activeBlock"
+          @locate="onDrawerLocate"
+        />
+      </div>
     </div>
 
     <ShareDialog :open="shareOpen" @close="shareOpen = false" />
@@ -357,6 +420,92 @@ onBeforeUnmount(() => {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: #fff;
+}
+
+.panel-toggles {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+}
+
+.panel-toggles button {
+  padding: 8px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-panel);
+  color: var(--color-ink-2);
+  font-size: 11px;
+  box-shadow: 0 8px 24px rgb(20 23 26 / 12%);
+  cursor: pointer;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  background: rgb(20 23 26 / 30%);
+}
+
+.drawer-backdrop--left {
+  justify-content: flex-start;
+}
+
+.drawer-backdrop--bottom {
+  align-items: flex-end;
+}
+
+.drawer {
+  position: relative;
+  background: var(--color-panel);
+}
+
+.drawer--left {
+  height: 100%;
+}
+
+.drawer--left :deep(.left-panel) {
+  height: 100%;
+}
+
+.drawer--bottom {
+  width: 100%;
+  max-height: 62vh;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+}
+
+.drawer--bottom :deep(.right-panel) {
+  width: 100%;
+  max-height: 62vh;
+  border-left: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.drawer-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .editor :deep(.topbar) {
+    gap: 8px;
+    padding: 8px 10px;
+  }
 }
 
 .toast {

@@ -286,9 +286,5 @@ function remove(key: string): void {
   flex: 1;
 }
 
-@media (max-width: 1200px) {
-  .left-panel {
-    display: none;
-  }
-}
+
 </style>

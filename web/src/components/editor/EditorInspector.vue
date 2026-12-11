@@ -139,9 +139,5 @@ const isBasic = computed(() =>
   font-size: 9px;
 }
 
-@media (max-width: 900px) {
-  .right-panel {
-    display: none;
-  }
-}
+
 </style>
