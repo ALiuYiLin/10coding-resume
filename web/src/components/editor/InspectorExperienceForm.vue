@@ -31,8 +31,13 @@ watch(
   },
 )
 
-const suggestion =
-  '主导增长中台架构升级，活动页搭建耗时由 3 天降至 4 小时，覆盖 120+ 营销页。'
+const previousDescription = ref<string | null>(null)
+const applied = ref(false)
+
+watch(index, () => {
+  previousDescription.value = null
+  applied.value = false
+})
 
 function formatPeriod(): void {
   const item = current.value
@@ -85,8 +90,19 @@ function toggleCurrent(): void {
 function applySuggestion(text: string): void {
   const item = current.value
   if (!item) return
+  previousDescription.value = item.description
   const rest = item.description.split('\n').slice(1).join('\n')
   item.description = rest ? `${text}\n${rest}` : text
+  applied.value = true
+  store.markDirty()
+}
+
+function undoSuggestion(): void {
+  const item = current.value
+  if (!item || previousDescription.value === null) return
+  item.description = previousDescription.value
+  previousDescription.value = null
+  applied.value = false
   store.markDirty()
 }
 
@@ -149,7 +165,17 @@ function updateDate(): void {
 
       <MarkdownEditor id="exp-desc" label="工作描述 · 支持 Markdown" v-model="current.description" />
 
-      <EditorSuggestions :suggestion="suggestion" @apply="applySuggestion" />
+      <EditorSuggestions
+        :description="current.description"
+        :role="current.role"
+        :company="current.company"
+        @apply="applySuggestion"
+      />
+
+      <div v-if="applied" class="applied-note">
+        <span>已应用 AI 改写</span>
+        <button type="button" @click="undoSuggestion">撤销</button>
+      </div>
 
       <div class="entry-actions">
         <button type="button" class="icon-btn" aria-label="上移" @click="move(-1)">
@@ -203,6 +229,27 @@ function updateDate(): void {
   margin: 4px 0 0;
   color: var(--color-danger);
   font-size: 10px;
+}
+
+.applied-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 10px;
+}
+
+.applied-note button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 10px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .form {
