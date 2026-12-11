@@ -6,11 +6,31 @@ import { validateResume } from '@/lib/validation'
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
 
+export interface DesignSettings {
+  font: 'inter' | 'source'
+  layout: 'single' | 'two-col' | 'compact'
+  accent: string
+}
+
+export interface LayoutSnapshot {
+  order: string[]
+  hidden: string[]
+}
+
+export interface ResumeVersion {
+  id: string
+  name: string
+  createdAt: number
+  resume: EditorResume
+  design: DesignSettings
+  layout: LayoutSnapshot
+}
+
 interface DraftPayload {
   version: number
   resume: EditorResume
-  layout: { order: string[]; hidden: string[] }
-  design: { font: 'inter' | 'source'; layout: 'single' | 'two-col' | 'compact'; accent: string }
+  layout: LayoutSnapshot
+  design: DesignSettings
   savedAt: number
 }
 
@@ -56,6 +76,12 @@ export const useResumeStore = defineStore('resume', {
     zoom: 70,
     forceCompact: false,
     readonly: false,
+    versions: [] as ResumeVersion[],
+    lastRestore: null as null | {
+      resume: EditorResume
+      design: DesignSettings
+      layout: LayoutSnapshot
+    },
     sectionOrder: [] as string[],
     hiddenSections: [] as string[],
     design: {
@@ -98,6 +124,7 @@ export const useResumeStore = defineStore('resume', {
             this.restored = true
             this.resetHistory()
             this.saveState = 'saved'
+            this.loadVersions()
             return
           }
         } catch {
@@ -111,6 +138,7 @@ export const useResumeStore = defineStore('resume', {
       this.savedAt = Date.now()
       this.resetHistory()
       this.saveState = 'saved'
+      this.loadVersions()
     },
 
     resetHistory() {
@@ -225,6 +253,75 @@ export const useResumeStore = defineStore('resume', {
 
     setZoom(zoom: number) {
       this.zoom = Math.min(150, Math.max(50, Math.round(zoom)))
+    },
+
+    loadVersions() {
+      const raw = globalThis.localStorage?.getItem(`resume:versions:${this.id}`)
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as ResumeVersion[]
+          this.versions = Array.isArray(parsed) ? parsed : []
+          return
+        } catch {
+          this.versions = []
+        }
+      }
+      this.versions = []
+      this.createVersion('初稿')
+    },
+
+    persistVersions() {
+      globalThis.localStorage?.setItem(
+        `resume:versions:${this.id}`,
+        JSON.stringify(this.versions),
+      )
+    },
+
+    createVersion(label?: string): ResumeVersion {
+      const version: ResumeVersion = {
+        id: globalThis.crypto?.randomUUID?.() ?? `v-${Date.now()}`,
+        name: label ?? `v${this.versions.length + 1}`,
+        createdAt: Date.now(),
+        resume: clone(this.resume),
+        design: { ...this.design },
+        layout: { order: [...this.sectionOrder], hidden: [...this.hiddenSections] },
+      }
+      this.versions.unshift(version)
+      this.persistVersions()
+      return version
+    },
+
+    restoreVersion(id: string): boolean {
+      const version = this.versions.find((item) => item.id === id)
+      if (!version) return false
+      this.lastRestore = {
+        resume: clone(this.resume),
+        design: { ...this.design },
+        layout: { order: [...this.sectionOrder], hidden: [...this.hiddenSections] },
+      }
+      this.resume = clone(version.resume)
+      this.design = { ...version.design }
+      this.sectionOrder = [...version.layout.order]
+      this.hiddenSections = [...version.layout.hidden]
+      this.commitHistory()
+      this.markDirty()
+      return true
+    },
+
+    undoRestore() {
+      if (!this.lastRestore) return
+      this.resume = this.lastRestore.resume
+      this.design = { ...this.lastRestore.design }
+      this.sectionOrder = [...this.lastRestore.layout.order]
+      this.hiddenSections = [...this.lastRestore.layout.hidden]
+      this.lastRestore = null
+      this.commitHistory()
+      this.markDirty()
+    },
+
+    deleteVersion(id: string) {
+      this.versions = this.versions.filter((item) => item.id !== id)
+      this.persistVersions()
     },
 
     createShareLink(): { url: string; expiresAt: number } {

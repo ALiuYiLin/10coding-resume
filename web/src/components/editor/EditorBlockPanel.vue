@@ -7,6 +7,7 @@ import { defaultSectionOrder, sectionCount, sectionLabel } from '@/lib/resume-pa
 import { useResumeStore } from '@/stores'
 
 import EditorDesignPanel from './EditorDesignPanel.vue'
+import VersionList from './VersionList.vue'
 
 const props = defineProps<{
   activeBlock: string
@@ -29,12 +30,6 @@ const items = computed(() => {
     custom: key.startsWith('custom:'),
   }))
 })
-
-const versions = [
-  { name: 'v3 · 当前版本', time: '刚刚', active: true },
-  { name: 'v2 · 导出前', time: '昨天 18:24', active: false },
-  { name: 'v1 · 初稿', time: '3 天前', active: false },
-]
 
 function select(key: string): void {
   emit('update:activeBlock', key)
@@ -121,13 +116,7 @@ function remove(key: string): void {
 
     <div class="sidebar-spacer" />
 
-    <section class="versions">
-      <p class="group-label">版本</p>
-      <div v-for="version in versions" :key="version.name" class="version-row">
-        <span :class="{ 'version-current': version.active }">{{ version.name }}</span>
-        <span class="mono">{{ version.time }}</span>
-      </div>
-    </section>
+    <VersionList />
   </aside>
 </template>
 
@@ -256,35 +245,6 @@ function remove(key: string): void {
 
 .sidebar-spacer {
   flex: 1;
-}
-
-.versions {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.group-label {
-  margin: 0;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-}
-
-.version-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--color-ink-2);
-  font-size: 10.5px;
-}
-
-.version-current {
-  color: var(--color-ink);
-}
-
-.version-row .mono {
-  font-size: 8.5px;
 }
 
 @media (max-width: 1200px) {
