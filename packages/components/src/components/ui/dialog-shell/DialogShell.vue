@@ -76,6 +76,8 @@ watch(
 
 onBeforeUnmount(() => {
   if (listening) document.removeEventListener('keydown', onKeydown)
+  previous?.focus()
+  previous = null
 })
 </script>
 <template>
