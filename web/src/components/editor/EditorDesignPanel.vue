@@ -1,22 +1,46 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { useResumeStore } from '@/stores'
 
 const store = useResumeStore()
 
-const layoutThumbs = ['single', 'two-col', 'dense'] as const
+const layouts = [
+  { key: 'single', label: '单栏' },
+  { key: 'two-col', label: '双栏' },
+  { key: 'compact', label: '紧凑' },
+] as const
+
+const fonts = [
+  { key: 'inter', label: 'Inter' },
+  { key: 'source', label: '思源黑体' },
+] as const
+
+const accents = [
+  { value: '#14584a', label: '品牌绿' },
+  { value: '#16191b', label: '墨黑' },
+  { value: '#9a6512', label: '暖棕' },
+]
+
+const layoutLabel = computed(
+  () => layouts.find((item) => item.key === store.design.layout)?.label ?? '单栏',
+)
 </script>
 
 <template>
   <section class="design">
     <p class="group-label">设计</p>
+
     <div class="layout-thumbs">
       <button
-        v-for="thumb in layoutThumbs"
-        :key="thumb"
+        v-for="layout in layouts"
+        :key="layout.key"
         type="button"
         class="layout-thumb"
-        :class="{ 'layout-thumb--active': thumb === 'two-col' }"
-        :aria-label="`版式 ${thumb}`"
+        :class="{ 'layout-thumb--active': store.design.layout === layout.key }"
+        :aria-label="`版式 ${layout.label}`"
+        :aria-pressed="store.design.layout === layout.key"
+        @click="store.setDesign({ layout: layout.key })"
       >
         <span v-for="line in 5" :key="line" class="thumb-line" />
       </button>
@@ -24,18 +48,39 @@ const layoutThumbs = ['single', 'two-col', 'dense'] as const
 
     <div class="setting-row">
       <span>字体</span>
-      <strong>Inter / 思源黑体</strong>
+      <div class="segmented">
+        <button
+          v-for="font in fonts"
+          :key="font.key"
+          type="button"
+          class="seg-btn"
+          :class="{ 'seg-btn--active': store.design.font === font.key }"
+          @click="store.setDesign({ font: font.key })"
+        >
+          {{ font.label }}
+        </button>
+      </div>
     </div>
+
     <div class="setting-row">
       <span>版式</span>
-      <strong>双栏 · 紧凑</strong>
+      <strong>{{ layoutLabel }}</strong>
     </div>
+
     <div class="setting-row">
       <span>主色</span>
       <span class="swatches">
-        <i class="swatch swatch--ink" />
-        <i class="swatch swatch--accent" />
-        <i class="swatch swatch--warn" />
+        <button
+          v-for="accent in accents"
+          :key="accent.value"
+          type="button"
+          class="swatch"
+          :class="{ 'swatch--active': store.design.accent === accent.value }"
+          :style="{ background: accent.value }"
+          :aria-label="accent.label"
+          :aria-pressed="store.design.accent === accent.value"
+          @click="store.setDesign({ accent: accent.value })"
+        />
       </span>
     </div>
 
@@ -89,6 +134,7 @@ const layoutThumbs = ['single', 'two-col', 'dense'] as const
 
 .layout-thumb--active {
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
 }
 
 .thumb-line {
@@ -115,6 +161,30 @@ const layoutThumbs = ['single', 'two-col', 'dense'] as const
   font-weight: 500;
 }
 
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--color-panel-soft);
+}
+
+.seg-btn {
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-ink-3);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.seg-btn--active {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
 .swatches {
   display: flex;
   gap: 5px;
@@ -125,18 +195,11 @@ const layoutThumbs = ['single', 'two-col', 'dense'] as const
   height: 12px;
   border: 1px solid rgb(20 23 26 / 10%);
   border-radius: 50%;
+  cursor: pointer;
 }
 
-.swatch--ink {
-  background: var(--color-ink);
-}
-
-.swatch--accent {
-  background: var(--color-accent);
-}
-
-.swatch--warn {
-  background: var(--color-warn);
+.swatch--active {
+  box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 3px currentColor;
 }
 
 .estimate {

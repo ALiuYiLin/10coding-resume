@@ -9,15 +9,35 @@ interface DraftPayload {
   version: number
   resume: EditorResume
   layout: { order: string[]; hidden: string[] }
+  design: { font: 'inter' | 'source'; layout: 'single' | 'two-col' | 'compact'; accent: string }
   savedAt: number
 }
 
 const DRAFT_PREFIX = 'resume:draft:'
-const DRAFT_VERSION = 2
+const DRAFT_VERSION = 3
 const HISTORY_LIMIT = 60
 
 const clone = (resume: EditorResume): EditorResume => JSON.parse(JSON.stringify(resume)) as EditorResume
 const draftKey = (id: string): string => `${DRAFT_PREFIX}${id}`
+const KNOWN_RESUME_IDS = ['resume-chen', 'resume-pm', 'resume-en', 'resume-ops']
+
+function blankResume(): EditorResume {
+  const resume = clone(editorResume)
+  resume.name = ''
+  resume.headline = ''
+  resume.contact = ''
+  resume.summary = ''
+  resume.targetRole = ''
+  resume.targetCompanies = ''
+  resume.experiences = []
+  resume.projects = []
+  resume.education = []
+  resume.awards = []
+  resume.skills = ''
+  resume.languages = ''
+  resume.customSections = []
+  return resume
+}
 
 export const useResumeStore = defineStore('resume', {
   state: () => ({
@@ -26,6 +46,7 @@ export const useResumeStore = defineStore('resume', {
     savedAt: 0,
     saveState: 'saved' as SaveState,
     restored: false,
+    loadError: false,
     history: [] as EditorResume[],
     historyIndex: -1,
     pageCount: 1,
@@ -34,12 +55,24 @@ export const useResumeStore = defineStore('resume', {
     zoom: 70,
     sectionOrder: [] as string[],
     hiddenSections: [] as string[],
+    design: {
+      font: 'inter' as 'inter' | 'source',
+      layout: 'single' as 'single' | 'two-col' | 'compact',
+      accent: '#14584a',
+    },
   }),
 
   getters: {
     isDirty: (state) => state.saveState === 'dirty' || state.saveState === 'error',
     canUndo: (state) => state.historyIndex > 0,
     canRedo: (state) => state.historyIndex < state.history.length - 1,
+    isEmpty: (state) =>
+      !state.resume.name.trim() &&
+      state.resume.experiences.length === 0 &&
+      state.resume.projects.length === 0 &&
+      state.resume.education.length === 0 &&
+      state.resume.awards.length === 0 &&
+      !state.resume.summary.trim(),
   },
 
   actions: {
@@ -55,6 +88,7 @@ export const useResumeStore = defineStore('resume', {
             this.resume = draft.resume
             this.sectionOrder = draft.layout?.order ?? defaultSectionOrder(draft.resume)
             this.hiddenSections = draft.layout?.hidden ?? []
+            this.design = draft.design ?? this.design
             this.savedAt = draft.savedAt
             this.restored = true
             this.resetHistory()
@@ -62,11 +96,11 @@ export const useResumeStore = defineStore('resume', {
             return
           }
         } catch {
-          /* 损坏的草稿直接忽略 */
+          this.loadError = true
         }
       }
 
-      this.resume = clone(editorResume)
+      this.resume = KNOWN_RESUME_IDS.includes(this.id) ? clone(editorResume) : blankResume()
       this.sectionOrder = defaultSectionOrder(this.resume)
       this.hiddenSections = []
       this.savedAt = Date.now()
@@ -121,6 +155,7 @@ export const useResumeStore = defineStore('resume', {
           version: DRAFT_VERSION,
           resume: clone(this.resume),
           layout: { order: [...this.sectionOrder], hidden: [...this.hiddenSections] },
+          design: { ...this.design },
           savedAt: Date.now(),
         }
         globalThis.localStorage?.setItem(draftKey(this.id), JSON.stringify(payload))
@@ -139,6 +174,11 @@ export const useResumeStore = defineStore('resume', {
 
     setPageIndex(index: number) {
       this.pageIndex = Math.min(Math.max(0, index), this.pageCount - 1)
+    },
+
+    setDesign(patch: Partial<{ font: 'inter' | 'source'; layout: 'single' | 'two-col' | 'compact'; accent: string }>) {
+      this.design = { ...this.design, ...patch }
+      this.saveState = 'dirty'
     },
 
     toggleSection(key: string) {

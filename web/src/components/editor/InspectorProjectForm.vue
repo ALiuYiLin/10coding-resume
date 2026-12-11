@@ -92,10 +92,41 @@ function move(direction: -1 | 1): void {
         </button>
       </div>
     </template>
+
+    <div v-else class="empty-state">
+      <p>还没有内容</p>
+      <button type="button" class="empty-add" @click="add">添加一条</button>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--color-line);
+  border-radius: 8px;
+  color: var(--color-ink-3);
+  font-size: 11.5px;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-add {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-accent);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
 .form {
   display: flex;
   flex-direction: column;

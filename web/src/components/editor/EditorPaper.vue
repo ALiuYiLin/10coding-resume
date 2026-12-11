@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 
 import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
 import type { EditorResume } from '@/data/mock'
@@ -15,6 +16,12 @@ import { useResumeStore } from '@/stores'
 
 const props = defineProps<{
   resume: EditorResume
+  empty?: boolean
+}>()
+
+const emit = defineEmits<{
+  fill: []
+  templates: []
 }>()
 
 const store = useResumeStore()
@@ -26,9 +33,21 @@ const blocks = computed(() =>
   buildResumeBlocks(props.resume, {
     order: store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(props.resume),
     hidden: store.hiddenSections,
+    columns: store.design.layout === 'two-col',
   }),
 )
 const pages = ref<ResumeBlock[][]>([])
+
+const canvasStyle = computed(() => ({
+  '--paper-scale': String(
+    store.design.layout === 'compact' ? 0.9 : store.design.layout === 'two-col' ? 0.95 : 1,
+  ),
+  '--paper-font':
+    store.design.font === 'source'
+      ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
+      : 'var(--font-body)',
+  '--paper-accent': store.design.accent,
+}))
 const overflow = ref(false)
 
 let measureTimer: ReturnType<typeof setTimeout> | undefined
@@ -79,7 +98,7 @@ watch(blocks, scheduleMeasure, { deep: true })
 </script>
 
 <template>
-  <section ref="canvasEl" class="canvas">
+  <section ref="canvasEl" class="canvas" :style="canvasStyle">
     <div class="canvas-toolbar">
       <span class="mono">A4 · 210 × 297 MM · {{ store.pageCount }} 页</span>
 
@@ -110,6 +129,15 @@ watch(blocks, scheduleMeasure, { deep: true })
         <span class="mono">{{ store.zoom }}%</span>
         <button type="button" class="icon-btn" aria-label="放大" @click="zoomIn">＋</button>
         <button type="button" class="zoom-fit" @click="fitWidth">适合宽度</button>
+      </div>
+    </div>
+
+    <div v-if="props.empty" class="empty-guide">
+      <strong>简历还是空的</strong>
+      <p>先填写基本信息，或从模板库挑一套版式开始。</p>
+      <div class="empty-actions">
+        <Button size="sm" @click="emit('fill')">填写基本信息</Button>
+        <Button size="sm" variant="secondary" @click="emit('templates')">浏览模板</Button>
       </div>
     </div>
 
@@ -210,6 +238,33 @@ watch(blocks, scheduleMeasure, { deep: true })
   cursor: pointer;
 }
 
+.empty-guide {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px dashed var(--color-line);
+  border-radius: 10px;
+  background: var(--color-panel);
+}
+
+.empty-guide strong {
+  font-size: 12.5px;
+}
+
+.empty-guide p {
+  margin: 0;
+  color: var(--color-ink-3);
+  font-size: 11px;
+}
+
+.empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 .overflow-banner {
   width: 100%;
   margin: 0;
@@ -227,6 +282,7 @@ watch(blocks, scheduleMeasure, { deep: true })
 
 .paper {
   display: flex;
+  font-family: var(--paper-font, var(--font-body));
   width: 560px;
   height: 792px;
   flex: none;

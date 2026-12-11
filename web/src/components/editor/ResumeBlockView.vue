@@ -46,6 +46,15 @@ const props = withDefaults(
       <span v-html="renderInlineMarkdown(stripListMarker(props.block.text ?? ''))" />
     </p>
 
+    <div v-else-if="props.block.kind === 'plain-group'" class="plain-group">
+      <p
+        v-for="(line, index) in props.block.lines"
+        :key="index"
+        class="plain-line"
+        v-html="renderInlineMarkdown(stripListMarker(line))"
+      />
+    </div>
+
     <p
       v-else
       class="plain-line"
@@ -60,29 +69,29 @@ const props = withDefaults(
 }
 
 .blk--summary {
-  padding-top: 8px;
+  padding-top: calc(8px * var(--paper-scale, 1));
 }
 
 .blk--section {
-  padding-top: 14px;
+  padding-top: calc(14px * var(--paper-scale, 1));
 }
 
 .blk--entry-head {
-  padding-top: 6px;
+  padding-top: calc(6px * var(--paper-scale, 1));
 }
 
 .blk--entry-line {
-  padding-top: 2px;
+  padding-top: calc(2px * var(--paper-scale, 1));
 }
 
 .blk--plain {
-  padding-top: 3px;
+  padding-top: calc(3px * var(--paper-scale, 1));
 }
 
 .resume-head h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: calc(27px * var(--paper-scale, 1));
   font-weight: 700;
   line-height: 1.1;
 }
@@ -90,13 +99,13 @@ const props = withDefaults(
 .headline {
   margin: 3px 0 0;
   color: var(--color-ink-2);
-  font-size: 10.25px;
+  font-size: calc(10.25px * var(--paper-scale, 1));
 }
 
 .contact {
   margin: 2px 0 0;
   color: var(--color-ink-3);
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--paper-scale, 1));
 }
 
 .head-rule {
@@ -109,14 +118,14 @@ const props = withDefaults(
 .summary {
   margin: 0;
   color: var(--color-ink-2);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--paper-scale, 1));
   line-height: 1.65;
 }
 
 .section-title {
   margin: 0;
-  color: var(--color-accent);
-  font-size: 9.75px;
+  color: var(--paper-accent, var(--color-accent));
+  font-size: calc(9.75px * var(--paper-scale, 1));
   font-weight: 700;
 }
 
@@ -128,42 +137,49 @@ const props = withDefaults(
 }
 
 .entry-head strong {
-  font-size: 10.25px;
+  font-size: calc(10.25px * var(--paper-scale, 1));
   font-weight: 600;
 }
 
 .period {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: calc(8.5px * var(--paper-scale, 1));
   white-space: nowrap;
 }
 
 .role {
   margin: 1px 0 0;
   color: var(--color-ink-2);
-  font-size: 9.75px;
+  font-size: calc(9.75px * var(--paper-scale, 1));
 }
 
 .bullet,
 .plain-line {
   margin: 0;
   color: var(--color-ink-2);
-  font-size: 9.5px;
+  font-size: calc(9.5px * var(--paper-scale, 1));
   line-height: 1.55;
 }
 
-.continuation {
-  color: var(--color-ink-3);
+.plain-group {
+  columns: 2;
+  column-gap: 18px;
 }
 
+.plain-group .plain-line {
+  break-inside: avoid;
+  margin-bottom: 2px;
+}
+
+.continuation,
 .bullet-dot {
   color: var(--color-ink-3);
 }
 
 .bullet :deep(a),
 .plain-line :deep(a) {
-  color: var(--color-accent);
+  color: var(--paper-accent, var(--color-accent));
   text-decoration: underline;
 }
 </style>

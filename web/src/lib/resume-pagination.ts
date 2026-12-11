@@ -3,7 +3,14 @@ import type { EditorResume } from '@/data/mock'
 import { markdownLines } from './markdown'
 
 
-export type BlockKind = 'head' | 'summary' | 'section' | 'entry-head' | 'entry-line' | 'plain'
+export type BlockKind =
+  | 'head'
+  | 'summary'
+  | 'section'
+  | 'entry-head'
+  | 'entry-line'
+  | 'plain'
+  | 'plain-group'
 
 export interface ResumeBlock {
   id: string
@@ -14,11 +21,15 @@ export interface ResumeBlock {
   meta?: string
   /** entry-line 是否渲染为列表项（统一一个「·」） */
   list?: boolean
+  /** plain-group 的多行内容（双栏版式） */
+  lines?: string[]
 }
 
 export interface LayoutOptions {
   order: string[]
   hidden: string[]
+  /** 双栏版式：技能/语言/自定义区块按两列渲染 */
+  columns?: boolean
 }
 
 interface FixedSection {
@@ -106,10 +117,15 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
       const id = key.slice('custom:'.length)
       const section = resume.customSections.find((item) => item.id === id)
       if (!section) continue
+      const lines = markdownLines(section.content)
       blocks.push({ id: `${key}-title`, kind: 'section', text: section.title })
-      markdownLines(section.content).forEach((line, index) => {
-        blocks.push({ id: `${key}-line-${index}`, kind: 'plain', text: line })
-      })
+      if (layout?.columns && lines.length > 0) {
+        blocks.push({ id: `${key}-group`, kind: 'plain-group', lines })
+      } else {
+        lines.forEach((line, index) => {
+          blocks.push({ id: `${key}-line-${index}`, kind: 'plain', text: line })
+        })
+      }
       continue
     }
 
@@ -168,9 +184,13 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
       const lines = markdownLines(resume.skills)
       if (lines.length > 0) {
         blocks.push({ id: 'section-skills', kind: 'section', text: '技能标签' })
-        lines.forEach((line, index) => {
-          blocks.push({ id: `skill-${index}-${line}`, kind: 'plain', text: line })
-        })
+        if (layout?.columns && lines.length > 0) {
+          blocks.push({ id: 'skills-group', kind: 'plain-group', lines })
+        } else {
+          lines.forEach((line, index) => {
+            blocks.push({ id: `skill-${index}-${line}`, kind: 'plain', text: line })
+          })
+        }
       }
       continue
     }
@@ -179,9 +199,13 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
       const lines = markdownLines(resume.languages)
       if (lines.length > 0) {
         blocks.push({ id: 'section-languages', kind: 'section', text: '语言与证书' })
-        lines.forEach((line, index) => {
-          blocks.push({ id: `language-${index}-${line}`, kind: 'plain', text: line })
-        })
+        if (layout?.columns && lines.length > 0) {
+          blocks.push({ id: 'languages-group', kind: 'plain-group', lines })
+        } else {
+          lines.forEach((line, index) => {
+            blocks.push({ id: `language-${index}-${line}`, kind: 'plain', text: line })
+          })
+        }
       }
       continue
     }

@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Check } from '@lucide/vue'
-import { onBeforeRouteLeave, useRoute } from 'vue-router'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
 import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
@@ -15,6 +15,7 @@ type EditorView = 'edit' | 'preview' | 'suggest'
 
 const store = useResumeStore()
 const route = useRoute()
+const router = useRouter()
 
 const view = ref<EditorView>('edit')
 const activeBlock = ref('experience')
@@ -44,6 +45,7 @@ function loadResume(resumeId: string): void {
   try {
     store.load(resumeId)
     if (store.restored) showToast('已恢复上次编辑的草稿')
+    if (store.loadError) showToast('草稿数据损坏，已加载默认内容')
   } finally {
     void nextTick(() => {
       hydrating -= 1
@@ -92,7 +94,12 @@ watch(
 )
 
 watch(
-  () => store.resume,
+  [
+    () => store.resume,
+    () => store.design,
+    () => store.sectionOrder,
+    () => store.hiddenSections,
+  ],
   () => {
     if (hydrating > 0) return
     store.markDirty()
@@ -138,7 +145,12 @@ onBeforeUnmount(() => {
     <div class="editor-body">
       <EditorBlockPanel v-if="showLeft" v-model:active-block="activeBlock" />
 
-      <EditorPaper :resume="resume" />
+      <EditorPaper
+        :resume="resume"
+        :empty="store.isEmpty"
+        @fill="activeBlock = 'basic'"
+        @templates="router.push('/templates')"
+      />
 
       <EditorInspector v-if="showRight" :active-block="activeBlock" />
     </div>
