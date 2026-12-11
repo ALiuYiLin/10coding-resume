@@ -6,7 +6,22 @@ import { Button, ResumeCard } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
 import ContinueCard from '@/components/dashboard/ContinueCard.vue'
-import { dashboardResumes, type ResumeStatus } from '@/data/mock'
+import {
+  applicationColumns,
+  dashboardResumes,
+  moreTemplates,
+  type ResumeStatus,
+} from '@/data/mock'
+
+const applyingCount = computed(
+  () => dashboardResumes.filter((resume) => resume.status === 'applied').length,
+)
+const lowAtsCount = computed(
+  () =>
+    dashboardResumes.filter((resume) => Number(resume.score.replace(/\D/g, '')) < 80).length,
+)
+const templateTotal = moreTemplates.length + 1
+const jobCount = applicationColumns.reduce((total, column) => total + column.items.length, 0)
 
 const router = useRouter()
 
@@ -43,7 +58,9 @@ function openTemplates(): void {
     <header class="page-head">
       <div>
         <h1 class="page-title">早上好，陈墨</h1>
-        <p class="page-sub">2 份简历正在投递，1 份有新的 ATS 建议待处理。</p>
+        <p class="page-sub">
+          {{ applyingCount }} 份简历正在投递，{{ lowAtsCount }} 份有新的 ATS 建议待处理。
+        </p>
       </div>
 
       <div class="page-actions">
@@ -104,7 +121,7 @@ function openTemplates(): void {
         <button type="button" class="new-card" @click="openTemplates">
           <span class="new-plus"><Plus :size="15" /></span>
           <span class="new-title">从模板新建</span>
-          <span class="new-sub">42 套 ATS 友好模板</span>
+          <span class="new-sub">{{ templateTotal }} 套 ATS 友好模板 · {{ jobCount }} 个岗位跟进中</span>
         </button>
       </div>
 

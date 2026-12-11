@@ -5,7 +5,9 @@ import { Plus, Search, SlidersHorizontal } from '@lucide/vue'
 import { Button, ResumeCard } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
-import { resumes, type ResumeStatus } from '@/data/mock'
+import { moreTemplates, resumes, type ResumeStatus } from '@/data/mock'
+
+const templateTotal = moreTemplates.length + 1
 
 const router = useRouter()
 
@@ -95,7 +97,7 @@ function openTemplates(): void {
       <button type="button" class="new-card" @click="openTemplates">
         <span class="new-plus"><Plus :size="15" /></span>
         <span class="new-title">从模板新建</span>
-        <span class="new-sub">42 套 ATS 友好模板</span>
+        <span class="new-sub">{{ templateTotal }} 套 ATS 友好模板</span>
       </button>
     </div>
 

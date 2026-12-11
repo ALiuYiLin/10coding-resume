@@ -43,6 +43,13 @@ const basicMode = computed(() => {
 const isBasic = computed(() =>
   ['basic', 'objective', 'skills', 'languages'].includes(props.activeBlock),
 )
+
+const saveLabel = computed(() => {
+  if (store.saveState === 'saving') return '保存中'
+  if (store.saveState === 'dirty') return '未保存'
+  if (store.saveState === 'error') return '保存失败'
+  return '已保存'
+})
 </script>
 
 <template>
@@ -77,7 +84,7 @@ const isBasic = computed(() =>
     <div class="sidebar-spacer" />
 
     <footer class="right-foot">
-      <span class="mono">⌘S 已保存</span>
+      <span class="mono">⌘S · {{ saveLabel }}</span>
     </footer>
   </aside>
 </template>

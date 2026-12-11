@@ -12,11 +12,12 @@ import { currentTemplate, moreTemplates, type TemplateMock } from '@/data/mock'
 const router = useRouter()
 
 const query = ref('')
-const category = ref('全部 42')
+const category = ref('全部')
+const templateTotal = moreTemplates.length + 1
 const selected = ref<TemplateMock>(currentTemplate)
 
 const categories = [
-  '全部 42',
+  '全部',
   'ATS 友好',
   '技术岗',
   '管理岗',
@@ -27,7 +28,7 @@ const categories = [
 ]
 
 const categoryMatchers: Record<string, (template: TemplateMock) => boolean> = {
-  '全部 42': () => true,
+  '全部': () => true,
   'ATS 友好': () => true,
   技术岗: (template) => template.tag.includes('技术岗'),
   管理岗: (template) => template.tag.includes('管理岗'),
@@ -65,7 +66,7 @@ function goEditor(): void {
     <header class="page-head">
       <div>
         <h1 class="page-title">模板库</h1>
-        <p class="page-sub">42 套模板，全部通过 ATS 结构校验 · 可随时切换，内容不会丢失</p>
+        <p class="page-sub">{{ templateTotal }} 套模板，全部通过 ATS 结构校验 · 可随时切换，内容不会丢失</p>
       </div>
 
       <div class="page-actions">

@@ -1,23 +1,45 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 
 import { CalendarDays, Plus } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
 import KanbanColumn from '@/components/applications/KanbanColumn.vue'
-import { applicationColumns, type ApplicationColumn } from '@/data/mock'
+import {
+  applicationColumns,
+  type ApplicationColumn,
+  type ApplicationColumnKey,
+} from '@/data/mock'
 
 const columns = reactive<ApplicationColumn[]>(
   applicationColumns.map((column) => ({ ...column, items: [...column.items] })),
 )
 
-const stats = [
-  { label: '已投递', value: '24', unit: '个岗位' },
-  { label: '沟通中', value: '8', unit: '个' },
-  { label: '面试', value: '4', unit: '场' },
-  { label: 'Offer', value: '2', unit: '个' },
-  { label: '平均回复率', value: '38', unit: '%' },
-]
+const totalCount = computed(() =>
+  columns.reduce((total, column) => total + column.items.length, 0),
+)
+
+function countOf(key: ApplicationColumnKey): number {
+  return columns.find((column) => column.key === key)?.items.length ?? 0
+}
+
+const stats = computed(() => {
+  const talking = countOf('talking')
+  const interview = countOf('interview')
+  const offer = countOf('offer')
+  const replied = talking + interview + offer
+  return [
+    { label: '已投递', value: String(countOf('applied')), unit: '个岗位' },
+    { label: '沟通中', value: String(talking), unit: '个' },
+    { label: '面试', value: String(interview), unit: '场' },
+    { label: 'Offer', value: String(offer), unit: '个' },
+    {
+      label: '平均回复率',
+      value: String(totalCount.value ? Math.round((replied / totalCount.value) * 100) : 0),
+      unit: '%',
+    },
+  ]
+})
 
 function addJob(column: ApplicationColumn): void {
   column.items.push({
@@ -37,7 +59,10 @@ function addJob(column: ApplicationColumn): void {
     <header class="page-head">
       <div>
         <h1 class="page-title">投递进度</h1>
-        <p class="page-sub">12 个岗位在跟进 · 本周新增 3 个 · 最近同步 09:41</p>
+        <p class="page-sub">
+          {{ totalCount }} 个岗位在跟进 · {{ countOf('talking') }} 个沟通中 ·
+          {{ countOf('interview') }} 场面试
+        </p>
       </div>
 
       <div class="page-actions">
