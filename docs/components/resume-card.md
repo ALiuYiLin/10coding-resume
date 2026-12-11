@@ -35,6 +35,16 @@ import { ResumeCard } from '@10coding-resume/components'
 
 `progress` 会被裁剪到 0–100，超出范围不会溢出进度条。
 
+## 评分色调
+
+<div class="demo demo--center" style="gap:16px;flex-wrap:wrap">
+  <ResumeCard title="陈墨 · 高级前端工程师" score="ATS 92" note="6 个区块" :progress="72" />
+  <ResumeCard title="林知夏 · 产品经理" score="ATS 78" note="5 个区块" :progress="63" score-tone="muted" />
+  <ResumeCard title="Mo Chen · Senior FE" score="ATS 64" note="4 个区块" :progress="50" score-tone="warning" />
+</div>
+
+`scoreTone` 同时作用于右上角评分与底部进度条。
+
 ## 尺寸
 
 卡片固定宽 312px、封面高 168px，与设计稿一致；需要更宽时通过 `class` 覆盖宽度：
@@ -53,6 +63,7 @@ import { ResumeCard } from '@10coding-resume/components'
 | `score` | `string` | `''` | 右上角评分，如 `ATS 92` |
 | `note` | `string` | `''` | 底部备注，如更新时间 |
 | `progress` | `number` | `0` | 进度百分比，自动裁剪到 0–100 |
+| `scoreTone` | `'accent' \| 'muted' \| 'warning'` | `'accent'` | 评分与进度条色调 |
 | `class` | `string` | — | 追加 class |
 
 ### 说明

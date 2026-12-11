@@ -14,6 +14,8 @@ interface Props {
   note?: string
   /** 进度百分比 0-100 */
   progress?: number
+  /** 评分与进度条色调：accent（默认绿）/ muted（灰）/ warning（黄） */
+  scoreTone?: 'accent' | 'muted' | 'warning'
   class?: HTMLAttributes['class']
 }
 
@@ -21,9 +23,22 @@ const props = withDefaults(defineProps<Props>(), {
   score: '',
   note: '',
   progress: 0,
+  scoreTone: 'accent',
 })
 
 const progressWidth = computed(() => `${Math.min(100, Math.max(0, props.progress))}%`)
+
+const scoreClass = computed(() => {
+  if (props.scoreTone === 'warning') return 'text-warning-foreground'
+  if (props.scoreTone === 'muted') return 'text-muted-foreground'
+  return 'text-accent-foreground'
+})
+
+const barClass = computed(() => {
+  if (props.scoreTone === 'warning') return 'bg-warning-foreground'
+  if (props.scoreTone === 'muted') return 'bg-muted-foreground'
+  return 'bg-brand'
+})
 </script>
 
 <template>
@@ -54,7 +69,8 @@ const progressWidth = computed(() => `${Math.min(100, Math.max(0, props.progress
         <span class="font-sans text-[12.5px] font-semibold text-foreground">{{ title }}</span>
         <span
           v-if="score"
-          class="font-sans text-[10.5px] font-medium whitespace-nowrap text-accent-foreground"
+          class="font-sans text-[10.5px] font-medium whitespace-nowrap"
+          :class="scoreClass"
         >
           {{ score }}
         </span>
@@ -64,7 +80,8 @@ const progressWidth = computed(() => `${Math.min(100, Math.max(0, props.progress
 
       <div class="h-1 w-full overflow-hidden rounded-full bg-track">
         <div
-          class="h-full rounded-full bg-brand transition-[width] duration-300"
+          class="h-full rounded-full transition-[width] duration-300"
+          :class="barClass"
           :style="{ width: progressWidth }"
         />
       </div>
