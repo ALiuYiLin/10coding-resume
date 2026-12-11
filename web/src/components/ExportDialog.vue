@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
-import { ShieldCheck, X } from '@lucide/vue'
-import { Field, Input } from '@10coding-resume/components'
+import { ShieldCheck } from '@lucide/vue'
+import { DialogShell, Field, Input } from '@10coding-resume/components'
 
 import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
 import ExportFooter from '@/components/export/ExportFooter.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
-import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useResumeStore } from '@/stores'
 
 const PREFS_KEY = 'resume:export-prefs'
@@ -43,14 +42,8 @@ const emit = defineEmits<{
 const fileName = ref(props.filename)
 const format = ref('PDF')
 const error = ref('')
-const dialogEl = ref<HTMLElement>()
 const store = useResumeStore()
 const issues = computed(() => store.issues)
-
-useFocusTrap(
-  computed(() => props.open),
-  dialogEl,
-)
 
 const options = ref([
   { id: 'fonts', label: '嵌入字体（思源黑体 + Inter）', note: '保证排版一致', value: true },
@@ -93,10 +86,6 @@ function cancel(): void {
   emit('cancel')
 }
 
-function onKeydown(event: KeyboardEvent): void {
-  if (props.open && !props.busy && event.key === 'Escape') close()
-}
-
 watch(
   [format, options],
   () => {
@@ -110,7 +99,6 @@ watch(
 )
 
 onMounted(() => {
-  window.addEventListener('keydown', onKeydown)
   const raw = globalThis.localStorage?.getItem(PREFS_KEY)
   if (!raw) return
   try {
@@ -127,27 +115,19 @@ onMounted(() => {
     /* 忽略损坏的偏好 */
   }
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="dialog">
-      <div v-if="open" class="overlay" @click.self="close">
-        <div ref="dialogEl" class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
-          <header class="dialog-head">
-            <div class="dialog-title-group">
-              <h2 id="export-title">导出简历</h2>
-              <p>导出后仍可继续编辑，随时重新生成。</p>
-            </div>
-            <button type="button" class="close" aria-label="关闭" @click="close">
-              <X :size="13" />
-            </button>
-          </header>
-
-          <Field label="文件名" for="export-filename" :error="error">
-            <Input id="export-filename" v-model="fileName" data-autofocus />
-          </Field>
+  <DialogShell
+    :open="open"
+    title="导出简历"
+    description="导出后仍可继续编辑，随时重新生成。"
+    width="520px"
+    @close="close"
+  >
+    <Field label="文件名" for="export-filename" :error="error">
+      <Input id="export-filename" v-model="fileName" data-autofocus />
+    </Field>
 
           <p class="label">格式</p>
           <ExportFormatPicker v-model="format" />
@@ -178,67 +158,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             @close="close"
             @confirm="confirm"
           />
-        </div>
-      </div>
-    </Transition>
-  </Teleport>
+  </DialogShell>
 </template>
 
 <style scoped>
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(14 17 19 / 65%);
-}
-
-.dialog {
-  display: flex;
-  width: min(520px, 100%);
-  max-height: 90vh;
-  flex-direction: column;
-  gap: 14px;
-  overflow: auto;
-  padding: 22px;
-  border-radius: 16px;
-  background: var(--color-panel);
-  box-shadow: 0 24px 64px rgb(14 17 19 / 35%);
-}
-
-.dialog-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.dialog-title-group h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.dialog-title-group p {
-  margin: 4px 0 0;
-  color: var(--color-ink-2);
-  font-size: 11.5px;
-}
-
-.close {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  place-items: center;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-panel-soft);
-  color: var(--color-ink-2);
-  cursor: pointer;
-}
-
 .label {
   margin: 0;
   font-size: 11.5px;
@@ -275,13 +198,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   padding-left: 14px;
 }
 
-.dialog-enter-active,
-.dialog-leave-active {
-  transition: opacity 0.16s ease;
-}
-
-.dialog-enter-from,
-.dialog-leave-to {
-  opacity: 0;
-}
 </style>

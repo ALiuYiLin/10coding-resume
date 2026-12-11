@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { FileUp, Plus, Search, SlidersHorizontal } from '@lucide/vue'
-import { Button, ResumeCard } from '@10coding-resume/components'
+import { Button, Chip, ResumeCard } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
 import ContinueCard from '@/components/dashboard/ContinueCard.vue'
@@ -89,19 +89,18 @@ function openTemplates(): void {
         </div>
 
         <div class="filters">
-          <button
+          <Chip
             v-for="item in filters"
             :key="item.key"
             type="button"
-            class="chip"
-            :class="{ 'chip--active': filter === item.key }"
+            :variant="filter === item.key ? 'selected' : 'default'"
             @click="filter = item.key"
           >
             {{ item.label }}
-          </button>
-          <button type="button" class="icon-btn" aria-label="排序">
-            <SlidersHorizontal :size="14" />
-          </button>
+          </Chip>
+          <Button variant="ghost" size="icon-xs" aria-label="排序">
+            <SlidersHorizontal />
+          </Button>
         </div>
       </div>
 
@@ -118,11 +117,15 @@ function openTemplates(): void {
           @click="openEditor(resume.id)"
         />
 
-        <button type="button" class="new-card" @click="openTemplates">
+        <Button
+          variant="secondary"
+          class="h-auto w-full flex-col items-center justify-center gap-1 border-dashed p-4 text-center"
+          @click="openTemplates"
+        >
           <span class="new-plus"><Plus :size="15" /></span>
           <span class="new-title">从模板新建</span>
           <span class="new-sub">{{ templateTotal }} 套 ATS 友好模板 · {{ jobCount }} 个岗位跟进中</span>
-        </button>
+        </Button>
       </div>
 
       <p v-if="resumes.length === 0" class="empty">没有匹配的简历。</p>
@@ -150,24 +153,6 @@ function openTemplates(): void {
 }
 
 .resume-grid :deep(.resume-card:hover) {
-  border-color: var(--color-accent);
-}
-
-.new-card {
-  display: flex;
-  min-height: 249px;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-panel);
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
-
-.new-card:hover {
   border-color: var(--color-accent);
 }
 

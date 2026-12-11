@@ -22,7 +22,7 @@ const emit = defineEmits<{
   <div v-if="busy" class="progress">
     <div class="progress-head">
       <span>{{ stage || '正在导出…' }}</span>
-      <button type="button" class="progress-cancel" @click="emit('cancel')">取消导出</button>
+      <Button variant="link" size="xs" class="px-0" @click="emit('cancel')">取消导出</Button>
     </div>
     <div class="progress-track">
       <div class="progress-bar" :style="{ width: `${progress}%` }" />
@@ -57,15 +57,6 @@ const emit = defineEmits<{
   justify-content: space-between;
   color: var(--color-ink-2);
   font-size: 10.5px;
-}
-
-.progress-cancel {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-danger);
-  font-size: 10px;
-  cursor: pointer;
 }
 
 .progress-track {

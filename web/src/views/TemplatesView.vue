@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { ChevronDown, FileUp, Search, SlidersHorizontal } from '@lucide/vue'
-import { Button } from '@10coding-resume/components'
+import { Button, Chip } from '@10coding-resume/components'
 import { useRouter } from 'vue-router'
 
 import CurrentTemplateCard from '@/components/templates/CurrentTemplateCard.vue'
@@ -82,16 +82,15 @@ function goEditor(): void {
     </header>
 
     <div class="filters">
-      <button
+      <Chip
         v-for="item in categories"
         :key="item"
         type="button"
-        class="chip chip--outline"
-        :class="{ 'chip--active': category === item }"
+        :variant="category === item ? 'selected' : 'default'"
         @click="category = item"
       >
         {{ item }}
-      </button>
+      </Chip>
     </div>
 
     <CurrentTemplateCard
@@ -108,9 +107,9 @@ function goEditor(): void {
         </div>
         <div class="sort">
           <span>按使用量</span>
-          <button type="button" class="icon-btn" aria-label="切换排序">
-            <SlidersHorizontal :size="12" />
-          </button>
+          <Button variant="ghost" size="icon-xs" aria-label="切换排序">
+            <SlidersHorizontal />
+          </Button>
           <ChevronDown :size="12" class="sort-icon" />
         </div>
       </div>

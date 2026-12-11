@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from '@10coding-resume/components'
+
 import PaperThumb from '@/components/PaperThumb.vue'
 import type { TemplateMock } from '@/data/mock'
 
@@ -13,10 +15,10 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <button
-    type="button"
-    class="template-card"
-    :class="{ 'template-card--selected': props.selected }"
+  <Button
+    variant="secondary"
+    class="h-auto w-full flex-col items-stretch gap-0 overflow-hidden p-0 text-left"
+    :class="props.selected ? 'border-brand ring-1 ring-brand' : ''"
     @click="emit('select', props.template)"
   >
     <div class="template-preview">
@@ -29,26 +31,10 @@ const emit = defineEmits<{
       </div>
       <span class="template-tag">{{ props.template.tag }}</span>
     </div>
-  </button>
+  </Button>
 </template>
 
 <style scoped>
-.template-card {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-panel);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease;
-}
-
-.template-card:hover,
-.template-card--selected {
-  border-color: var(--color-accent);
-}
-
 .template-preview {
   display: grid;
   height: 238px;

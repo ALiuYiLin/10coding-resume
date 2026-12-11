@@ -54,7 +54,7 @@ const metrics = [
       <div class="suggest">
         <TriangleAlert :size="14" />
         <span>「项目经历」缺少量化结果，补充 1 条指标可再提升 6 分。</span>
-        <button type="button">查看</button>
+        <Button variant="link" size="xs" class="px-0">查看</Button>
       </div>
 
       <div class="continue-actions">

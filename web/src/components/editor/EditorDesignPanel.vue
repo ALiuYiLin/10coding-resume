@@ -43,7 +43,7 @@ function setFont(value: string): void {
         :key="layout.key"
         variant="secondary"
         size="icon"
-        class="h-[58px] w-[42px] flex-col gap-[3px] p-2"
+        class="flex-col gap-[3px] p-2"`n        style="width: 42px; height: 58px"
         :class="store.design.layout === layout.key ? 'border-brand ring-1 ring-brand' : ''"
         :aria-label="`版式 ${layout.label}`"
         :aria-pressed="store.design.layout === layout.key"
@@ -52,7 +52,7 @@ function setFont(value: string): void {
         <span
           v-for="line in 5"
           :key="line"
-          class="h-0.5 w-full rounded-[1px] bg-paper-strong"
+          class="w-full flex-none rounded-[1px] bg-paper-strong"`n          style="height: 2px"
           :class="line === 1 && store.design.layout === layout.key ? 'bg-foreground' : ''"
         />
       </Button>

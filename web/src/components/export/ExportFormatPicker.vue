@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Check, FileText } from '@lucide/vue'
+import { Button } from '@10coding-resume/components'
 
 const props = defineProps<{
   modelValue: string
@@ -17,69 +18,21 @@ const formats = [
 </script>
 
 <template>
-  <div class="formats">
-    <button
+  <div class="flex gap-2">
+    <Button
       v-for="item in formats"
       :key="item.name"
-      type="button"
-      class="format"
-      :class="{ 'format--active': props.modelValue === item.name }"
+      variant="secondary"
+      class="h-auto flex-1 flex-col items-start gap-1.5 p-3 text-left font-normal"
+      :class="props.modelValue === item.name ? 'border-brand bg-accent' : ''"
       @click="emit('update:modelValue', item.name)"
     >
-      <div class="format-top">
-        <FileText :size="15" :class="props.modelValue === item.name ? 'format-icon--on' : ''" />
-        <Check v-if="props.modelValue === item.name" :size="14" class="format-check" />
-      </div>
-      <strong>{{ item.name }}</strong>
-      <span>{{ item.desc }}</span>
-    </button>
+      <span class="flex w-full items-center justify-between text-muted-foreground">
+        <FileText class="size-4" />
+        <Check v-if="props.modelValue === item.name" class="size-3.5" />
+      </span>
+      <strong class="font-sans text-[12px] font-semibold text-foreground">{{ item.name }}</strong>
+      <span class="font-sans text-[10px] text-subtle">{{ item.desc }}</span>
+    </Button>
   </div>
 </template>
-
-<style scoped>
-.formats {
-  display: flex;
-  gap: 8px;
-}
-
-.format {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  padding: 11px;
-  border: 1px solid var(--color-line);
-  border-radius: 9px;
-  background: var(--color-panel);
-  color: var(--color-ink);
-  text-align: left;
-  cursor: pointer;
-}
-
-.format--active {
-  border-color: var(--color-accent);
-  background: #f3faf7;
-}
-
-.format-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--color-ink-2);
-}
-
-.format-icon--on,
-.format-check {
-  color: var(--color-accent);
-}
-
-.format strong {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.format span {
-  color: var(--color-ink-3);
-  font-size: 9.5px;
-}
-</style>

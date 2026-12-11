@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check } from '@lucide/vue'
+import { Checkbox } from '@10coding-resume/components'
 
 interface ExportOption {
   id: string
@@ -18,64 +18,15 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="options">
-    <div v-for="option in props.options" :key="option.id" class="option">
-      <button
-        type="button"
-        class="check"
-        :class="{ 'check--on': option.value }"
-        role="checkbox"
-        :aria-checked="option.value"
+  <div class="flex flex-col gap-2">
+    <div v-for="option in props.options" :key="option.id" class="flex items-center gap-2">
+      <Checkbox
+        :checked="option.value"
         :aria-label="option.label"
-        @click="emit('toggle', option.id)"
-      >
-        <Check v-if="option.value" :size="10" />
-      </button>
-      <span class="option-label">{{ option.label }}</span>
-      <span class="option-note">{{ option.note }}</span>
+        @update:checked="emit('toggle', option.id)"
+      />
+      <span class="font-sans text-[11.5px] text-foreground">{{ option.label }}</span>
+      <span class="ml-auto font-mono text-[9px] text-subtle">{{ option.note }}</span>
     </div>
   </div>
 </template>
-
-<style scoped>
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.option {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-}
-
-.check {
-  display: grid;
-  width: 15px;
-  height: 15px;
-  flex: none;
-  place-items: center;
-  border: 1px solid #c9cfcf;
-  border-radius: 4px;
-  background: var(--color-panel);
-  color: var(--color-panel);
-  cursor: pointer;
-}
-
-.check--on {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-
-.option-label {
-  font-size: 11.5px;
-}
-
-.option-note {
-  margin-left: auto;
-  color: var(--color-ink-3);
-  font-family: var(--font-mono);
-  font-size: 9px;
-}
-</style>
