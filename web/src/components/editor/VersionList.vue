@@ -5,6 +5,7 @@ import { GitCompare, RotateCcw, Trash2 } from '@lucide/vue'
 import { Alert, Button } from '@10coding-resume/components'
 
 import VersionDialog from '@/components/editor/VersionDialog.vue'
+import { confirm } from '@/composables/useConfirm'
 import { useResumeStore, type ResumeVersion } from '@/stores'
 
 const store = useResumeStore()
@@ -27,15 +28,26 @@ function open(version: ResumeVersion, mode: 'preview' | 'compare'): void {
   dialogOpen.value = true
 }
 
-function restore(id: string): void {
-  if (!window.confirm('恢复到这个版本？当前内容仍可撤销。')) return
+async function restore(id: string): Promise<void> {
+  const ok = await confirm({
+    title: '恢复到这个版本？',
+    description: '当前内容仍可撤销。',
+    confirmText: '恢复',
+  })
+  if (!ok) return
   if (store.restoreVersion(id)) {
     dialogOpen.value = false
   }
 }
 
-function remove(id: string): void {
-  if (!window.confirm('删除这个版本快照？')) return
+async function remove(id: string): Promise<void> {
+  const ok = await confirm({
+    title: '删除这个版本快照？',
+    description: '删除后不可恢复。',
+    confirmText: '删除',
+    tone: 'danger',
+  })
+  if (!ok) return
   store.deleteVersion(id)
 }
 </script>

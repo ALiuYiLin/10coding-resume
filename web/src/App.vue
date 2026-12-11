@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import BlankLayout from '@/layouts/BlankLayout.vue'
+import DialogHost from '@/components/dialog/DialogHost.vue'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 
 const route = useRoute()
@@ -12,4 +13,5 @@ const layout = computed(() => (route.meta.layout === 'blank' ? BlankLayout : Def
 
 <template>
   <component :is="layout" />
+  <DialogHost />
 </template>

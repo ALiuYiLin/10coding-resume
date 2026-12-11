@@ -14,6 +14,7 @@ import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import EditorTopBar from '@/components/editor/EditorTopBar.vue'
+import { confirm } from '@/composables/useConfirm'
 import { useEditorExport } from '@/composables/useEditorExport'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useResumeStore } from '@/stores'
@@ -162,7 +163,11 @@ watch(
 
 onBeforeRouteLeave(async () => {
   if (!store.isDirty) return true
-  const leave = window.confirm('有未保存的修改，确定离开吗？')
+  const leave = await confirm({
+    title: '有未保存的修改，确定离开吗？',
+    description: '离开前会先保存当前草稿。',
+    confirmText: '保存并离开',
+  })
   if (leave) await store.save()
   return leave
 })

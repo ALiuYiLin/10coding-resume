@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from '@lucide/vue'
 import { Badge, Button } from '@10coding-resume/components'
 
+import { confirm } from '@/composables/useConfirm'
 import { defaultSectionOrder, sectionCount, sectionLabel } from '@/lib/resume-pagination'
 import { useResumeStore } from '@/stores'
 
@@ -73,8 +74,14 @@ function move(key: string, direction: -1 | 1): void {
   store.moveSection(key, direction)
 }
 
-function remove(key: string): void {
-  if (!window.confirm('删除这个区块？')) return
+async function remove(key: string): Promise<void> {
+  const ok = await confirm({
+    title: '删除这个区块？',
+    description: '区块内容会一并删除。',
+    confirmText: '删除',
+    tone: 'danger',
+  })
+  if (!ok) return
   store.removeCustomSection(key)
   if (props.activeBlock === key) emit('update:activeBlock', 'basic')
 }

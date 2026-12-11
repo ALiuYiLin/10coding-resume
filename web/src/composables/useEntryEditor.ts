@@ -2,6 +2,8 @@ import { computed, ref, watch, type ComputedRef } from 'vue'
 
 import { useResumeStore } from '@/stores'
 
+import { confirm } from './useConfirm'
+
 import { useDragSort } from './useDragSort'
 
 /** 条目列表的通用编辑逻辑：新增、删除、上下移动、拖拽排序与选中索引。 */
@@ -27,9 +29,14 @@ export function useEntryEditor<T>(
     store.markDirty()
   }
 
-  function remove(): void {
+  async function remove(): Promise<void> {
     if (!current.value) return
-    if (!window.confirm(confirmText)) return
+    const ok = await confirm({
+      title: confirmText,
+      confirmText: '删除',
+      tone: 'danger',
+    })
+    if (!ok) return
     items.value.splice(index.value, 1)
     index.value = Math.max(0, index.value - 1)
     store.markDirty()
