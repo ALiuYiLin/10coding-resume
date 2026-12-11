@@ -13,6 +13,14 @@ const items = computed(() => store.resume.awards)
 const index = ref(0)
 const current = computed(() => items.value[index.value])
 
+const currentIssues = computed(() =>
+  store.issues.filter((issue) => issue.blockKey === 'awards' && issue.itemIndex === index.value),
+)
+
+function errorFor(field: string): string | undefined {
+  return currentIssues.value.find((issue) => issue.fieldKey === field)?.message
+}
+
 watch(
   () => items.value.length,
   (length) => {
@@ -70,6 +78,7 @@ function move(direction: -1 | 1): void {
     <template v-if="current">
       <Field label="奖项名称" for="award-title">
         <Input id="award-title" v-model="current.title" />
+        <p v-if="errorFor('title')" class="field-error">{{ errorFor('title') }}</p>
       </Field>
       <Field label="颁发方" for="award-source">
         <Input id="award-source" v-model="current.source" />
@@ -125,6 +134,12 @@ function move(direction: -1 | 1): void {
   color: var(--color-accent);
   font-size: 10.5px;
   cursor: pointer;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
 }
 
 .form {

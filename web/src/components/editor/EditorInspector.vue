@@ -20,6 +20,18 @@ const store = useResumeStore()
 const label = computed(() => sectionLabel(store.resume, props.activeBlock))
 const count = computed(() => sectionCount(store.resume, props.activeBlock))
 const isCustom = computed(() => props.activeBlock.startsWith('custom:'))
+const blockIssues = computed(() =>
+  store.issues.filter((issue) => issue.blockKey === props.activeBlock),
+)
+
+function focusIssue(targetId?: string): void {
+  if (!targetId) return
+  const element = document.getElementById(targetId)
+  if (element instanceof HTMLElement) {
+    element.focus()
+    element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
+}
 
 const basicMode = computed(() => {
   if (props.activeBlock === 'objective') return 'objective'
@@ -43,6 +55,14 @@ const isBasic = computed(() =>
         </span>
       </div>
     </div>
+
+    <ul v-if="blockIssues.length" class="issues">
+      <li v-for="issue in blockIssues" :key="issue.id">
+        <button type="button" @click="focusIssue(issue.targetId)">
+          {{ issue.message }}
+        </button>
+      </li>
+    </ul>
 
     <InspectorCustomForm
       v-if="isCustom"
@@ -83,6 +103,27 @@ const isBasic = computed(() =>
 
 .panel-head .mono {
   font-size: 8.5px;
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-danger-soft);
+  list-style: none;
+}
+
+.issues button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .sidebar-spacer {

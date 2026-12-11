@@ -11,6 +11,14 @@ const items = computed(() => store.resume.education)
 const index = ref(0)
 const current = computed(() => items.value[index.value])
 
+const currentIssues = computed(() =>
+  store.issues.filter((issue) => issue.blockKey === 'education' && issue.itemIndex === index.value),
+)
+
+function errorFor(field: string): string | undefined {
+  return currentIssues.value.find((issue) => issue.fieldKey === field)?.message
+}
+
 watch(
   () => items.value.length,
   (length) => {
@@ -63,6 +71,7 @@ function move(direction: -1 | 1): void {
     <template v-if="current">
       <Field label="学校" for="edu-school">
         <Input id="edu-school" v-model="current.school" />
+        <p v-if="errorFor('school')" class="field-error">{{ errorFor('school') }}</p>
       </Field>
       <Field label="专业与学历" for="edu-degree">
         <Input id="edu-degree" v-model="current.degree" />
@@ -117,6 +126,12 @@ function move(direction: -1 | 1): void {
   color: var(--color-accent);
   font-size: 10.5px;
   cursor: pointer;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
 }
 
 .form {

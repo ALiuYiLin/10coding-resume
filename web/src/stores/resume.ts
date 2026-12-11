@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 
 import { editorResume, type EditorResume } from '@/data/mock'
 import { customSectionKey, defaultSectionOrder } from '@/lib/resume-pagination'
+import { validateResume } from '@/lib/validation'
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
 
@@ -66,6 +67,7 @@ export const useResumeStore = defineStore('resume', {
     isDirty: (state) => state.saveState === 'dirty' || state.saveState === 'error',
     canUndo: (state) => state.historyIndex > 0,
     canRedo: (state) => state.historyIndex < state.history.length - 1,
+    issues: (state) => validateResume(state.resume),
     isEmpty: (state) =>
       !state.resume.name.trim() &&
       state.resume.experiences.length === 0 &&

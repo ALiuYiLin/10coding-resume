@@ -119,7 +119,7 @@ onBeforeUnmount(() => {
       <span class="divider-v" />
       <Button variant="secondary" size="sm">分享</Button>
       <Button variant="secondary" size="sm">预览</Button>
-      <Button size="sm" @click="emit('export')">
+      <Button size="sm" aria-label="导出 PDF" @click="emit('export')">
         <Download />
         导出 PDF
       </Button>

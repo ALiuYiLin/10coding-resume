@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { Download, ShieldCheck, X } from '@lucide/vue'
 import { Button, Field, Input } from '@10coding-resume/components'
 
 import ExportFormatPicker from '@/components/export/ExportFormatPicker.vue'
 import ExportOptions from '@/components/export/ExportOptions.vue'
+import { useResumeStore } from '@/stores'
 
 const props = withDefaults(
   defineProps<{
@@ -24,6 +25,8 @@ const emit = defineEmits<{
 
 const fileName = ref(props.filename)
 const format = ref('PDF')
+const store = useResumeStore()
+const issues = computed(() => store.issues)
 
 const options = ref([
   { id: 'fonts', label: '嵌入字体（思源黑体 + Inter）', note: '保证排版一致', value: true },
@@ -77,7 +80,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           <p class="label">选项</p>
           <ExportOptions :options="options" @toggle="toggle" />
 
-          <div class="hint">
+          <div v-if="issues.length > 0" class="issues">
+            <strong>导出前请修复 {{ issues.length }} 项问题</strong>
+            <ul>
+              <li v-for="issue in issues.slice(0, 5)" :key="issue.id">{{ issue.message }}</li>
+            </ul>
+          </div>
+
+          <div v-else class="hint">
             <ShieldCheck :size="14" />
             <span>已通过 ATS 结构检查：标题层级、联系方式与 18 个关键词均可被解析。</span>
           </div>
@@ -86,7 +96,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
             <span class="mono">A4 · 210 × 297 MM · 预计 1 页 · 214 KB</span>
             <div class="foot-actions">
               <Button variant="secondary" @click="close">取消</Button>
-              <Button @click="confirm">
+              <Button :disabled="issues.length > 0" @click="confirm">
                 <Download />
                 导出 {{ format }}
               </Button>
@@ -168,6 +178,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: var(--color-accent-soft);
   color: var(--color-accent);
   font-size: 10.5px;
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 10.5px;
+}
+
+.issues ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-left: 14px;
 }
 
 .dialog-foot {

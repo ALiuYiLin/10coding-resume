@@ -13,6 +13,14 @@ const items = computed(() => store.resume.projects)
 const index = ref(0)
 const current = computed(() => items.value[index.value])
 
+const currentIssues = computed(() =>
+  store.issues.filter((issue) => issue.blockKey === 'projects' && issue.itemIndex === index.value),
+)
+
+function errorFor(field: string): string | undefined {
+  return currentIssues.value.find((issue) => issue.fieldKey === field)?.message
+}
+
 watch(
   () => items.value.length,
   (length) => {
@@ -70,6 +78,7 @@ function move(direction: -1 | 1): void {
     <template v-if="current">
       <Field label="项目名称" for="project-name">
         <Input id="project-name" v-model="current.name" />
+        <p v-if="errorFor('name')" class="field-error">{{ errorFor('name') }}</p>
       </Field>
       <Field label="角色" for="project-role">
         <Input id="project-role" v-model="current.role" />
@@ -78,6 +87,7 @@ function move(direction: -1 | 1): void {
         <Input id="project-year" v-model="current.year" />
       </Field>
       <MarkdownEditor id="project-desc" label="项目描述" v-model="current.description" />
+      <p v-if="errorFor('description')" class="field-error">{{ errorFor('description') }}</p>
 
       <div class="entry-actions">
         <button type="button" class="icon-btn" aria-label="上移" @click="move(-1)">
@@ -125,6 +135,12 @@ function move(direction: -1 | 1): void {
   color: var(--color-accent);
   font-size: 10.5px;
   cursor: pointer;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
 }
 
 .form {

@@ -24,6 +24,7 @@ const items = computed(() => {
     key,
     label: sectionLabel(store.resume, key),
     count: sectionCount(store.resume, key),
+    errors: store.issues.filter((issue) => issue.blockKey === key).length,
     hidden: store.hiddenSections.includes(key),
     custom: key.startsWith('custom:'),
   }))
@@ -80,7 +81,10 @@ function remove(key: string): void {
       >
         <button type="button" class="block-main" @click="select(item.key)">
           <span>{{ item.label }}</span>
-          <span v-if="item.count !== undefined" class="mono">{{ item.count }}</span>
+          <span class="block-meta">
+            <span v-if="item.errors" class="error-dot">{{ item.errors }}</span>
+            <span v-if="item.count !== undefined" class="mono">{{ item.count }}</span>
+          </span>
         </button>
         <div class="row-actions">
           <button type="button" class="mini-btn" aria-label="上移" @click.stop="move(item.key, -1)">
@@ -195,6 +199,25 @@ function remove(key: string): void {
 
 .block-main .mono {
   font-size: 9.5px;
+}
+
+.block-meta {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.error-dot {
+  display: grid;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 8.5px;
+  font-weight: 600;
 }
 
 .row-actions {

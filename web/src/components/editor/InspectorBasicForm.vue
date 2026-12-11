@@ -13,6 +13,11 @@ const props = defineProps<{
 
 const store = useResumeStore()
 const resume = computed(() => store.resume)
+
+function errorFor(field: string): string | undefined {
+  return store.issues.find((issue) => issue.blockKey === 'basic' && issue.fieldKey === field)
+    ?.message
+}
 </script>
 
 <template>
@@ -20,15 +25,18 @@ const resume = computed(() => store.resume)
     <template v-if="props.mode === 'basic'">
       <Field label="姓名" for="basic-name">
         <Input id="basic-name" v-model="resume.name" />
+        <p v-if="errorFor('name')" class="field-error">{{ errorFor('name') }}</p>
       </Field>
       <Field label="职位方向" for="basic-headline">
         <Input id="basic-headline" v-model="resume.headline" />
       </Field>
       <Field label="联系方式" for="basic-contact">
         <Input id="basic-contact" v-model="resume.contact" />
+        <p v-if="errorFor('contact')" class="field-error">{{ errorFor('contact') }}</p>
       </Field>
       <Field label="个人简介" for="basic-summary">
         <Textarea id="basic-summary" v-model="resume.summary" />
+        <p v-if="errorFor('summary')" class="field-error">{{ errorFor('summary') }}</p>
       </Field>
     </template>
 
@@ -60,5 +68,11 @@ const resume = computed(() => store.resume)
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
 }
 </style>

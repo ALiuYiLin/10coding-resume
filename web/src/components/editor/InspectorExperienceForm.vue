@@ -14,6 +14,16 @@ const items = computed(() => store.resume.experiences)
 const index = ref(0)
 const current = computed(() => items.value[index.value])
 
+const currentIssues = computed(() =>
+  store.issues.filter(
+    (issue) => issue.blockKey === 'experience' && issue.itemIndex === index.value,
+  ),
+)
+
+function errorFor(field: string): string | undefined {
+  return currentIssues.value.find((issue) => issue.fieldKey === field)?.message
+}
+
 watch(
   () => items.value.length,
   (length) => {
@@ -106,15 +116,18 @@ function updateDate(): void {
     <template v-if="current">
       <Field label="公司" for="exp-company">
         <Input id="exp-company" v-model="current.company" />
+        <p v-if="errorFor('company')" class="field-error">{{ errorFor('company') }}</p>
       </Field>
 
       <Field label="职位" for="exp-role">
         <Input id="exp-role" v-model="current.role" />
+        <p v-if="errorFor('role')" class="field-error">{{ errorFor('role') }}</p>
       </Field>
 
       <div class="date-row">
         <Field label="开始时间" for="exp-start">
           <Input id="exp-start" type="month" v-model="current.start" @update:model-value="updateDate" />
+          <p v-if="errorFor('start')" class="field-error">{{ errorFor('start') }}</p>
         </Field>
         <Field label="结束时间" for="exp-end">
           <div class="end-row">
@@ -130,6 +143,7 @@ function updateDate(): void {
               {{ current.end === '至今' ? '填结束' : '至今' }}
             </button>
           </div>
+          <p v-if="errorFor('end')" class="field-error">{{ errorFor('end') }}</p>
         </Field>
       </div>
 
@@ -183,6 +197,12 @@ function updateDate(): void {
   color: var(--color-accent);
   font-size: 10.5px;
   cursor: pointer;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 10px;
 }
 
 .form {
