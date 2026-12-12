@@ -64,6 +64,13 @@ export interface HeaderConfig {
   photo?: 'left' | 'right' | 'circle'
 }
 
+export interface SidebarConfig {
+  width?: number
+  tone?: 'light' | 'dark'
+  sections?: string[]
+  mainSections?: string[]
+}
+
 export type TemplateToken =
   | 'sectionPaddingTop'
   | 'sectionHeadGap'
@@ -105,6 +112,7 @@ export interface SectionStyleConfig {
 export interface TemplateConfig {
   theme?: ThemeName
   header?: HeaderConfig
+  sidebar?: SidebarConfig
   sectionHead?: SectionHeadVariant
   sections?: Partial<Record<string, SectionStyleConfig>>
   classNames?: {

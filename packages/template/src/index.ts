@@ -3,6 +3,11 @@ export {
   default as ClassicSingle,
 } from './classic/ClassicSingleColumn.vue'
 export { default as ClassicTwoColumn } from './classic/ClassicTwoColumn.vue'
+export { default as StackLayout } from './classic/ClassicSingleColumn.vue'
+export { default as TwoColumnLayout } from './classic/ClassicTwoColumn.vue'
+export { default as SidebarLayout } from './classic/layouts/SidebarLayout.vue'
+export { default as BandLayout } from './classic/layouts/BandLayout.vue'
+export { default as HeroLayout } from './classic/layouts/HeroLayout.vue'
 export { default as ClassicEntry } from './classic/components/ClassicEntry.vue'
 export { default as ExperienceTimeline } from './classic/components/ExperienceTimeline.vue'
 export { default as HeaderBand } from './classic/components/HeaderBand.vue'
@@ -30,7 +35,19 @@ export {
 export { paginateSectionHeights } from './core/pager'
 export { classicSinglePreset } from './presets/classic-single'
 export { classicTwoColumnPreset } from './presets/classic-two-column'
-export { singleLayout, twoColumnLayout } from './core/layouts'
+export { classicSidebarPreset } from './presets/classic-sidebar'
+export { classicBandPreset } from './presets/classic-band'
+export { classicHeroPreset } from './presets/classic-hero'
+export { classicTimelinePreset } from './presets/classic-timeline'
+export { classicPortraitPreset } from './presets/classic-portrait'
+export {
+  bandLayout,
+  heroLayout,
+  sidebarLayout,
+  singleLayout,
+  stackLayout,
+  twoColumnLayout,
+} from './core/layouts'
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {
@@ -51,5 +68,6 @@ export type {
   HeaderVariant,
   SectionHeadVariant,
   SectionPresentation,
+  SidebarConfig,
   SectionStyleConfig,
 } from './core/types'

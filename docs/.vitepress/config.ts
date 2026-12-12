@@ -44,6 +44,7 @@ export default defineConfig({
         {
           text: '样式组件',
           items: [
+            { text: '布局', link: '/templates/classic-layouts' },
             { text: '小节头', link: '/templates/classic-section-head' },
             { text: '工作经历', link: '/templates/classic-experience' },
             { text: '抬头', link: '/templates/classic-header' },
