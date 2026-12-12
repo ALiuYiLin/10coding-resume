@@ -11,8 +11,9 @@ const props = withDefaults(
     content: string
     variant?: SectionHeadVariant
     className?: string
+    sectionNumber?: number
   }>(),
-  { variant: 'normal', className: '' },
+  { variant: 'normal', className: '', sectionNumber: 0 },
 )
 
 const lines = computed(() => descriptionLines(props.content))
@@ -20,7 +21,12 @@ const lines = computed(() => descriptionLines(props.content))
 
 <template>
   <section class="classic-section classic-section--custom">
-    <SectionHead :label="title" :variant="variant" :class-name="className" />
+    <SectionHead
+      :label="title"
+      :variant="variant"
+      :class-name="className"
+      :number="sectionNumber"
+    />
     <p v-for="(line, index) in lines" :key="index" class="classic-plain">
       {{ line }}
     </p>

@@ -1,22 +1,96 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import type { TemplateResume } from '../../core/types'
 
-defineProps<{
-  resume: TemplateResume
-}>()
+const props = withDefaults(
+  defineProps<{
+    resume: TemplateResume
+    align?: 'left' | 'center'
+    photoPosition?: 'left' | 'right' | 'circle'
+  }>(),
+  {
+    align: 'left',
+    photoPosition: 'right',
+  },
+)
+
+const hasPhoto = computed(() => Boolean(props.resume.photo))
 </script>
 
 <template>
-  <header class="classic-head">
-    <h1 class="classic-name">{{ resume.name }}</h1>
-    <p class="classic-headline">{{ resume.headline }}</p>
-    <p class="classic-contact">{{ resume.contact }}</p>
-    <div class="classic-accent-rule" />
+  <header
+    class="classic-head"
+    :class="[
+      `classic-head--${align}`,
+      hasPhoto && photoPosition === 'circle' ? 'classic-head--circle' : '',
+      hasPhoto && photoPosition !== 'circle' ? 'classic-head--photo' : '',
+    ]"
+  >
+    <img
+      v-if="hasPhoto && (photoPosition === 'left' || photoPosition === 'circle')"
+      class="classic-head__photo"
+      :src="resume.photo"
+      :alt="resume.photoAlt ?? resume.name"
+    />
+    <div class="classic-head__body">
+      <h1 class="classic-name">{{ resume.name }}</h1>
+      <p class="classic-headline">{{ resume.headline }}</p>
+      <p class="classic-contact">{{ resume.contact }}</p>
+      <div class="classic-accent-rule" />
+    </div>
+    <img
+      v-if="hasPhoto && photoPosition === 'right'"
+      class="classic-head__photo"
+      :src="resume.photo"
+      :alt="resume.photoAlt ?? resume.name"
+    />
   </header>
 </template>
 
 <style scoped>
 .classic-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.classic-head--center {
+  align-items: center;
+  text-align: center;
+}
+
+.classic-head--photo {
+  flex-direction: row;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.classic-head--photo .classic-head__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.classic-head--circle {
+  align-items: center;
+  text-align: center;
+}
+
+.classic-head__photo {
+  width: 84px;
+  height: 104px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.classic-head--circle .classic-head__photo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.classic-head__body {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -54,4 +128,8 @@ defineProps<{
   background: var(--classic-accent);
 }
 
+.classic-head--center .classic-accent-rule,
+.classic-head--circle .classic-accent-rule {
+  width: 44px;
+}
 </style>

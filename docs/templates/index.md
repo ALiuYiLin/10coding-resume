@@ -88,14 +88,17 @@ const config = {
 
 ```ts
 type ThemeName = 'classic' | 'brick'
-type SectionHeadVariant = 'normal' | 'brick'
+type SectionHeadVariant = 'normal' | 'brick' | 'number' | 'plain' | 'centered'
+type SectionPresentation = 'standard' | 'timeline' | 'compact'
 
 interface TemplateConfig {
   theme?: ThemeName
+  header?: HeaderConfig
   sectionHead?: SectionHeadVariant
   tokens?: Partial<Record<TemplateToken, string>>
   sections?: Partial<Record<string, {
     head?: SectionHeadVariant
+    presentation?: SectionPresentation
     className?: string
     tokens?: Partial<Record<TemplateToken, string>>
   }>>
@@ -200,6 +203,14 @@ const config = {
 ```
 
 `SectionHead` 的变体独立于主题：
+
+```text
+normal      普通标题 + 分隔线
+brick       砖红标签 + 分隔线
+number      编号 + 标题 + 分隔线
+plain       只有标题
+centered    居中标题
+```
 
 ```html
 <div class="classic-section-head classic-section-head--normal">

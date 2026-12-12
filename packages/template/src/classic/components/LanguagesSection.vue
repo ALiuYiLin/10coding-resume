@@ -7,14 +7,20 @@ withDefaults(
     languages: string
     variant?: SectionHeadVariant
     className?: string
+    sectionNumber?: number
   }>(),
-  { variant: 'normal', className: '' },
+  { variant: 'normal', className: '', sectionNumber: 0 },
 )
 </script>
 
 <template>
   <section class="classic-section classic-section--languages">
-    <SectionHead label="语言与证书" :variant="variant" :class-name="className" />
+    <SectionHead
+      label="语言与证书"
+      :variant="variant"
+      :class-name="className"
+      :number="sectionNumber"
+    />
     <p class="classic-plain">{{ languages }}</p>
   </section>
 </template>

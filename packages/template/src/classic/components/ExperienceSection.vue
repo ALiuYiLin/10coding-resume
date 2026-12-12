@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { descriptionLines } from '../../core/sections'
 import type { SectionHeadVariant, TemplateExperience } from '../../core/types'
 import ClassicEntry from './ClassicEntry.vue'
+import ExperienceTimeline from './ExperienceTimeline.vue'
 import SectionHead from './SectionHead.vue'
 
 const props = withDefaults(
@@ -15,6 +16,8 @@ const props = withDefaults(
     start?: number
     end?: number
     showHeading?: boolean
+    sectionNumber?: number
+    presentation?: 'standard' | 'timeline' | 'compact'
   }>(),
   {
     variant: 'normal',
@@ -23,6 +26,8 @@ const props = withDefaults(
     start: 0,
     end: Number.POSITIVE_INFINITY,
     showHeading: true,
+    sectionNumber: 0,
+    presentation: 'standard',
   },
 )
 
@@ -36,16 +41,20 @@ const visible = computed(() => props.experiences.slice(props.start, props.end))
       label="工作经历"
       :variant="variant"
       :class-name="className"
+      :number="sectionNumber"
     />
-    <ClassicEntry
-      v-for="item in visible"
-      :key="item.id"
-      :primary="item.company"
-      :secondary="item.role"
-      :meta="item.period"
-      :lines="descriptionLines(item.description)"
-      :compact="compact"
-    />
+    <ExperienceTimeline v-if="presentation === 'timeline'" :experiences="visible" />
+    <template v-else>
+      <ClassicEntry
+        v-for="item in visible"
+        :key="item.id"
+        :primary="item.company"
+        :secondary="item.role"
+        :meta="item.period"
+        :lines="descriptionLines(item.description)"
+        :compact="compact"
+      />
+    </template>
   </section>
 </template>
 

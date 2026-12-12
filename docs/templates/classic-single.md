@@ -55,6 +55,27 @@ const config = {
 demo/classic-single/mixed
 :::
 
+## 时间轴工作经历
+
+`timeline` 是 `ExperienceSection` 的展现形态，不是页面布局：
+
+```ts
+const config = {
+  theme: 'classic',
+  header: { variant: 'left' },
+  sections: {
+    experience: {
+      presentation: 'timeline',
+      head: 'number',
+    },
+  },
+}
+```
+
+:::demo 单栏布局 + 时间轴工作经历 + 编号小节头
+demo/classic-single/timeline
+:::
+
 ## 令牌覆盖
 
 只改令牌，不碰组件 CSS：

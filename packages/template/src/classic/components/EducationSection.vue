@@ -14,6 +14,7 @@ const props = withDefaults(
     start?: number
     end?: number
     showHeading?: boolean
+    sectionNumber?: number
   }>(),
   {
     variant: 'normal',
@@ -22,6 +23,7 @@ const props = withDefaults(
     start: 0,
     end: Number.POSITIVE_INFINITY,
     showHeading: true,
+    sectionNumber: 0,
   },
 )
 
@@ -35,6 +37,7 @@ const visible = computed(() => props.education.slice(props.start, props.end))
       label="教育经历"
       :variant="variant"
       :class-name="className"
+      :number="sectionNumber"
     />
     <ClassicEntry
       v-for="item in visible"

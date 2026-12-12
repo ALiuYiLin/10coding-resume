@@ -4,6 +4,9 @@ export {
 } from './classic/ClassicSingleColumn.vue'
 export { default as ClassicTwoColumn } from './classic/ClassicTwoColumn.vue'
 export { default as ClassicEntry } from './classic/components/ClassicEntry.vue'
+export { default as ExperienceTimeline } from './classic/components/ExperienceTimeline.vue'
+export { default as HeaderBand } from './classic/components/HeaderBand.vue'
+export { default as HeaderHero } from './classic/components/HeaderHero.vue'
 export { default as ClassicHead } from './classic/components/ClassicHead.vue'
 export { default as SectionHead } from './classic/components/SectionHead.vue'
 export { default as SummarySection } from './classic/components/SummarySection.vue'
@@ -44,6 +47,9 @@ export type {
   TemplateToken,
   TemplateTokens,
   ThemeName,
+  HeaderConfig,
+  HeaderVariant,
   SectionHeadVariant,
+  SectionPresentation,
   SectionStyleConfig,
 } from './core/types'

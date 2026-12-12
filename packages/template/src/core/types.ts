@@ -39,6 +39,8 @@ export interface TemplateResume {
   name: string
   headline: string
   contact: string
+  photo?: string
+  photoAlt?: string
   strengths?: string[]
   targetRole: string
   targetCompanies: string
@@ -53,7 +55,14 @@ export interface TemplateResume {
 }
 
 export type ThemeName = 'classic' | 'brick'
-export type SectionHeadVariant = 'normal' | 'brick'
+export type SectionHeadVariant = 'normal' | 'brick' | 'number' | 'plain' | 'centered'
+export type SectionPresentation = 'standard' | 'timeline' | 'compact'
+export type HeaderVariant = 'left' | 'centered' | 'photo' | 'band' | 'hero'
+
+export interface HeaderConfig {
+  variant?: HeaderVariant
+  photo?: 'left' | 'right' | 'circle'
+}
 
 export type TemplateToken =
   | 'sectionPaddingTop'
@@ -88,12 +97,14 @@ export type TemplateTokens = Partial<Record<TemplateToken, string>>
 
 export interface SectionStyleConfig {
   head?: SectionHeadVariant
+  presentation?: SectionPresentation
   className?: string
   tokens?: TemplateTokens
 }
 
 export interface TemplateConfig {
   theme?: ThemeName
+  header?: HeaderConfig
   sectionHead?: SectionHeadVariant
   sections?: Partial<Record<string, SectionStyleConfig>>
   classNames?: {

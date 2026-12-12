@@ -37,6 +37,7 @@ function baseProps(
 ): { component: Component; props: Record<string, unknown> } | null {
   const variant = resolveSectionHead(config, key, theme)
   const className = resolveSectionClassName(config, key)
+  const presentation = config?.sections?.[key]?.presentation ?? 'standard'
 
   if (key === 'summary') {
     return { component: SummarySection, props: { text: resume.summary } }
@@ -50,7 +51,7 @@ function baseProps(
   if (key === 'experience') {
     return {
       component: ExperienceSection,
-      props: { experiences: resume.experiences, variant, className, compact },
+      props: { experiences: resume.experiences, variant, className, compact, presentation },
     }
   }
   if (key === 'projects') {
@@ -103,6 +104,14 @@ export function buildSectionUnits(
   theme: ResolvedTheme,
   options: { compact?: boolean } = {},
 ): SectionUnit[] {
+  let headingIndex = 0
+  const sectionNumbers = new Map<string, number>()
+  for (const key of keys) {
+    if (key !== 'summary' && key !== 'objective') {
+      sectionNumbers.set(key, ++headingIndex)
+    }
+  }
+
   return keys.flatMap((key) => {
     const base = baseProps(resume, key, config, theme, options.compact ?? false)
     if (!base) return []
@@ -110,7 +119,7 @@ export function buildSectionUnits(
     const tokens = resolveSectionTokens(config, key)
     const count = sectionCount(resume, key) ?? 0
     if (!LIST_SECTIONS.has(key) || count <= 1) {
-      return [{ key, component: base.component, props: { ...base.props, style: tokens }, start: 0, end: count }]
+      return [{ key, component: base.component, props: { ...base.props, style: tokens, sectionNumber: sectionNumbers.get(key) ?? 0 }, start: 0, end: count }]
     }
 
     return Array.from({ length: count }, (_, index) => ({
@@ -119,6 +128,7 @@ export function buildSectionUnits(
       props: {
         ...base.props,
         style: tokens,
+        sectionNumber: sectionNumbers.get(key) ?? 0,
         start: index,
         end: index + 1,
         showHeading: index === 0,

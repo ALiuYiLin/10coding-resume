@@ -6,8 +6,9 @@ withDefaults(
     label: string
     variant?: SectionHeadVariant
     className?: string
+    number?: number
   }>(),
-  { variant: 'normal', className: '' },
+  { variant: 'normal', className: '', number: 0 },
 )
 </script>
 
@@ -16,8 +17,14 @@ withDefaults(
     class="classic-section-head"
     :class="[`classic-section-head--${variant}`, className]"
   >
+    <span v-if="variant === 'number' && number > 0" class="classic-section-number">
+      {{ String(number).padStart(2, '0') }}
+    </span>
     <span class="classic-section-title">{{ label }}</span>
-    <span class="classic-section-rule" />
+    <span
+      v-if="variant !== 'plain' && variant !== 'centered'"
+      class="classic-section-rule"
+    />
   </div>
 </template>
 
@@ -30,7 +37,10 @@ withDefaults(
 }
 
 .classic-section-head--normal .classic-section-title,
-.classic-section-head--brick .classic-section-title {
+.classic-section-head--brick .classic-section-title,
+.classic-section-head--number .classic-section-title,
+.classic-section-head--plain .classic-section-title,
+.classic-section-head--centered .classic-section-title {
   flex: none;
   color: var(--classic-accent);
   font-size: var(--classic-section-title-size, 9.2px);
@@ -47,10 +57,43 @@ withDefaults(
   letter-spacing: var(--classic-section-title-brick-letter-spacing, 1.4px);
 }
 
+.classic-section-head--number {
+  gap: 7px;
+}
+
+.classic-section-number {
+  flex: none;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 7.6px;
+  line-height: 1.4;
+}
+
+.classic-section-head--number .classic-section-title {
+  color: var(--color-ink);
+  font-size: var(--classic-section-title-size, 8.9px);
+  letter-spacing: 0;
+}
+
+.classic-section-head--plain {
+  padding-top: var(--classic-section-head-padding-top, 6px);
+}
+
+.classic-section-head--plain .classic-section-title {
+  color: var(--color-ink);
+}
+
+.classic-section-head--centered {
+  justify-content: center;
+}
+
+.classic-section-head--centered .classic-section-title {
+  text-align: center;
+}
+
 .classic-section-rule {
   width: 100%;
   height: 1px;
   background: var(--color-line);
 }
-
 </style>

@@ -10,8 +10,9 @@ const props = withDefaults(
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
+    sectionNumber?: number
   }>(),
-  { variant: 'normal', className: '', compact: false },
+  { variant: 'normal', className: '', compact: false, sectionNumber: 0 },
 )
 
 const items = computed(() =>
@@ -24,7 +25,12 @@ const items = computed(() =>
 
 <template>
   <section class="classic-section classic-section--skills">
-    <SectionHead label="技能标签" :variant="variant" :class-name="className" />
+    <SectionHead
+      label="技能标签"
+      :variant="variant"
+      :class-name="className"
+      :number="sectionNumber"
+    />
     <div v-if="compact" class="classic-skill-list">
       <span v-for="item in items" :key="item">{{ item }}</span>
     </div>

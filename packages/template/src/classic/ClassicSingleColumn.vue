@@ -6,6 +6,8 @@ import { visibleSections } from '../core/sections'
 import { resolveTheme } from '../core/theme'
 import type { TemplateConfig, TemplateResume, ThemeName } from '../core/types'
 import ClassicHead from './components/ClassicHead.vue'
+import HeaderBand from './components/HeaderBand.vue'
+import HeaderHero from './components/HeaderHero.vue'
 import { buildSectionUnits, type SectionUnit } from './components/sections'
 
 const PAGE_CONTENT_HEIGHT = 700
@@ -34,6 +36,18 @@ const measureEl = ref<HTMLElement>()
 const pagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 
 const theme = computed(() => resolveTheme(props.config, props.defaultTheme))
+
+const headerVariant = computed(() => props.config?.header?.variant ?? 'left')
+const headerComponent = computed(() => {
+  if (headerVariant.value === 'band') return HeaderBand
+  if (headerVariant.value === 'hero') return HeaderHero
+  return ClassicHead
+})
+const headerProps = computed(() => ({
+  resume: props.resume,
+  align: headerVariant.value === 'centered' ? 'center' : 'left',
+  photoPosition: props.config?.header?.photo ?? 'right',
+}))
 
 const sectionKeys = computed(() =>
   visibleSections(props.resume, props.config).map((key) => (key === 'basic' ? 'summary' : key)),
@@ -84,7 +98,7 @@ onMounted(() => {
   <div class="classic-root" :class="theme.rootClasses" :style="theme.style">
     <div class="classic-screen">
       <div class="classic-page">
-        <ClassicHead v-if="props.page === 0" :resume="props.resume" />
+        <component :is="headerComponent" v-if="props.page === 0" v-bind="headerProps" />
         <component
           :is="unit.component"
           v-for="unit in currentUnits"
@@ -96,7 +110,7 @@ onMounted(() => {
 
     <div class="classic-print">
       <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="classic-page">
-        <ClassicHead v-if="pageIndex === 0" :resume="props.resume" />
+        <component :is="headerComponent" v-if="pageIndex === 0" v-bind="headerProps" />
         <component
           :is="units[index]?.component"
           v-for="index in page"
@@ -108,7 +122,7 @@ onMounted(() => {
 
     <div ref="measureEl" class="classic-measure" aria-hidden="true">
       <div data-header>
-        <ClassicHead :resume="props.resume" />
+        <component :is="headerComponent" v-bind="headerProps" />
       </div>
       <div v-for="(unit, index) in units" :key="`m-${index}`" data-section>
         <component :is="unit.component" v-bind="unit.props" />
