@@ -8,8 +8,9 @@ const props = withDefaults(
     block: DocumentBlock
     resume: TemplateResume
     continuation?: boolean
+    sectionVariant?: 'line' | 'tag'
   }>(),
-  { continuation: false },
+  { continuation: false, sectionVariant: 'line' },
 )
 </script>
 
@@ -34,9 +35,14 @@ const props = withDefaults(
       v-html="renderInlineMarkdown(props.block.text ?? '')"
     />
 
-    <h2 v-else-if="props.block.kind === 'section'" class="ct-doc-section-title">
-      {{ props.block.text }}
-    </h2>
+    <div
+      v-else-if="props.block.kind === 'section'"
+      class="ct-doc-section-head"
+      :class="{ 'ct-doc-section-head--tag': props.sectionVariant === 'tag' }"
+    >
+      <span class="ct-doc-section-title">{{ props.block.text }}</span>
+      <span class="ct-doc-section-rule" />
+    </div>
 
     <div v-else-if="props.block.kind === 'entry-head'" class="ct-doc-entry-head-group">
       <div class="ct-doc-entry-head">

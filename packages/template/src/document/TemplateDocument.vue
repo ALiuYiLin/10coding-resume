@@ -23,6 +23,7 @@ const props = withDefaults(
     page?: number
     accent?: string
     forceCompact?: boolean
+    sectionVariant?: 'line' | 'tag'
   }>(),
   {
     layout: 'single',
@@ -32,6 +33,7 @@ const props = withDefaults(
     page: 0,
     accent: '#14584A',
     forceCompact: false,
+    sectionVariant: 'line',
   },
 )
 
@@ -123,6 +125,7 @@ onMounted(() => {
     :hidden-sections="props.hiddenSections"
     :page="props.page"
     :accent="props.accent"
+    :section-variant="props.sectionVariant"
     @update:page="emit('update:page', $event)"
     @pages-change="onSinglePages"
   />
@@ -135,6 +138,7 @@ onMounted(() => {
           :key="block.id"
           :block="block"
           :resume="props.resume"
+          :section-variant="props.sectionVariant"
           :continuation="index === 0 && pageStartsWithLine"
         />
       </div>
@@ -147,6 +151,7 @@ onMounted(() => {
           :key="block.id"
           :block="block"
           :resume="props.resume"
+          :section-variant="props.sectionVariant"
           :continuation="index === 0 && block.kind === 'entry-line'"
         />
       </div>

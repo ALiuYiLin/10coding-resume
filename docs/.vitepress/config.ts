@@ -39,7 +39,7 @@ export default defineConfig({
             { text: '模板包', link: '/templates/' },
             { text: '经典单列', link: '/templates/classic-single' },
             { text: '经典双栏', link: '/templates/classic-two-column' },
-            { text: '紧凑单栏', link: '/templates/classic-compact' },
+            { text: '单栏色块', link: '/templates/classic-color-block' },
           ],
         },
       ],

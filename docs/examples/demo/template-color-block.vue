@@ -3,10 +3,11 @@ import { ref } from 'vue'
 
 import { Maximize2 } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
-import { ClassicCompact, TemplateFullscreenPreview } from '@10coding-resume/template'
+import { ClassicColorBlock, TemplateFullscreenPreview } from '@10coding-resume/template'
 
 import { demoResume } from './sample-resume'
 
+const sectionOrder = ['basic', 'experience', 'projects', 'education', 'awards', 'skills', 'languages']
 const page = ref(0)
 const pageCount = ref(1)
 const overflow = ref(false)
@@ -19,9 +20,10 @@ function onPagesChange(count: number, isOverflow: boolean): void {
 </script>
 
 <template>
-  <ClassicCompact
+  <ClassicColorBlock
     v-model:page="page"
     :resume="demoResume"
+    :section-order="sectionOrder"
     @pages-change="onPagesChange"
   />
 
@@ -44,9 +46,12 @@ function onPagesChange(count: number, isOverflow: boolean): void {
   <TemplateFullscreenPreview
     :open="fullscreenOpen"
     :resume="demoResume"
+    :section-order="sectionOrder"
     :page="page"
-    layout="compact"
-    title="模板 03 · 紧凑单栏"
+    layout="single"
+    section-variant="tag"
+    accent="#8A3B2E"
+    title="模板 03 · 单栏色块"
     @update:page="page = $event"
     @pages-change="onPagesChange"
     @close="fullscreenOpen = false"

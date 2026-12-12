@@ -16,12 +16,14 @@ const props = withDefaults(
     hiddenSections?: string[]
     page?: number
     accent?: string
+    sectionVariant?: 'line' | 'tag'
   }>(),
   {
     sectionOrder: () => [],
     hiddenSections: () => [],
     page: 0,
     accent: '#14584A',
+    sectionVariant: 'line',
   },
 )
 
@@ -99,6 +101,7 @@ onBeforeUnmount(() => {
             :key="block.id"
             :block="block"
             :resume="props.resume"
+            :section-variant="props.sectionVariant"
           />
         </div>
       </div>
@@ -112,6 +115,7 @@ onBeforeUnmount(() => {
             :key="block.id"
             :block="block"
             :resume="props.resume"
+            :section-variant="props.sectionVariant"
           />
         </div>
       </div>
@@ -120,7 +124,11 @@ onBeforeUnmount(() => {
     <div ref="measureEl" class="ct-measure" aria-hidden="true">
       <div class="ct-body">
         <div v-for="block in blocks" :key="`m-${block.id}`" data-ct-block>
-          <ClassicBlock :block="block" :resume="props.resume" />
+          <ClassicBlock
+            :block="block"
+            :resume="props.resume"
+            :section-variant="props.sectionVariant"
+          />
         </div>
       </div>
     </div>

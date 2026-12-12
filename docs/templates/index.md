@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | [经典单列](/templates/classic-single) | `classic-single` | 单栏，560 × 792 | 大标题抬头、细分隔线小节 |
 | [经典双栏](/templates/classic-two-column) | `classic-two-column` | 双栏，560 × 792 | 左栏信息/技能，右栏经历/项目 |
-| [紧凑单栏](/templates/classic-compact) | `classic-compact` | 单栏，560 × 792 | 内容较多时自动紧凑缩放 |
+| [单栏色块](/templates/classic-color-block) | `classic-color-block` | 单栏，560 × 792 | 砖红小节标签与页眉线 |
 
 后续模板会按「时间轴」「左侧栏」等独立成页，入口统一放在本目录。
 

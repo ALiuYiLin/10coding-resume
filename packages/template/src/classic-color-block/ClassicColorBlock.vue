@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import TemplateDocument from '../document/TemplateDocument.vue'
+import { computed } from 'vue'
+
+import ClassicSingleColumn from '../classic-single/ClassicSingleColumn.vue'
 import type { TemplateResume } from '../types'
 
 const props = withDefaults(
   defineProps<{
     resume: TemplateResume
-    font?: 'inter' | 'source'
     sectionOrder?: string[]
     hiddenSections?: string[]
     page?: number
     accent?: string
-    forceCompact?: boolean
+    font?: 'inter' | 'source'
   }>(),
   {
-    font: 'inter',
     sectionOrder: () => [],
     hiddenSections: () => [],
     page: 0,
-    accent: '#14584A',
-    forceCompact: false,
+    accent: '#8A3B2E',
+    font: 'inter',
   },
 )
 
@@ -26,18 +26,22 @@ const emit = defineEmits<{
   'update:page': [page: number]
   'pages-change': [pages: number, overflow: boolean]
 }>()
+
+const order = computed(() =>
+  props.sectionOrder.length
+    ? props.sectionOrder
+    : ['basic', 'experience', 'projects', 'education', 'awards', 'skills', 'languages'],
+)
 </script>
 
 <template>
-  <TemplateDocument
-    layout="compact"
+  <ClassicSingleColumn
+    section-variant="tag"
     :resume="props.resume"
-    :font="props.font"
-    :section-order="props.sectionOrder"
+    :section-order="order"
     :hidden-sections="props.hiddenSections"
     :page="props.page"
     :accent="props.accent"
-    :force-compact="props.forceCompact"
     @update:page="emit('update:page', $event)"
     @pages-change="(count, overflow) => emit('pages-change', count, overflow)"
   />

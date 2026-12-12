@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { TemplateBlock, TemplateResume } from '../types'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   block: TemplateBlock
   resume: TemplateResume
-}>()
+  sectionVariant?: 'line' | 'tag'
+}>(), { sectionVariant: 'line' })
 </script>
 
 <template>
@@ -17,7 +18,11 @@ defineProps<{
 
   <p v-else-if="block.kind === 'summary'" class="ct-summary">{{ block.text }}</p>
 
-  <div v-else-if="block.kind === 'section'" class="ct-section-head">
+  <div
+    v-else-if="block.kind === 'section'"
+    class="ct-section-head"
+    :class="{ 'ct-section-head--tag': props.sectionVariant === 'tag' }"
+  >
     <span class="ct-section-title">{{ block.text }}</span>
     <span class="ct-section-rule" />
   </div>

@@ -17,6 +17,7 @@ const props = withDefaults(
     page?: number
     layout?: 'single' | 'two-col' | 'compact'
     font?: 'inter' | 'source'
+    sectionVariant?: 'line' | 'tag'
     sectionOrder?: string[]
     hiddenSections?: string[]
     accent?: string
@@ -26,6 +27,7 @@ const props = withDefaults(
     page: 0,
     layout: 'single',
     font: 'inter',
+    sectionVariant: 'line',
     sectionOrder: () => [],
     hiddenSections: () => [],
     accent: '#14584A',
@@ -286,6 +288,7 @@ onBeforeUnmount(() => {
               :resume="props.resume"
               :layout="props.layout"
               :font="props.font"
+              :section-variant="props.sectionVariant"
               :page="props.page"
               :section-order="props.sectionOrder"
               :hidden-sections="props.hiddenSections"

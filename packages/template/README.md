@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 模板 01 · 单栏经典 | `classic-single` | 560 × 792 |
 | 模板 02 · 经典双栏 | `classic-two-column` | 560 × 792 |
-| 模板 03 · 紧凑单栏 | `classic-compact` | 560 × 792 |
+| 模板 03 · 单栏色块 | `classic-color-block` | 560 × 792 |
 
 ## 使用
 

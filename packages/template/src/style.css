@@ -110,6 +110,14 @@
   line-height: 1.4;
 }
 
+.ct-root .ct-section-head--tag .ct-section-title {
+  padding: 2.8px 7px;
+  background: var(--ct-accent);
+  color: #fff;
+  font-size: 8.6px;
+  letter-spacing: 1.4px;
+}
+
 .ct-root .ct-section-rule {
   width: 100%;
   height: 1px;
