@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { ref, watch, type Component } from 'vue'
+import { computed, ref, watch, type Component } from 'vue'
 
+import { Maximize2 } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
-import type { TemplateConfig, TemplateResume } from '@10coding-resume/template'
+import {
+  BandLayout,
+  ClassicTwoColumn,
+  HeroLayout,
+  SidebarLayout,
+  TemplateFullscreenPreview,
+  type TemplateConfig,
+  type TemplateResume,
+} from '@10coding-resume/template'
 
 import { demoResume } from '../sample-resume'
 
@@ -33,6 +42,15 @@ const resume: TemplateResume = {
 const page = ref(0)
 const pageCount = ref(1)
 const overflow = ref(false)
+const fullscreenOpen = ref(false)
+
+const templateId = computed(() => {
+  if (props.component === ClassicTwoColumn) return 'classic-two-column'
+  if (props.component === SidebarLayout) return 'classic-sidebar'
+  if (props.component === BandLayout) return 'classic-band'
+  if (props.component === HeroLayout) return 'classic-hero'
+  return 'classic-single'
+})
 
 function onPagesChange(count: number, isOverflow: boolean): void {
   pageCount.value = count
@@ -50,16 +68,14 @@ watch(
 </script>
 
 <template>
-  <div class="layout-demo">
-    <component
-      :is="props.component"
-      :resume="resume"
-      :config="props.config"
-      :page="page"
-      @update:page="page = $event"
-      @pages-change="onPagesChange"
-    />
-  </div>
+  <component
+    :is="props.component"
+    :resume="resume"
+    :config="props.config"
+    :page="page"
+    @update:page="page = $event"
+    @pages-change="onPagesChange"
+  />
 
   <div class="layout-demo__bar">
     <Button size="sm" variant="secondary" :disabled="page <= 0" @click="page -= 1">
@@ -69,22 +85,28 @@ watch(
     <Button size="sm" variant="secondary" :disabled="page >= pageCount - 1" @click="page += 1">
       下一页
     </Button>
+    <Button size="sm" @click="fullscreenOpen = true">
+      <Maximize2 :size="14" />
+      全屏预览
+    </Button>
   </div>
 
   <p v-if="overflow" class="layout-demo__warn">内容超过单页，已自动分页。</p>
+
+  <TemplateFullscreenPreview
+    :open="fullscreenOpen"
+    :resume="resume"
+    :page="page"
+    :config="props.config"
+    :template-id="templateId"
+    :title="props.title"
+    @update:page="page = $event"
+    @pages-change="onPagesChange"
+    @close="fullscreenOpen = false"
+  />
 </template>
 
 <style scoped>
-.layout-demo {
-  display: flex;
-  justify-content: center;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
-  background: var(--vp-c-bg-alt);
-}
-
 .layout-demo__bar {
   display: flex;
   gap: 12px;
