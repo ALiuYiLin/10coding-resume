@@ -1,0 +1,118 @@
+.ct-doc-block {
+  width: 100%;
+}
+
+.ct-doc-block--summary {
+  padding-top: calc(8px * var(--paper-scale, 1));
+}
+
+.ct-doc-block--section {
+  padding-top: calc(14px * var(--paper-scale, 1));
+}
+
+.ct-doc-block--entry-head {
+  padding-top: calc(6px * var(--paper-scale, 1));
+}
+
+.ct-doc-block--entry-line {
+  padding-top: calc(2px * var(--paper-scale, 1));
+}
+
+.ct-doc-block--plain {
+  padding-top: calc(3px * var(--paper-scale, 1));
+}
+
+.ct-doc-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(27px * var(--paper-scale, 1));
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ct-doc-headline {
+  margin: 3px 0 0;
+  color: var(--color-ink-2);
+  font-size: calc(10.25px * var(--paper-scale, 1));
+}
+
+.ct-doc-contact {
+  margin: 2px 0 0;
+  color: var(--color-ink-3);
+  font-size: calc(8.5px * var(--paper-scale, 1));
+}
+
+.ct-doc-head-rule {
+  display: block;
+  height: 1.5px;
+  margin-top: 10px;
+  background: var(--color-ink);
+}
+
+.ct-doc-summary {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: calc(9.5px * var(--paper-scale, 1));
+  line-height: 1.65;
+}
+
+.ct-doc-section-title {
+  margin: 0;
+  color: var(--paper-accent, var(--color-accent));
+  font-size: calc(9.75px * var(--paper-scale, 1));
+  font-weight: 700;
+}
+
+.ct-doc-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ct-doc-entry-head strong {
+  font-size: calc(10.25px * var(--paper-scale, 1));
+  font-weight: 600;
+}
+
+.ct-doc-period {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: calc(8.5px * var(--paper-scale, 1));
+  white-space: nowrap;
+}
+
+.ct-doc-role {
+  margin: 1px 0 0;
+  color: var(--color-ink-2);
+  font-size: calc(9.75px * var(--paper-scale, 1));
+}
+
+.ct-doc-bullet,
+.ct-doc-plain-line {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: calc(9.5px * var(--paper-scale, 1));
+  line-height: 1.55;
+}
+
+.ct-doc-plain-group {
+  columns: 2;
+  column-gap: 18px;
+}
+
+.ct-doc-plain-group .ct-doc-plain-line {
+  break-inside: avoid;
+  margin-bottom: 2px;
+}
+
+.ct-doc-continuation,
+.ct-doc-bullet-dot {
+  color: var(--color-ink-3);
+}
+
+.ct-doc-bullet a,
+.ct-doc-plain-line a {
+  color: var(--paper-accent, var(--color-accent));
+  text-decoration: underline;
+}

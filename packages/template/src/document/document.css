@@ -1,0 +1,51 @@
+.ct-doc-root {
+  width: 560px;
+  font-family: var(--paper-font, var(--font-body));
+}
+
+.ct-doc-screen {
+  display: block;
+}
+
+.ct-doc-print {
+  display: none;
+}
+
+.ct-doc-page {
+  display: flex;
+  width: 560px;
+  height: 792px;
+  flex-direction: column;
+  padding: 40px 42px;
+  overflow: hidden;
+  background: var(--color-panel, #fff);
+  box-shadow: var(--shadow-paper, 0 12px 32px rgb(20 23 26 / 10%));
+}
+
+.ct-doc-measure {
+  position: absolute;
+  top: -10000px;
+  left: -10000px;
+  width: 476px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media print {
+  .ct-doc-screen {
+    display: none;
+  }
+
+  .ct-doc-print {
+    display: block;
+  }
+
+  .ct-doc-page {
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .ct-doc-page:last-child {
+    break-after: auto;
+  }
+}

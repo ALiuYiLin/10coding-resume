@@ -1,4 +1,4 @@
-import type { EditorResume } from '@/data/mock'
+import type { TemplateResume } from '../types'
 
 import { markdownLines } from './markdown'
 
@@ -12,7 +12,7 @@ export type BlockKind =
   | 'plain'
   | 'plain-group'
 
-export interface ResumeBlock {
+export interface DocumentBlock {
   id: string
   kind: BlockKind
   text?: string
@@ -25,7 +25,7 @@ export interface ResumeBlock {
   lines?: string[]
 }
 
-export interface LayoutOptions {
+export interface DocumentLayout {
   order: string[]
   hidden: string[]
   /** 双栏版式：技能/语言/自定义区块按两列渲染 */
@@ -37,7 +37,7 @@ interface FixedSection {
   label: string
 }
 
-export const FIXED_SECTIONS: FixedSection[] = [
+export const DOCUMENT_SECTIONS: FixedSection[] = [
   { key: 'basic', label: '基本信息' },
   { key: 'objective', label: '求职意向' },
   { key: 'experience', label: '工作经历' },
@@ -48,26 +48,26 @@ export const FIXED_SECTIONS: FixedSection[] = [
   { key: 'awards', label: '荣誉与奖项' },
 ]
 
-export function customSectionKey(id: string): string {
+export function customDocumentSectionKey(id: string): string {
   return `custom:${id}`
 }
 
-export function defaultSectionOrder(resume: EditorResume): string[] {
+export function defaultDocumentSectionOrder(resume: TemplateResume): string[] {
   return [
-    ...FIXED_SECTIONS.map((section) => section.key),
-    ...resume.customSections.map((section) => customSectionKey(section.id)),
+    ...DOCUMENT_SECTIONS.map((section) => section.key),
+    ...resume.customSections.map((section) => customDocumentSectionKey(section.id)),
   ]
 }
 
-export function sectionLabel(resume: EditorResume, key: string): string {
+export function documentSectionLabel(resume: TemplateResume, key: string): string {
   if (key.startsWith('custom:')) {
     const id = key.slice('custom:'.length)
     return resume.customSections.find((section) => section.id === id)?.title ?? '自定义区块'
   }
-  return FIXED_SECTIONS.find((section) => section.key === key)?.label ?? key
+  return DOCUMENT_SECTIONS.find((section) => section.key === key)?.label ?? key
 }
 
-export function sectionCount(resume: EditorResume, key: string): number | undefined {
+export function documentSectionCount(resume: TemplateResume, key: string): number | undefined {
   switch (key) {
     case 'experience':
       return resume.experiences.length
@@ -86,10 +86,10 @@ export function sectionCount(resume: EditorResume, key: string): number | undefi
 
 
 /** 把简历拆成可测量的原子块；区块顺序与显隐由 layout 控制。 */
-export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions): ResumeBlock[] {
-  const order = layout?.order.length ? layout.order : defaultSectionOrder(resume)
+export function buildDocumentBlocks(resume: TemplateResume, layout?: DocumentLayout): DocumentBlock[] {
+  const order = layout?.order.length ? layout.order : defaultDocumentSectionOrder(resume)
   const hidden = new Set(layout?.hidden ?? [])
-  const blocks: ResumeBlock[] = []
+  const blocks: DocumentBlock[] = []
 
   for (const key of order) {
     if (hidden.has(key)) continue
@@ -243,12 +243,12 @@ export function buildResumeBlocks(resume: EditorResume, layout?: LayoutOptions):
  * - 其余条目按 bullet 独立换行，跨页时首行加“（续）”；
  * - 单个块高于整页时标记 overflow，由界面提示压缩排版。
  */
-export function paginateBlocks(
-  blocks: ResumeBlock[],
+export function paginateDocumentBlocks(
+  blocks: DocumentBlock[],
   heights: number[],
   pageHeight: number,
-): { pages: ResumeBlock[][]; overflow: boolean } {
-  const units: ResumeBlock[][] = []
+): { pages: DocumentBlock[][]; overflow: boolean } {
+  const units: DocumentBlock[][] = []
   let index = 0
 
   while (index < blocks.length) {
@@ -282,8 +282,8 @@ export function paginateBlocks(
   }
 
   const heightsById = new Map(blocks.map((block, i) => [block.id, heights[i] ?? 0]))
-  const pages: ResumeBlock[][] = []
-  let current: ResumeBlock[] = []
+  const pages: DocumentBlock[][] = []
+  let current: DocumentBlock[] = []
   let currentHeight = 0
   let overflow = false
 

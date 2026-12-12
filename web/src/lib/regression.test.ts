@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { editorResume } from '@/data/mock'
 import { buildPlainText } from '@/lib/export-document'
-import { buildResumeBlocks, paginateBlocks, type ResumeBlock } from '@/lib/resume-pagination'
+import { buildDocumentBlocks, paginateDocumentBlocks, type DocumentBlock } from '@10coding-resume/template'
 import { useResumeStore } from '@/stores'
 
-const plain = (id: string, text = id): ResumeBlock => ({ id, kind: 'plain', text })
+const plain = (id: string, text = id): DocumentBlock => ({ id, kind: 'plain', text })
 
 describe('分页边界', () => {
   it('空内容返回一页空页', () => {
-    const result = paginateBlocks([], [], 712)
+    const result = paginateDocumentBlocks([], [], 712)
     expect(result.pages).toHaveLength(1)
     expect(result.pages[0]).toEqual([])
     expect(result.overflow).toBe(false)
@@ -18,19 +18,19 @@ describe('分页边界', () => {
 
   it('单块高于整页时标记 overflow', () => {
     const blocks = [plain('tall')]
-    const result = paginateBlocks(blocks, [800], 712)
+    const result = paginateDocumentBlocks(blocks, [800], 712)
     expect(result.overflow).toBe(true)
     expect(result.pages.flat()).toHaveLength(1)
   })
 
   it('区块标题、条目头与首条要点不会被拆开', () => {
-    const blocks: ResumeBlock[] = [
+    const blocks: DocumentBlock[] = [
       { id: 'section', kind: 'section', text: '工作经历' },
       { id: 'head', kind: 'entry-head', primary: '字节跳动', secondary: '前端' },
       { id: 'line-1', kind: 'entry-line', text: '第一条' },
       { id: 'line-2', kind: 'entry-line', text: '第二条' },
     ]
-    const result = paginateBlocks(blocks, [20, 20, 20, 60], 100)
+    const result = paginateDocumentBlocks(blocks, [20, 20, 20, 60], 100)
 
     expect(result.pages).toHaveLength(2)
     expect(result.pages[0]?.map((block) => block.id)).toEqual(['section', 'head', 'line-1'])
@@ -39,7 +39,7 @@ describe('分页边界', () => {
 
   it('超长条目按要点拆页且不丢块', () => {
     const blocks = Array.from({ length: 40 }, (_, index) => plain(`line-${index}`))
-    const result = paginateBlocks(
+    const result = paginateDocumentBlocks(
       blocks,
       blocks.map(() => 30),
       100,
@@ -60,8 +60,8 @@ describe('分页边界', () => {
       description: '- 负责核心模块\n- 性能优化 30%\n- 组件库建设',
     }))
 
-    const blocks = buildResumeBlocks(resume)
-    const { pages, overflow } = paginateBlocks(
+    const blocks = buildDocumentBlocks(resume)
+    const { pages, overflow } = paginateDocumentBlocks(
       blocks,
       blocks.map(() => 25),
       120,
@@ -126,7 +126,7 @@ describe('导出一致性', () => {
 
   it('导出的纯文本覆盖所有可见区块', () => {
     const resume = JSON.parse(JSON.stringify(editorResume))
-    const blocks = buildResumeBlocks(resume)
+    const blocks = buildDocumentBlocks(resume)
     const text = buildPlainText(resume, { fonts: true, links: true, compress: false }, {
       order: ['basic', 'objective', 'experience', 'projects', 'education', 'skills', 'languages', 'awards'],
       hidden: [],

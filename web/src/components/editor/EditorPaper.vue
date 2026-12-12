@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { Button } from '@10coding-resume/components'
-import { ClassicSingleColumn } from '@10coding-resume/template'
+import { TemplateDocument } from '@10coding-resume/template'
 
-import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
 import PaperToolbar from '@/components/editor/PaperToolbar.vue'
 import type { EditorResume } from '@/data/mock'
-import {
-  buildResumeBlocks,
-  defaultSectionOrder,
-  type ResumeBlock,
-  paginateBlocks,
-} from '@/lib/resume-pagination'
 import { useResumeStore, type DesignSettings } from '@/stores'
 
 const props = defineProps<{
@@ -30,65 +23,12 @@ const emit = defineEmits<{
 
 const store = useResumeStore()
 const design = computed(() => props.design ?? store.design)
-const isTemplate = computed(() => design.value.layout === 'single')
 const sectionOrder = computed(() => props.sectionOrder ?? store.sectionOrder)
 const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSections)
-const PAGE_CONTENT_HEIGHT = 712
-
+const overflow = computed(() => store.hasOverflow)
 const canvasEl = ref<HTMLElement>()
-const measureEl = ref<HTMLElement>()
-const blocks = computed(() =>
-  buildResumeBlocks(props.resume, {
-    order: sectionOrder.value.length ? sectionOrder.value : defaultSectionOrder(props.resume),
-    hidden: hiddenSections.value,
-    columns: design.value.layout === 'two-col',
-  }),
-)
-const pages = ref<ResumeBlock[][]>([])
 
-const canvasStyle = computed(() => ({
-  '--paper-scale': String(
-    design.value.layout === 'compact' || store.forceCompact
-      ? 0.9
-      : design.value.layout === 'two-col'
-        ? 0.95
-        : 1,
-  ),
-  '--paper-font':
-    design.value.font === 'source'
-      ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
-      : 'var(--font-body)',
-  '--paper-accent': design.value.accent,
-}))
-const overflow = ref(false)
-
-let measureTimer: ReturnType<typeof setTimeout> | undefined
-
-const currentPage = computed(() => pages.value[store.pageIndex] ?? [])
-const pageStartsWithLine = computed(() => currentPage.value[0]?.kind === 'entry-line')
-
-function measure(): void {
-  const container = measureEl.value
-  if (!container) return
-
-  const nodes = container.querySelectorAll<HTMLElement>('[data-block]')
-  const heights = blocks.value.map((_, index) => nodes[index]?.offsetHeight ?? 0)
-  const result = paginateBlocks(blocks.value, heights, PAGE_CONTENT_HEIGHT)
-
-  pages.value = result.pages
-  overflow.value = result.overflow
-  store.setPagination(result.pages.length, result.overflow)
-}
-
-function scheduleMeasure(): void {
-  if (measureTimer) clearTimeout(measureTimer)
-  measureTimer = setTimeout(() => {
-    void nextTick(measure)
-  }, 200)
-}
-
-function onTemplatePages(count: number, isOverflow: boolean): void {
-  overflow.value = isOverflow
+function onPagesChange(count: number, isOverflow: boolean): void {
   store.setPagination(count, isOverflow)
 }
 
@@ -104,18 +44,10 @@ function fitWidth(): void {
   const width = canvasEl.value?.clientWidth ?? 560
   store.setZoom(Math.floor(((width - 64) / 560) * 100))
 }
-
-onMounted(() => {
-  void nextTick(measure)
-  void document.fonts?.ready.then(() => measure())
-})
-
-watch(() => props.resume, scheduleMeasure, { deep: true })
-watch(blocks, scheduleMeasure, { deep: true })
 </script>
 
 <template>
-  <section ref="canvasEl" class="canvas" :style="canvasStyle">
+  <section ref="canvasEl" class="canvas">
     <PaperToolbar
       :page-index="store.pageIndex"
       :page-count="store.pageCount"
@@ -141,49 +73,20 @@ watch(blocks, scheduleMeasure, { deep: true })
     </p>
 
     <div
-      class="paper-stage"
-      :class="{ 'paper-stage--template': isTemplate }"
+      class="paper-stage paper-stage--template"
       :style="{ transform: `scale(${store.zoom / 100})` }"
     >
-      <ClassicSingleColumn
-        v-if="isTemplate"
+      <TemplateDocument
         :resume="props.resume"
+        :layout="design.layout"
+        :font="design.font"
         :section-order="sectionOrder"
         :hidden-sections="hiddenSections"
         :page="store.pageIndex"
         :accent="design.accent"
+        :force-compact="store.forceCompact"
         @update:page="store.setPageIndex"
-        @pages-change="onTemplatePages"
-      />
-      <div v-else class="paper screen-page">
-        <ResumeBlockView
-          v-for="(block, index) in currentPage"
-          :key="block.id"
-          :block="block"
-          :resume="props.resume"
-          :continuation="index === 0 && pageStartsWithLine"
-        />
-      </div>
-    </div>
-
-    <div v-if="!isTemplate" class="print-pages">
-      <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="paper">
-        <ResumeBlockView
-          v-for="(block, index) in page"
-          :key="block.id"
-          :block="block"
-          :resume="props.resume"
-          :continuation="index === 0 && block.kind === 'entry-line'"
-        />
-      </div>
-    </div>
-
-    <div v-if="!isTemplate" ref="measureEl" class="measure" aria-hidden="true">
-      <ResumeBlockView
-        v-for="block in blocks"
-        :key="`m-${block.id}`"
-        :block="block"
-        :resume="props.resume"
+        @pages-change="onPagesChange"
       />
     </div>
   </section>
@@ -241,31 +144,5 @@ watch(blocks, scheduleMeasure, { deep: true })
 .paper-stage {
   flex: none;
   transform-origin: top center;
-}
-
-.paper {
-  display: flex;
-  font-family: var(--paper-font, var(--font-body));
-  width: 560px;
-  height: 792px;
-  flex: none;
-  flex-direction: column;
-  padding: 40px 42px;
-  overflow: hidden;
-  background: var(--color-panel);
-  box-shadow: var(--shadow-paper);
-}
-
-.print-pages {
-  display: none;
-}
-
-.measure {
-  position: absolute;
-  top: -10000px;
-  left: -10000px;
-  width: 476px;
-  visibility: hidden;
-  pointer-events: none;
 }
 </style>

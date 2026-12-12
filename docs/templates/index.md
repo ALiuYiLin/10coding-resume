@@ -161,6 +161,21 @@ window.print()
 | `update:page` | `page: number` | 当前页变化 |
 | `pages-change` | `(pageCount, overflow)` | 分页结果 |
 
+### TemplateDocument
+
+编辑器内部使用 `TemplateDocument` 统一渲染单栏 / 双栏 / 紧凑版式，并负责分页与打印页。
+
+| Prop | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `layout` | `'single' \| 'two-col' \| 'compact'` | `'single'` | 版式 |
+| `font` | `'inter' \| 'source'` | `'inter'` | 字体 |
+| `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
+| `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
+| `page` | `number` | `0` | 当前页 |
+| `accent` | `string` | `#14584A` | 强调色 |
+| `forceCompact` | `boolean` | `false` | 强制紧凑缩放 |
+
 ## 数据映射
 
 | 模板位置 | 数据字段 |

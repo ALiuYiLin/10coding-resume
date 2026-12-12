@@ -3,9 +3,9 @@ import { computed } from 'vue'
 
 import { Button, DialogShell } from '@10coding-resume/components'
 
-import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
+import { DocumentBlockView, buildDocumentBlocks } from '@10coding-resume/template'
+
 import { buildPlainText } from '@/lib/export-document'
-import { buildResumeBlocks } from '@/lib/resume-pagination'
 import { useResumeStore, type ResumeVersion } from '@/stores'
 
 const props = defineProps<{
@@ -22,7 +22,7 @@ const emit = defineEmits<{
 const store = useResumeStore()
 
 const blocks = computed(() =>
-  props.version ? buildResumeBlocks(props.version.resume, props.version.layout) : [],
+  props.version ? buildDocumentBlocks(props.version.resume, props.version.layout) : [],
 )
 
 const title = computed(() => {
@@ -76,7 +76,7 @@ function restore(): void {
     <template v-if="props.version">
       <div v-if="props.mode === 'preview'" class="paper-scroll">
         <div class="paper-view">
-          <ResumeBlockView
+          <DocumentBlockView
             v-for="block in blocks"
             :key="block.id"
             :block="block"

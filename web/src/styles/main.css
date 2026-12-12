@@ -250,26 +250,6 @@ body {
     transform: none !important;
   }
 
-  .print-pages {
-    display: block !important;
-    width: 560px;
-    margin: 0;
-    zoom: 1.4173;
-  }
-
-  .print-pages .paper {
-    margin: 0;
-    border: 0;
-    box-shadow: none;
-    break-after: page;
-    page-break-after: always;
-  }
-
-  .print-pages .paper:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-
   .ct-print-pages {
     display: block !important;
     width: 560px;
@@ -288,14 +268,29 @@ body {
     break-after: auto;
     page-break-after: auto;
   }
+
+  .ct-doc-print {
+    display: block !important;
+    width: 560px;
+    margin: 0;
+    zoom: 1.4173;
+  }
+
+  .ct-doc-print .ct-doc-page {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .ct-doc-print .ct-doc-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
 }
 /* 导出选项：单页压缩与字体（仅打印时生效） */
 @media print {
   html.print-compact .canvas {
     --paper-scale: 0.88 !important;
-  }
-
-  html.print-fonts .print-pages .paper {
-    font-family: var(--paper-font, var(--font-body));
   }
 }

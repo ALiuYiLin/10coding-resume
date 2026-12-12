@@ -1,7 +1,7 @@
 import { Document, Packer, Paragraph, TextRun } from 'docx'
 
 import type { EditorResume } from '@/data/mock'
-import { buildResumeBlocks, type LayoutOptions } from '@/lib/resume-pagination'
+import { buildDocumentBlocks, type DocumentLayout } from '@10coding-resume/template'
 
 export interface ExportOptions {
   fonts: boolean
@@ -9,7 +9,7 @@ export interface ExportOptions {
   compress: boolean
 }
 
-export interface ExportLayout extends LayoutOptions {
+export interface ExportLayout extends DocumentLayout {
   order: string[]
   hidden: string[]
 }
@@ -41,7 +41,7 @@ export function buildTextBlocks(
   ]
 
   const skip = new Set(['head'])
-  for (const block of buildResumeBlocks(resume, layout)) {
+  for (const block of buildDocumentBlocks(resume, layout)) {
     if (skip.has(block.kind)) continue
     const text = block.text ?? ''
     switch (block.kind) {

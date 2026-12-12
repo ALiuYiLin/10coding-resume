@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
 import { editorResume, type EditorResume } from '@/data/mock'
-import { customSectionKey, defaultSectionOrder } from '@/lib/resume-pagination'
+import { customDocumentSectionKey, defaultDocumentSectionOrder } from '@10coding-resume/template'
 import { validateResume } from '@/lib/validation'
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
@@ -117,7 +117,7 @@ export const useResumeStore = defineStore('resume', {
           const draft = JSON.parse(raw) as DraftPayload
           if (draft?.version === DRAFT_VERSION && draft.resume?.experiences) {
             this.resume = draft.resume
-            this.sectionOrder = draft.layout?.order ?? defaultSectionOrder(draft.resume)
+            this.sectionOrder = draft.layout?.order ?? defaultDocumentSectionOrder(draft.resume)
             this.hiddenSections = draft.layout?.hidden ?? []
             this.design = draft.design ?? this.design
             this.savedAt = draft.savedAt
@@ -133,7 +133,7 @@ export const useResumeStore = defineStore('resume', {
       }
 
       this.resume = KNOWN_RESUME_IDS.includes(this.id) ? clone(editorResume) : blankResume()
-      this.sectionOrder = defaultSectionOrder(this.resume)
+      this.sectionOrder = defaultDocumentSectionOrder(this.resume)
       this.hiddenSections = []
       this.savedAt = Date.now()
       this.resetHistory()
@@ -264,9 +264,9 @@ export const useResumeStore = defineStore('resume', {
     addCustomSection(): string {
       const id = `custom-${Date.now()}`
       this.resume.customSections.push({ id, title: '自定义区块', content: '' })
-      this.sectionOrder.push(customSectionKey(id))
+      this.sectionOrder.push(customDocumentSectionKey(id))
       this.saveState = 'dirty'
-      return customSectionKey(id)
+      return customDocumentSectionKey(id)
     },
 
     removeCustomSection(key: string) {
@@ -386,7 +386,7 @@ export const useResumeStore = defineStore('resume', {
         if (!payload.expiresAt || payload.expiresAt < Date.now()) return 'expired'
         this.resume = payload.resume
         this.design = payload.design ?? this.design
-        this.sectionOrder = payload.layout?.order ?? defaultSectionOrder(payload.resume)
+        this.sectionOrder = payload.layout?.order ?? defaultDocumentSectionOrder(payload.resume)
         this.hiddenSections = payload.layout?.hidden ?? []
         this.readonly = true
         this.resetHistory()

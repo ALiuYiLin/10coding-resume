@@ -1,6 +1,8 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 await mkdir('dist', { recursive: true })
 const base = await readFile('src/style.css', 'utf8')
 const fullscreen = await readFile('src/fullscreen/style.css', 'utf8')
-await writeFile('dist/style.css', `${base}\n${fullscreen}`)
+const document = await readFile('src/document/style.css', 'utf8')
+const documentPage = await readFile('src/document/document.css', 'utf8')
+await writeFile('dist/style.css', `${base}\n${fullscreen}\n${document}\n${documentPage}`)

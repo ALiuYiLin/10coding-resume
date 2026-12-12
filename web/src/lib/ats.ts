@@ -1,5 +1,5 @@
 import type { EditorResume } from '@/data/mock'
-import { sectionLabel } from '@/lib/resume-pagination'
+import { documentSectionLabel } from '@10coding-resume/template'
 
 export interface AtsKeyword {
   label: string
@@ -108,5 +108,5 @@ export function computeAts(resume: EditorResume): AtsResult {
 }
 
 export function keywordTargetLabel(resume: EditorResume, keyword: AtsKeyword): string {
-  return sectionLabel(resume, keyword.blockKey)
+  return documentSectionLabel(resume, keyword.blockKey)
 }
