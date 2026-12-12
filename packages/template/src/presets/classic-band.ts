@@ -1,4 +1,4 @@
-import { bandLayout } from '../core/layouts'
+import { bandLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicBandPreset: TemplatePreset = {

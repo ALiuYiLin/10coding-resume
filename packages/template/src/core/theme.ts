@@ -140,7 +140,7 @@ interface ThemePreset {
  * - classic：绿色 accent，normal 小节头
  * - brick：砖红 accent，brick 小节头
  *
- * 两者都渲染 ClassicSingleColumn，只是传入的 config 不同。
+ * 两者都渲染 StackLayout，只是传入的 config 不同。
  */
 const THEMES: Record<ThemeName, ThemePreset> = {
   classic: {

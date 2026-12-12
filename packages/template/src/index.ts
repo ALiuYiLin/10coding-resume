@@ -1,10 +1,12 @@
 export {
+  default as StackLayout,
   default as ClassicSingleColumn,
   default as ClassicSingle,
-} from './classic/ClassicSingleColumn.vue'
-export { default as ClassicTwoColumn } from './classic/ClassicTwoColumn.vue'
-export { default as StackLayout } from './classic/ClassicSingleColumn.vue'
-export { default as TwoColumnLayout } from './classic/ClassicTwoColumn.vue'
+} from './classic/layouts/StackLayout.vue'
+export {
+  default as TwoColumnLayout,
+  default as ClassicTwoColumn,
+} from './classic/layouts/TwoColumnLayout.vue'
 export { default as SidebarLayout } from './classic/layouts/SidebarLayout.vue'
 export { default as BandLayout } from './classic/layouts/BandLayout.vue'
 export { default as HeroLayout } from './classic/layouts/HeroLayout.vue'
@@ -24,7 +26,7 @@ export { default as LanguagesSection } from './classic/components/LanguagesSecti
 export { default as AwardsSection } from './classic/components/AwardsSection.vue'
 export { default as CustomSection } from './classic/components/CustomSection.vue'
 export type { SectionUnit } from './classic/components/sections'
-export { default as TemplateRenderer } from './core/TemplateRenderer.vue'
+export { default as TemplateRenderer } from './TemplateRenderer.vue'
 export { TemplateFullscreenPreview } from './viewer'
 export {
   customSectionKey,
@@ -47,7 +49,7 @@ export {
   singleLayout,
   stackLayout,
   twoColumnLayout,
-} from './core/layouts'
+} from './classic/layouts/definitions'
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {

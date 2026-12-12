@@ -1,4 +1,4 @@
-import { stackLayout } from '../core/layouts'
+import { stackLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicTimelinePreset: TemplatePreset = {

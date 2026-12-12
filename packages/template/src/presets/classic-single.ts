@@ -1,4 +1,4 @@
-import { singleLayout } from '../core/layouts'
+import { singleLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicSinglePreset: TemplatePreset = {

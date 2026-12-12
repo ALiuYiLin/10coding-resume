@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { singleLayout } from '../core/layouts'
-import { getTemplate } from '../registry'
-import type { TemplateConfig, TemplateResume } from './types'
+import { singleLayout } from './classic/layouts/definitions'
+import { getTemplate } from './registry'
+import type { TemplateConfig, TemplateResume } from './core/types'
 
 const props = withDefaults(
   defineProps<{

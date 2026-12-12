@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import ClassicSingleColumn from '../ClassicSingleColumn.vue'
+import ClassicSingleColumn from './StackLayout.vue'
 import type { TemplateConfig, TemplateResume, ThemeName } from '../../core/types'
 
 const props = withDefaults(

@@ -1,4 +1,4 @@
-import { sidebarLayout } from '../core/layouts'
+import { sidebarLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicSidebarPreset: TemplatePreset = {

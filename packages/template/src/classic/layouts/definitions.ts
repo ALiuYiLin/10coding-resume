@@ -1,19 +1,19 @@
-import ClassicSingleColumn from '../classic/ClassicSingleColumn.vue'
-import ClassicTwoColumn from '../classic/ClassicTwoColumn.vue'
-import BandLayout from '../classic/layouts/BandLayout.vue'
-import HeroLayout from '../classic/layouts/HeroLayout.vue'
-import SidebarLayout from '../classic/layouts/SidebarLayout.vue'
-import type { LayoutDefinition } from './types'
+import type { LayoutDefinition } from '../../core/types'
+import BandLayout from './BandLayout.vue'
+import HeroLayout from './HeroLayout.vue'
+import SidebarLayout from './SidebarLayout.vue'
+import StackLayout from './StackLayout.vue'
+import TwoColumnLayout from './TwoColumnLayout.vue'
 
 export const stackLayout: LayoutDefinition = {
-  component: ClassicSingleColumn,
+  component: StackLayout,
   page: { width: 560, height: 792, padding: 46 },
 }
 
 export const singleLayout = stackLayout
 
 export const twoColumnLayout: LayoutDefinition = {
-  component: ClassicTwoColumn,
+  component: TwoColumnLayout,
   page: { width: 560, height: 792, padding: 46 },
 }
 

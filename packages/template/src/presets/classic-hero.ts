@@ -1,4 +1,4 @@
-import { heroLayout } from '../core/layouts'
+import { heroLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicHeroPreset: TemplatePreset = {

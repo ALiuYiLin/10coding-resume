@@ -1,4 +1,4 @@
-import { twoColumnLayout } from '../core/layouts'
+import { twoColumnLayout } from '../classic/layouts/definitions'
 import type { TemplatePreset } from '../core/types'
 
 export const classicTwoColumnPreset: TemplatePreset = {

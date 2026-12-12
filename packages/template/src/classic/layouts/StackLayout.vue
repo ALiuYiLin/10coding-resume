@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import { paginateSectionHeights, type SectionPagination } from '../core/pager'
-import { visibleSections } from '../core/sections'
-import { resolveTheme } from '../core/theme'
-import type { TemplateConfig, TemplateResume, ThemeName } from '../core/types'
-import ClassicHead from './components/ClassicHead.vue'
-import HeaderBand from './components/HeaderBand.vue'
-import HeaderHero from './components/HeaderHero.vue'
-import { buildSectionUnits, type SectionUnit } from './components/sections'
+import { paginateSectionHeights, type SectionPagination } from '../../core/pager'
+import { visibleSections } from '../../core/sections'
+import { resolveTheme } from '../../core/theme'
+import type { TemplateConfig, TemplateResume, ThemeName } from '../../core/types'
+import ClassicHead from '../components/ClassicHead.vue'
+import HeaderBand from '../components/HeaderBand.vue'
+import HeaderHero from '../components/HeaderHero.vue'
+import { buildSectionUnits, type SectionUnit } from '../components/sections'
 
 const PAGE_CONTENT_HEIGHT = 700
 const SECTION_GAP = 8
