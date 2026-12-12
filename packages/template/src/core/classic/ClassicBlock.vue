@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TemplateBlock, TemplateResume } from '../types'
+import type { TemplateBlock, TemplateResume } from '../../types'
 
 const props = withDefaults(defineProps<{
   block: TemplateBlock

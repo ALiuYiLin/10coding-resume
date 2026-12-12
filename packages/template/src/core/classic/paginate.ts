@@ -1,4 +1,4 @@
-import type { TemplateBlock } from '../types'
+import type { TemplateBlock } from '../../types'
 
 /**
  * 按页高装箱。区块标题与首条目头/首条 bullet 绑定，

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import DocumentBlockView from '../document/DocumentBlockView.vue'
+import DocumentBlockView from '../../core/document/DocumentBlockView.vue'
 import {
   buildDocumentBlocks,
   paginateDocumentBlocks,
   type DocumentBlock,
-} from '../document/blocks'
-import type { TemplateResume } from '../types'
+} from '../../core/document/blocks'
+import type { TemplateResume } from '../../types'
 
 const PAGE_CONTENT_HEIGHT = 700
 const HEADER_GAP = 18

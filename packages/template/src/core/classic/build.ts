@@ -1,4 +1,4 @@
-import type { TemplateBlock, TemplateResume } from '../types'
+import type { TemplateBlock, TemplateResume } from '../../types'
 
 export const SECTION_KEYS = [
   'basic',

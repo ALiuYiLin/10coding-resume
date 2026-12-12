@@ -1,9 +1,8 @@
-export { default as ClassicSingleColumn } from './classic-single/ClassicSingleColumn.vue'
-export { default as ClassicTwoColumn } from './classic-two-column/ClassicTwoColumn.vue'
-export { default as ClassicColorBlock } from './classic-color-block/ClassicColorBlock.vue'
-export { default as TemplateFullscreenPreview } from './fullscreen/TemplateFullscreenPreview.vue'
-export { default as DocumentBlockView } from './document/DocumentBlockView.vue'
-export { default as TemplateDocument } from './document/TemplateDocument.vue'
+export { ClassicSingleColumn } from './templates/classic-single'
+export { ClassicTwoColumn } from './templates/classic-two-column'
+export { ClassicColorBlock } from './templates/classic-color-block'
+export { TemplateFullscreenPreview } from './fullscreen'
+export { DocumentBlockView, TemplateDocument } from './core/document'
 export {
   buildDocumentBlocks,
   customDocumentSectionKey,
@@ -11,13 +10,13 @@ export {
   documentSectionCount,
   documentSectionLabel,
   paginateDocumentBlocks,
-} from './document/blocks'
-export type { BlockKind, DocumentBlock, DocumentLayout } from './document/blocks'
-export { classicSingleMeta } from './classic-single/meta'
-export { classicTwoColumnMeta } from './classic-two-column/meta'
-export { classicColorBlockMeta } from './classic-color-block/meta'
-export { buildTemplateBlocks, defaultSectionOrder } from './classic-single/build'
-export { paginateTemplateBlocks } from './classic-single/paginate'
+} from './core/document/blocks'
+export type { BlockKind, DocumentBlock, DocumentLayout } from './core/document/blocks'
+export { buildTemplateBlocks, defaultSectionOrder } from './core/classic/build'
+export { paginateTemplateBlocks } from './core/classic/paginate'
+export { classicSingleMeta } from './templates/classic-single/meta'
+export { classicTwoColumnMeta } from './templates/classic-two-column/meta'
+export { classicColorBlockMeta } from './templates/classic-color-block/meta'
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {

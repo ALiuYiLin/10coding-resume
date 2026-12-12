@@ -1,4 +1,4 @@
-import type { ResumeTemplateDefinition } from '../types'
+import type { ResumeTemplateDefinition } from '../../types'
 import ClassicTwoColumn from './ClassicTwoColumn.vue'
 
 export const classicTwoColumnMeta: ResumeTemplateDefinition = {

@@ -1,4 +1,4 @@
-import type { ResumeTemplateDefinition } from '../types'
+import type { ResumeTemplateDefinition } from '../../types'
 import ClassicColorBlock from './ClassicColorBlock.vue'
 
 export const classicColorBlockMeta: ResumeTemplateDefinition = {

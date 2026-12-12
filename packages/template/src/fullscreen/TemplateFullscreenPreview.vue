@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import TemplateDocument from '../document/TemplateDocument.vue'
+import TemplateDocument from '../core/document/TemplateDocument.vue'
 import type { TemplateResume } from '../types'
 
 const PAGE_WIDTH = 560

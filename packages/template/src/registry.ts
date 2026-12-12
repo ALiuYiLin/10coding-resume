@@ -1,6 +1,6 @@
-import { classicColorBlockMeta } from './classic-color-block/meta'
-import { classicSingleMeta } from './classic-single/meta'
-import { classicTwoColumnMeta } from './classic-two-column/meta'
+import { classicColorBlockMeta } from './templates/classic-color-block/meta'
+import { classicSingleMeta } from './templates/classic-single/meta'
+import { classicTwoColumnMeta } from './templates/classic-two-column/meta'
 import type { ResumeTemplateDefinition } from './types'
 
 export interface RegisteredTemplate extends ResumeTemplateDefinition {}

@@ -1,4 +1,4 @@
-import type { TemplateResume } from '../types'
+import type { TemplateResume } from '../../types'
 
 import { markdownLines } from './markdown'
 

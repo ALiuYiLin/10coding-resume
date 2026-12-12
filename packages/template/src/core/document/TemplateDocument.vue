@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import ClassicSingleColumn from '../classic-single/ClassicSingleColumn.vue'
-import type { TemplateResume } from '../types'
+import SingleColumnPage from '../classic/SingleColumnPage.vue'
+import type { TemplateResume } from '../../types'
 import DocumentBlockView from './DocumentBlockView.vue'
 import {
   buildDocumentBlocks,
@@ -118,7 +118,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <ClassicSingleColumn
+  <SingleColumnPage
     v-if="isSingle"
     :resume="props.resume"
     :section-order="props.sectionOrder"
