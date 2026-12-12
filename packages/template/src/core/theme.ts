@@ -6,29 +6,64 @@ import type {
   ThemeName,
 } from './types'
 
+/**
+ * 语义令牌 → CSS 自定义属性。
+ *
+ * 组件 CSS 只消费变量，不直接写视觉数值，例如：
+ *   .classic-section { padding-top: var(--classic-section-padding-top, 8px); }
+ *
+ * 调用链：
+ *   theme preset / config.tokens / config.sections[key].tokens
+ *     → 语义令牌
+ *     → CSS 变量
+ *     → 根节点 / section 根节点的内联 style
+ *
+ * 命名分组：
+ * - section*：小节之间的间距、小节标题
+ * - entry*：工作/项目/教育/奖项条目
+ * - bullet*：条目下的要点行
+ * - summary / plain：个人简介、技能/语言等普通段落
+ * - skill*：技能标签列表
+ * - head*：姓名、职位、联系方式、抬头线
+ *
+ * 注意：这里的 CSS 变量名必须和组件 SFC 里 var(...) 使用的名字一致。
+ */
 const TOKEN_VARS: Record<TemplateToken, string> = {
+  // 小节
   sectionPaddingTop: '--classic-section-padding-top',
   sectionHeadGap: '--classic-section-head-gap',
   sectionHeadPaddingTop: '--classic-section-head-padding-top',
+
+  // 小节标题
   sectionTitleSize: '--classic-section-title-size',
   sectionTitleLetterSpacing: '--classic-section-title-letter-spacing',
   sectionTitleBrickSize: '--classic-section-title-brick-size',
   sectionTitleBrickLetterSpacing: '--classic-section-title-brick-letter-spacing',
   sectionTitlePadding: '--classic-section-title-padding',
+
+  // 条目
   entryGap: '--classic-entry-gap',
   entryPaddingTop: '--classic-entry-padding-top',
   entryPrimarySize: '--classic-entry-primary-size',
   entrySecondarySize: '--classic-entry-secondary-size',
   entryMetaSize: '--classic-entry-meta-size',
+
+  // 要点
   bulletGap: '--classic-bullet-gap',
   bulletSize: '--classic-bullet-size',
   bulletLineHeight: '--classic-bullet-line-height',
+
+  // 简介/普通段落
   summarySize: '--classic-summary-size',
   summaryLineHeight: '--classic-summary-line-height',
   plainSize: '--classic-plain-size',
   plainLineHeight: '--classic-plain-line-height',
+
+  // 技能
   skillSize: '--classic-skill-size',
   skillGap: '--classic-skill-gap',
+
+  // 抬头
   headNameSize: '--classic-head-name-size',
   headHeadlineSize: '--classic-head-headline-size',
   headContactSize: '--classic-head-contact-size',
@@ -36,6 +71,12 @@ const TOKEN_VARS: Record<TemplateToken, string> = {
   headRuleMarginTop: '--classic-head-rule-margin-top',
 }
 
+/**
+ * 令牌默认值。
+ *
+ * 组件 CSS 里的 var(--token, fallback) 只是兜底；
+ * 正常渲染时这些值会被 resolveTheme 注入到根节点 style。
+ */
 const BASE_TOKENS: Required<TemplateTokens> = {
   sectionPaddingTop: '8px',
   sectionHeadGap: '7px',
@@ -72,6 +113,15 @@ interface ThemePreset {
   tokens?: TemplateTokens
 }
 
+/**
+ * 主题预设。
+ *
+ * 主题不是组件，只是一组令牌 + 默认小节头变体：
+ * - classic：绿色 accent，normal 小节头
+ * - classic-color-block：砖红 accent，brick 小节头
+ *
+ * 两者都渲染 ClassicSingleColumn，只是传入的 config 不同。
+ */
 const THEMES: Record<ThemeName, ThemePreset> = {
   classic: {
     accent: '#14584A',
