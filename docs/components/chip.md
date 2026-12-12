@@ -2,56 +2,17 @@
 
 用于经历切换、筛选、关键词等紧凑标签。支持默认、选中、虚线新增、警告与强调五种形态。
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import { Plus } from '@lucide/vue'
-import { Chip } from '@10coding-resume/components'
-
-const selected = ref(0)
-const keywords = ['TypeScript', 'Vue', '性能优化']
-</script>
-
 ## 变体
 
-<div class="demo">
-  <Chip>默认</Chip>
-  <Chip variant="selected">选中</Chip>
-  <Chip variant="dashed"><Plus /> 新增</Chip>
-  <Chip variant="warning">缺失关键词</Chip>
-  <Chip variant="accent">已命中</Chip>
-</div>
-
-```vue
-<Chip>默认</Chip>
-<Chip variant="selected">选中</Chip>
-<Chip variant="dashed"><Plus /> 新增</Chip>
-<Chip variant="warning">缺失关键词</Chip>
-<Chip variant="accent">已命中</Chip>
-```
+:::demo 五种视觉形态
+components/chip/variants
+:::
 
 ## 可选组
 
-<div class="demo">
-  <Chip
-    v-for="(keyword, index) in keywords"
-    :key="keyword"
-    :variant="selected === index ? 'selected' : 'default'"
-    @click="selected = index"
-  >
-    {{ keyword }}
-  </Chip>
-</div>
-
-```vue
-<Chip
-  v-for="(keyword, index) in keywords"
-  :key="keyword"
-  :variant="selected === index ? 'selected' : 'default'"
-  @click="selected = index"
->
-  {{ keyword }}
-</Chip>
-```
+:::demo 关键词单选组
+components/chip/group
+:::
 
 ## API
 

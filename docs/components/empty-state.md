@@ -2,23 +2,11 @@
 
 列表或表单没有数据时的统一提示容器。
 
-<script setup lang="ts">
-import { Button, EmptyState } from '@10coding-resume/components'
-</script>
-
 ## 基础
 
-<div class="demo demo--stack" style="max-width: 360px">
-  <EmptyState title="还没有项目" description="先添加一个项目，再补充职责与量化结果。">
-    <Button size="sm">添加项目</Button>
-  </EmptyState>
-</div>
-
-```vue
-<EmptyState title="还没有项目" description="先添加一个项目，再补充职责与量化结果。">
-  <Button size="sm">添加项目</Button>
-</EmptyState>
-```
+:::demo 带操作按钮的空态
+components/empty-state/basic
+:::
 
 ## API
 

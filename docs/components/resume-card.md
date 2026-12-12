@@ -2,46 +2,25 @@
 
 设计稿「简历卡片」的复合组件：封面缩略图 + 标题 + ATS 评分 + 备注 + 区块进度。内部由 `Card` 组合而成。
 
-<script setup lang="ts">
-import { ResumeCard } from '@10coding-resume/components'
-</script>
-
 ## 基础用法
 
-<div class="demo demo--center">
-  <ResumeCard
-    title="陈墨 · 高级前端工程师"
-    score="ATS 92"
-    note="6 个区块 · 更新于 2 天前"
-    :progress="72"
-  />
-</div>
-
-```vue
-<ResumeCard
-  title="陈墨 · 高级前端工程师"
-  score="ATS 92"
-  note="6 个区块 · 更新于 2 天前"
-  :progress="72"
-/>
-```
+:::demo 标准简历卡片
+components/resume-card/basic
+:::
 
 ## 不同进度
 
-<div class="demo demo--center" style="gap:16px;flex-wrap:wrap">
-  <ResumeCard title="陈墨 · 高级前端工程师" note="6 个区块" :progress="72" />
-  <ResumeCard title="陈墨 · 产品经理版" note="4 个区块 · 草稿" :progress="38" />
-</div>
+:::demo 不同完成度
+components/resume-card/progress
+:::
 
 `progress` 会被裁剪到 0–100，超出范围不会溢出进度条。
 
 ## 评分色调
 
-<div class="demo demo--center" style="gap:16px;flex-wrap:wrap">
-  <ResumeCard title="陈墨 · 高级前端工程师" score="ATS 92" note="6 个区块" :progress="72" />
-  <ResumeCard title="林知夏 · 产品经理" score="ATS 78" note="5 个区块" :progress="63" score-tone="muted" />
-  <ResumeCard title="Mo Chen · Senior FE" score="ATS 64" note="4 个区块" :progress="50" score-tone="warning" />
-</div>
+:::demo accent / muted / warning 三种色调
+components/resume-card/tones
+:::
 
 `scoreTone` 同时作用于右上角评分与底部进度条。
 
@@ -49,9 +28,9 @@ import { ResumeCard } from '@10coding-resume/components'
 
 卡片固定宽 312px、封面高 168px，与设计稿一致；需要更宽时通过 `class` 覆盖宽度：
 
-```vue
-<ResumeCard class="w-[360px]" title="陈墨 · 高级前端工程师" :progress="72" />
-```
+:::demo 覆盖宽度
+components/resume-card/size
+:::
 
 ## API
 

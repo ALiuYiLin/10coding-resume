@@ -2,54 +2,11 @@
 
 侧边栏导航条目，对应设计稿「导航项」的 active / default 两种状态。图标由调用方传入（设计稿使用 lucide）。
 
-<script setup lang="ts">
-import { FileText, LayoutDashboard, Send, Sparkles } from '@lucide/vue'
-import { ref } from 'vue'
-import { NavItem } from '@10coding-resume/components'
-
-const active = ref('工作台')
-
-const items = [
-  { label: '工作台', icon: LayoutDashboard },
-  { label: '我的简历', icon: FileText },
-  { label: '投递进度', icon: Send },
-  { label: '模板库', icon: Sparkles },
-]
-</script>
-
 ## 基础用法
 
-<div class="demo demo--sidebar">
-  <div class="demo-nav">
-    <NavItem
-      v-for="item in items"
-      :key="item.label"
-      :label="item.label"
-      :icon="item.icon"
-      :active="active === item.label"
-      @click="active = item.label"
-    />
-  </div>
-</div>
-
-```vue
-<script setup lang="ts">
-import { LayoutDashboard } from '@lucide/vue'
-import { ref } from 'vue'
-import { NavItem } from '@10coding-resume/components'
-
-const active = ref('工作台')
-</script>
-
-<template>
-  <NavItem
-    label="工作台"
-    :icon="LayoutDashboard"
-    :active="active === '工作台'"
-    @click="active = '工作台'"
-  />
-</template>
-```
+:::demo 侧边栏导航与 active 状态
+components/nav-item/basic
+:::
 
 active 状态用 `accent-soft` 底色 + `accent` 文字，默认状态是 `ink-2` 文字，悬停时变成 `muted` 底色。
 
@@ -57,9 +14,9 @@ active 状态用 `accent-soft` 底色 + `accent` 文字，默认状态是 `ink-2
 
 `NavItem` 基于 reka-ui 的 `Primitive`，默认渲染 `button`；传入 `as="a"` 与 `href` 即可变成链接：
 
-```vue
-<NavItem as="a" href="/resumes" label="我的简历" :icon="FileText" />
-```
+:::demo 渲染为链接
+components/nav-item/link
+:::
 
 ## API
 

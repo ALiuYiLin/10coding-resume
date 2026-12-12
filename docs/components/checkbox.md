@@ -2,23 +2,11 @@
 
 导出选项等场景的轻量复选控件。
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import { Checkbox } from '@10coding-resume/components'
-
-const checked = ref(true)
-</script>
-
 ## 基础
 
-<div class="demo">
-  <Checkbox v-model:checked="checked" aria-label="保留链接" />
-  <span>{{ checked ? '已勾选' : '未勾选' }}</span>
-</div>
-
-```vue
-<Checkbox v-model:checked="checked" aria-label="保留链接" />
-```
+:::demo 勾选状态与文案联动
+components/checkbox/basic
+:::
 
 ## API
 
