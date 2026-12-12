@@ -4,7 +4,7 @@ import type {
   TemplateToken,
   TemplateTokens,
   ThemeName,
-} from '../types'
+} from './types'
 
 const TOKEN_VARS: Record<TemplateToken, string> = {
   sectionPaddingTop: '--classic-section-padding-top',

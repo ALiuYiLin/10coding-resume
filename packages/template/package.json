@@ -19,7 +19,7 @@
   },
   "files": ["dist", "README.md"],
   "scripts": {
-    "build": "rollup -c && vue-tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "build": "node scripts/clean.mjs && rollup -c && vue-tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
     "type-check": "vue-tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {

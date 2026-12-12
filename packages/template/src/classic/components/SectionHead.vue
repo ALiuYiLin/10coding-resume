@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SectionHeadVariant } from '../../types'
+import type { SectionHeadVariant } from '../../core/types'
 
 withDefaults(
   defineProps<{

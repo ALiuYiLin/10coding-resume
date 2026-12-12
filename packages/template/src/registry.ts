@@ -1,14 +1,14 @@
-import { classicColorBlockMeta } from './templates/classic-color-block/meta'
-import { classicSingleMeta } from './templates/classic-single/meta'
-import { classicTwoColumnMeta } from './templates/classic-two-column/meta'
-import type { ResumeTemplateDefinition } from './types'
+import { classicColorBlockPreset } from './presets/classic-color-block'
+import { classicSinglePreset } from './presets/classic-single'
+import { classicTwoColumnPreset } from './presets/classic-two-column'
+import type { TemplatePreset } from './core/types'
 
-export interface RegisteredTemplate extends ResumeTemplateDefinition {}
+export interface RegisteredTemplate extends TemplatePreset {}
 
 export const templates: RegisteredTemplate[] = [
-  classicSingleMeta,
-  classicTwoColumnMeta,
-  classicColorBlockMeta,
+  classicSinglePreset,
+  classicTwoColumnPreset,
+  classicColorBlockPreset,
 ]
 
 export function getTemplate(id: string): RegisteredTemplate | undefined {

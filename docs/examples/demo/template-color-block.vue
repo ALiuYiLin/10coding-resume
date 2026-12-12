@@ -3,11 +3,12 @@ import { ref } from 'vue'
 
 import { Maximize2 } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
-import { ClassicColorBlock, TemplateFullscreenPreview } from '@10coding-resume/template'
+import { ClassicSingleColumn, TemplateFullscreenPreview } from '@10coding-resume/template'
 
 import { demoResume } from './sample-resume'
 
 const sectionOrder = ['basic', 'experience', 'projects', 'education', 'awards', 'skills', 'languages']
+const config = { theme: 'classic-color-block' as const, sectionOrder }
 const page = ref(0)
 const pageCount = ref(1)
 const overflow = ref(false)
@@ -20,10 +21,10 @@ function onPagesChange(count: number, isOverflow: boolean): void {
 </script>
 
 <template>
-  <ClassicColorBlock
+  <ClassicSingleColumn
     v-model:page="page"
     :resume="demoResume"
-    :config="{ sectionOrder }"
+    :config="config"
     @pages-change="onPagesChange"
   />
 

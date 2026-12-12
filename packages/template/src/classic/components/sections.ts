@@ -1,13 +1,13 @@
 import type { Component } from 'vue'
 
-import { sectionCount } from '../../shared/sections'
+import { sectionCount } from '../../core/sections'
 import {
   resolveSectionClassName,
   resolveSectionHead,
   resolveSectionTokens,
   type ResolvedTheme,
-} from '../../shared/theme'
-import type { TemplateConfig, TemplateResume } from '../../types'
+} from '../../core/theme'
+import type { TemplateConfig, TemplateResume } from '../../core/types'
 import AwardsSection from './AwardsSection.vue'
 import CustomSection from './CustomSection.vue'
 import EducationSection from './EducationSection.vue'

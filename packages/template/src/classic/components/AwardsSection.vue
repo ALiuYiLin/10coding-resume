@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { descriptionLines } from '../../shared/sections'
-import type { SectionHeadVariant, TemplateExperience } from '../../types'
+import { descriptionLines } from '../../core/sections'
+import type { SectionHeadVariant, TemplateAward } from '../../core/types'
 import ClassicEntry from './ClassicEntry.vue'
 import SectionHead from './SectionHead.vue'
 
 const props = withDefaults(
   defineProps<{
-    experiences: TemplateExperience[]
+    awards: TemplateAward[]
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -26,24 +26,24 @@ const props = withDefaults(
   },
 )
 
-const visible = computed(() => props.experiences.slice(props.start, props.end))
+const visible = computed(() => props.awards.slice(props.start, props.end))
 </script>
 
 <template>
-  <section class="classic-section classic-section--experience">
+  <section class="classic-section classic-section--awards">
     <SectionHead
       v-if="showHeading"
-      label="工作经历"
+      label="荣誉与奖项"
       :variant="variant"
       :class-name="className"
     />
     <ClassicEntry
       v-for="item in visible"
-      :key="item.id"
-      :primary="item.company"
-      :secondary="item.role"
-      :meta="item.period"
-      :lines="descriptionLines(item.description)"
+      :key="item.title"
+      :primary="item.title"
+      :secondary="item.source"
+      :meta="item.year"
+      :lines="item.description ? descriptionLines(item.description) : []"
       :compact="compact"
     />
   </section>

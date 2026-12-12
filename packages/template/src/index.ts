@@ -1,48 +1,48 @@
 export {
-  ClassicEntry,
-  ClassicHead,
-  ClassicSingle,
-  ClassicSingleColumn,
-  SectionHead,
-  SummarySection,
-  ObjectiveSection,
-  ExperienceSection,
-  ProjectsSection,
-  EducationSection,
-  SkillsSection,
-  LanguagesSection,
-  AwardsSection,
-  CustomSection,
-  type SectionUnit,
-} from './templates/classic-single'
-export { default as TemplateRenderer } from './TemplateRenderer.vue'
-export { ClassicTwoColumn } from './templates/classic-two-column'
-export { ClassicColorBlock } from './templates/classic-color-block'
-export { TemplateFullscreenPreview } from './fullscreen'
+  default as ClassicSingleColumn,
+  default as ClassicSingle,
+} from './classic/ClassicSingleColumn.vue'
+export { default as ClassicTwoColumn } from './classic/ClassicTwoColumn.vue'
+export { default as ClassicEntry } from './classic/components/ClassicEntry.vue'
+export { default as ClassicHead } from './classic/components/ClassicHead.vue'
+export { default as SectionHead } from './classic/components/SectionHead.vue'
+export { default as SummarySection } from './classic/components/SummarySection.vue'
+export { default as ObjectiveSection } from './classic/components/ObjectiveSection.vue'
+export { default as ExperienceSection } from './classic/components/ExperienceSection.vue'
+export { default as ProjectsSection } from './classic/components/ProjectsSection.vue'
+export { default as EducationSection } from './classic/components/EducationSection.vue'
+export { default as SkillsSection } from './classic/components/SkillsSection.vue'
+export { default as LanguagesSection } from './classic/components/LanguagesSection.vue'
+export { default as AwardsSection } from './classic/components/AwardsSection.vue'
+export { default as CustomSection } from './classic/components/CustomSection.vue'
+export type { SectionUnit } from './classic/components/sections'
+export { default as TemplateRenderer } from './core/TemplateRenderer.vue'
+export { TemplateFullscreenPreview } from './viewer'
 export {
   customSectionKey,
   defaultSectionOrder,
   sectionCount,
   sectionLabel,
-} from './shared/sections'
-export { paginateSectionHeights } from './shared/pager'
-export { classicSingleMeta } from './templates/classic-single/meta'
-export { classicTwoColumnMeta } from './templates/classic-two-column/meta'
-export { classicColorBlockMeta } from './templates/classic-color-block/meta'
+} from './core/sections'
+export { paginateSectionHeights } from './core/pager'
+export { classicSinglePreset } from './presets/classic-single'
+export { classicTwoColumnPreset } from './presets/classic-two-column'
+export { classicColorBlockPreset } from './presets/classic-color-block'
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {
   ResumeTemplateDefinition,
   TemplateAward,
   TemplateConfig,
+  TemplateCustomSection,
+  TemplateEducation,
+  TemplateExperience,
+  TemplatePreset,
+  TemplateProject,
+  TemplateResume,
   TemplateToken,
   TemplateTokens,
   ThemeName,
   SectionHeadVariant,
   SectionStyleConfig,
-  TemplateCustomSection,
-  TemplateEducation,
-  TemplateExperience,
-  TemplateProject,
-  TemplateResume,
-} from './types'
+} from './core/types'

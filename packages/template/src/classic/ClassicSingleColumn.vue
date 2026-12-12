@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import { paginateSectionHeights, type SectionPagination } from '../../shared/pager'
-import { visibleSections } from '../../shared/sections'
-import { resolveTheme } from '../../shared/theme'
-import type { TemplateConfig, TemplateResume, ThemeName } from '../../types'
-import ClassicHead from './ClassicHead.vue'
-import { buildSectionUnits, type SectionUnit } from './sections'
+import { paginateSectionHeights, type SectionPagination } from '../core/pager'
+import { visibleSections } from '../core/sections'
+import { resolveTheme } from '../core/theme'
+import type { TemplateConfig, TemplateResume, ThemeName } from '../core/types'
+import ClassicHead from './components/ClassicHead.vue'
+import { buildSectionUnits, type SectionUnit } from './components/sections'
 
 const PAGE_CONTENT_HEIGHT = 700
 const SECTION_GAP = 8

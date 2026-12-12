@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import ClassicSingle from '../classic-single/ClassicSingle.vue'
-import type { TemplateConfig, TemplateResume } from '../../types'
+import ClassicSingleColumn from '../classic/ClassicSingleColumn.vue'
+import { getTemplate } from '../registry'
+import type { TemplateConfig, TemplateResume } from './types'
 
 const props = withDefaults(
   defineProps<{
+    templateId?: string
     resume: TemplateResume
     config?: TemplateConfig
     page?: number
   }>(),
   {
+    templateId: 'classic-single',
     config: () => ({}),
     page: 0,
   },
@@ -21,22 +24,21 @@ const emit = defineEmits<{
   'pages-change': [pages: number, overflow: boolean]
 }>()
 
+const preset = computed(() => getTemplate(props.templateId))
+const component = computed(() => preset.value?.component ?? ClassicSingleColumn)
 const config = computed(() => ({
+  ...preset.value?.defaultConfig,
   ...props.config,
-  sectionOrder: props.config.sectionOrder?.length
-    ? props.config.sectionOrder
-    : ['basic', 'experience', 'projects', 'education', 'awards', 'skills', 'languages'],
-  accent: props.config.accent ?? '#8A3B2E',
 }))
 </script>
 
 <template>
-  <ClassicSingle
-    default-theme="classic-color-block"
+  <component
+    :is="component"
     :resume="props.resume"
     :config="config"
     :page="props.page"
     @update:page="emit('update:page', $event)"
-    @pages-change="(count, overflow) => emit('pages-change', count, overflow)"
+    @pages-change="(count: number, overflow: boolean) => emit('pages-change', count, overflow)"
   />
 </template>

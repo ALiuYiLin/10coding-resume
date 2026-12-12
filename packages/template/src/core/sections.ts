@@ -1,4 +1,4 @@
-import type { TemplateResume } from '../types'
+import type { TemplateResume } from './types'
 
 const FIXED_SECTIONS = [
   { key: 'basic', label: '基本信息' },

@@ -328,13 +328,28 @@ window.print()
 | `config` | `TemplateConfig` | `{}` | 区块配置；主列/次列由模板分配 |
 | `page` | `number` | `0` | 当前页，0-based |
 
-### ClassicColorBlock
+### classic-color-block 预设
 
-| Prop | 类型 | 默认 | 说明 |
-| --- | --- | --- | --- |
-| `resume` | `TemplateResume` | 必填 | 简历数据 |
-| `config` | `TemplateConfig` | `{}` | 区块配置，默认砖红色 |
-| `page` | `number` | `0` | 当前页，0-based |
+`classic-color-block` 不是独立组件，而是：
+
+```text
+ClassicSingleColumn + defaultConfig: { theme: 'classic-color-block' }
+```
+
+直接使用：
+
+```vue
+<ClassicSingleColumn
+  :resume="resume"
+  :config="{ theme: 'classic-color-block' }"
+/>
+```
+
+也可以继续用 `TemplateRenderer`：
+
+```vue
+<TemplateRenderer template-id="classic-color-block" :resume="resume" />
+```
 
 ### TemplateRenderer
 

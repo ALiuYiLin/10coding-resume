@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { SectionHeadVariant } from '../../types'
+import type { SectionHeadVariant } from '../../core/types'
 import SectionHead from './SectionHead.vue'
 
 const props = withDefaults(

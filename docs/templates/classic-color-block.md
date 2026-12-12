@@ -19,13 +19,17 @@ demo/template-color-block
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ClassicColorBlock } from '@10coding-resume/template'
+import { ClassicSingleColumn } from '@10coding-resume/template'
 
 const page = ref(0)
 </script>
 
 <template>
-  <ClassicColorBlock v-model:page="page" :resume="resume" />
+  <ClassicSingleColumn
+    v-model:page="page"
+    :resume="resume"
+    :config="{ theme: 'classic-color-block' }"
+  />
 </template>
 ```
 

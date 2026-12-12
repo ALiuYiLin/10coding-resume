@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { SectionHeadVariant, TemplateEducation } from '../../types'
+import { descriptionLines } from '../../core/sections'
+import type { SectionHeadVariant, TemplateProject } from '../../core/types'
 import ClassicEntry from './ClassicEntry.vue'
 import SectionHead from './SectionHead.vue'
 
 const props = withDefaults(
   defineProps<{
-    education: TemplateEducation[]
+    projects: TemplateProject[]
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -25,24 +26,25 @@ const props = withDefaults(
   },
 )
 
-const visible = computed(() => props.education.slice(props.start, props.end))
+const visible = computed(() => props.projects.slice(props.start, props.end))
 </script>
 
 <template>
-  <section class="classic-section classic-section--education">
+  <section class="classic-section classic-section--projects">
     <SectionHead
       v-if="showHeading"
-      label="教育经历"
+      label="项目经历"
       :variant="variant"
       :class-name="className"
     />
     <ClassicEntry
       v-for="item in visible"
-      :key="item.school"
-      :primary="item.school"
-      :secondary="item.degree"
-      :meta="item.period"
-      compact
+      :key="item.name"
+      :primary="item.name"
+      :secondary="item.role"
+      :meta="item.year"
+      :lines="descriptionLines(item.description)"
+      :compact="compact"
     />
   </section>
 </template>

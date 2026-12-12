@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TemplateResume } from '../../types'
+import type { TemplateResume } from '../../core/types'
 
 defineProps<{
   resume: TemplateResume

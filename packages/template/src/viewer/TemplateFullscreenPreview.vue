@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import TemplateRenderer from '../TemplateRenderer.vue'
-import type { TemplateConfig, TemplateResume } from '../types'
+import TemplateRenderer from '../core/TemplateRenderer.vue'
+import type { TemplateConfig, TemplateResume } from '../core/types'
 
 const PAGE_WIDTH = 560
 const PAGE_HEIGHT = 792

@@ -119,4 +119,7 @@ export interface ResumeTemplateDefinition {
   }
   accent: string
   component: Component
+  defaultConfig?: TemplateConfig
 }
+
+export interface TemplatePreset extends ResumeTemplateDefinition {}
