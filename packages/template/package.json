@@ -1,0 +1,37 @@
+{
+  "name": "@10coding-resume/template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "10coding Resume 简历模板包：从 ui/pencil 提取的数据驱动模板",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "rollup -c && vue-tsc -p tsconfig.build.json && node scripts/copy-css.mjs",
+    "type-check": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "esbuild": "^0.28.2",
+    "rollup": "^4.70.2",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "typescript": "~5.9.3",
+    "unplugin-vue": "^8.0.1",
+    "vue": "^3.5.47",
+    "vue-tsc": "^3.4.1"
+  }
+}

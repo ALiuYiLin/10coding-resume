@@ -27,6 +27,7 @@ export default defineConfig({
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '设计令牌', link: '/guide/tokens' },
+            { text: '模板包', link: '/guide/template' },
           ],
         },
       ],

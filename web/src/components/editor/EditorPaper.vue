@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { Button } from '@10coding-resume/components'
+import { ClassicSingleColumn } from '@10coding-resume/template'
 
 import ResumeBlockView from '@/components/editor/ResumeBlockView.vue'
 import PaperToolbar from '@/components/editor/PaperToolbar.vue'
@@ -29,6 +30,7 @@ const emit = defineEmits<{
 
 const store = useResumeStore()
 const design = computed(() => props.design ?? store.design)
+const isTemplate = computed(() => design.value.layout === 'single')
 const sectionOrder = computed(() => props.sectionOrder ?? store.sectionOrder)
 const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSections)
 const PAGE_CONTENT_HEIGHT = 712
@@ -85,6 +87,11 @@ function scheduleMeasure(): void {
   }, 200)
 }
 
+function onTemplatePages(count: number, isOverflow: boolean): void {
+  overflow.value = isOverflow
+  store.setPagination(count, isOverflow)
+}
+
 function zoomIn(): void {
   store.setZoom(store.zoom + 10)
 }
@@ -133,8 +140,22 @@ watch(blocks, scheduleMeasure, { deep: true })
       内容超出单页高度，建议压缩排版或拆分条目。
     </p>
 
-    <div class="paper-stage" :style="{ transform: `scale(${store.zoom / 100})` }">
-      <div class="paper screen-page">
+    <div
+      class="paper-stage"
+      :class="{ 'paper-stage--template': isTemplate }"
+      :style="{ transform: `scale(${store.zoom / 100})` }"
+    >
+      <ClassicSingleColumn
+        v-if="isTemplate"
+        :resume="props.resume"
+        :section-order="sectionOrder"
+        :hidden-sections="hiddenSections"
+        :page="store.pageIndex"
+        :accent="design.accent"
+        @update:page="store.setPageIndex"
+        @pages-change="onTemplatePages"
+      />
+      <div v-else class="paper screen-page">
         <ResumeBlockView
           v-for="(block, index) in currentPage"
           :key="block.id"
@@ -145,7 +166,7 @@ watch(blocks, scheduleMeasure, { deep: true })
       </div>
     </div>
 
-    <div class="print-pages">
+    <div v-if="!isTemplate" class="print-pages">
       <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="paper">
         <ResumeBlockView
           v-for="(block, index) in page"
@@ -157,7 +178,7 @@ watch(blocks, scheduleMeasure, { deep: true })
       </div>
     </div>
 
-    <div ref="measureEl" class="measure" aria-hidden="true">
+    <div v-if="!isTemplate" ref="measureEl" class="measure" aria-hidden="true">
       <ResumeBlockView
         v-for="block in blocks"
         :key="`m-${block.id}`"

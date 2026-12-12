@@ -1,23 +1,27 @@
 # 10coding Resume
 
-在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`docs/` 为 VitePress 组件文档站，`ui/` 存放 Pencil 设计稿。
+在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/template` 为数据驱动简历模板包，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
 
 ## 目录结构
 
 ```
 .
 ├── packages/
-│   └── components/       # @10coding-resume/components 组件库
-│       ├── src/
-│       │   ├── components/    # button / badge / card / input / textarea / label / field / nav-item / resume-card
-│       │   ├── lib/utils.ts   # cn()
-│       │   ├── styles/        # tokens.css 设计令牌 + theme.css 语义映射 + style.css 入口
-│       │   └── index.ts
-│       ├── rollup.config.mjs  # JS + 类型构建
-│       └── gulpfile.mjs       # 样式构建
+│   ├── components/       # @10coding-resume/components 组件库
+│   │   ├── src/
+│   │   │   ├── components/    # button / badge / card / input / textarea / label / field / nav-item / resume-card
+│   │   │   ├── lib/utils.ts   # cn()
+│   │   │   ├── styles/        # tokens.css 设计令牌 + theme.css 语义映射 + style.css 入口
+│   │   │   └── index.ts
+│   │   ├── rollup.config.mjs  # JS + 类型构建
+│   │   └── gulpfile.mjs       # 样式构建
+│   └── template/         # @10coding-resume/template 数据驱动简历模板包
+│       ├── src/classic-single/  # 模板 01 · 单栏经典
+│       ├── src/style.css
+│       └── src/index.ts
 ├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
 │   ├── .vitepress/       # 站点配置与主题
-│   ├── guide/            # 快速开始、设计令牌
+│   ├── guide/            # 快速开始、设计令牌、模板包
 │   └── components/       # 每个组件一页，含在线示例与 API
 ├── ui/                   # 设计稿与交付素材，不参与构建
 │   ├── pencil/           # .pen 设计文件
@@ -50,7 +54,7 @@
 ```bash
 pnpm install      # 安装 workspace 依赖
 pnpm dev          # web 开发服务器（http://localhost:5173）
-pnpm build        # 递归构建所有包（components → docs → web）
+pnpm build        # 递归构建所有包（components → template → docs → web）
 pnpm preview      # 预览 web 构建产物
 pnpm type-check   # 递归做 vue-tsc 类型检查
 

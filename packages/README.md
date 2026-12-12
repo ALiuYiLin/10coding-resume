@@ -4,7 +4,8 @@ pnpm workspace 成员，包名统一带 `@10coding-resume/` 前缀。
 
 ```
 packages/
-└── components/     # Vue 组件库（shadcn-vue + Tailwind v4 + rollup/gulp 构建）
+├── components/     # Vue 组件库（shadcn-vue + Tailwind v4 + rollup/gulp 构建）
+└── template/       # 数据驱动简历模板包（模板 01 · 单栏经典）
 ```
 
 约定：

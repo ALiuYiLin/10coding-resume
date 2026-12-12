@@ -244,6 +244,12 @@ body {
     display: none !important;
   }
 
+  .paper-stage--template {
+    display: block !important;
+    width: 560px;
+    transform: none !important;
+  }
+
   .print-pages {
     display: block !important;
     width: 560px;
@@ -260,6 +266,25 @@ body {
   }
 
   .print-pages .paper:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .ct-print-pages {
+    display: block !important;
+    width: 560px;
+    margin: 0;
+    zoom: 1.4173;
+  }
+
+  .ct-print-pages .ct-page {
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .ct-print-pages .ct-page:last-child {
     break-after: auto;
     page-break-after: auto;
   }
