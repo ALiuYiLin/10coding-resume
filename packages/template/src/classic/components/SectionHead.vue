@@ -24,6 +24,10 @@ const showRule = computed(
     class="classic-section-head"
     :class="[`classic-section-head--${variant}`, className]"
   >
+    <span
+      v-if="showRule && variant === 'centered'"
+      class="classic-section-rule classic-section-rule--before"
+    />
     <span v-if="variant === 'number' && number > 0" class="classic-section-number">
       {{ String(number).padStart(2, '0') }}
     </span>
@@ -88,17 +92,24 @@ const showRule = computed(
 }
 
 .classic-section-head--centered {
-  justify-content: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--classic-section-head-gap, 7px);
+  align-items: center;
 }
 
 .classic-section-head--centered .classic-section-title {
+  grid-column: 2;
   text-align: center;
 }
 
 .classic-section-head--centered .classic-section-rule {
-  flex: 0 0 100%;
-  margin-top: 2px;
+  grid-column: 3;
+  width: 100%;
+}
+
+.classic-section-head--centered .classic-section-rule--before {
+  grid-column: 1;
 }
 
 .classic-section-rule {
