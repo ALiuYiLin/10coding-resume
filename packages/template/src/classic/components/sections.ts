@@ -4,6 +4,7 @@ import { sectionCount } from '../../core/sections'
 import {
   resolveSectionClassName,
   resolveSectionHead,
+  resolveSectionRule,
   resolveSectionTokens,
   type ResolvedTheme,
 } from '../../core/theme'
@@ -116,10 +117,11 @@ export function buildSectionUnits(
     const base = baseProps(resume, key, config, theme, options.compact ?? false)
     if (!base) return []
 
+    const rule = resolveSectionRule(config, key)
     const tokens = resolveSectionTokens(config, key)
     const count = sectionCount(resume, key) ?? 0
     if (!LIST_SECTIONS.has(key) || count <= 1) {
-      return [{ key, component: base.component, props: { ...base.props, style: tokens, sectionNumber: sectionNumbers.get(key) ?? 0 }, start: 0, end: count }]
+      return [{ key, component: base.component, props: { ...base.props, style: tokens, sectionNumber: sectionNumbers.get(key) ?? 0, rule }, start: 0, end: count }]
     }
 
     return Array.from({ length: count }, (_, index) => ({
@@ -129,6 +131,7 @@ export function buildSectionUnits(
         ...base.props,
         style: tokens,
         sectionNumber: sectionNumbers.get(key) ?? 0,
+        rule,
         start: index,
         end: index + 1,
         showHeading: index === 0,

@@ -11,6 +11,7 @@ const props = withDefaults(
     className?: string
     compact?: boolean
     sectionNumber?: number
+    rule?: boolean
   }>(),
   { variant: 'normal', className: '', compact: false, sectionNumber: 0 },
 )
@@ -30,6 +31,7 @@ const items = computed(() =>
       :variant="variant"
       :class-name="className"
       :number="sectionNumber"
+      :rule="rule"
     />
     <div v-if="compact" class="classic-skill-list">
       <span v-for="item in items" :key="item">{{ item }}</span>

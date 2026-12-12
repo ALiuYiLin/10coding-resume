@@ -15,6 +15,7 @@ const props = withDefaults(
     end?: number
     showHeading?: boolean
     sectionNumber?: number
+    rule?: boolean
   }>(),
   {
     variant: 'normal',
@@ -38,6 +39,7 @@ const visible = computed(() => props.education.slice(props.start, props.end))
       :variant="variant"
       :class-name="className"
       :number="sectionNumber"
+      :rule="rule"
     />
     <ClassicEntry
       v-for="item in visible"

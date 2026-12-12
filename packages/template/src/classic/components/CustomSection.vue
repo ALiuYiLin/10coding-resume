@@ -12,6 +12,7 @@ const props = withDefaults(
     variant?: SectionHeadVariant
     className?: string
     sectionNumber?: number
+    rule?: boolean
   }>(),
   { variant: 'normal', className: '', sectionNumber: 0 },
 )
@@ -26,6 +27,7 @@ const lines = computed(() => descriptionLines(props.content))
       :variant="variant"
       :class-name="className"
       :number="sectionNumber"
+      :rule="rule"
     />
     <p v-for="(line, index) in lines" :key="index" class="classic-plain">
       {{ line }}

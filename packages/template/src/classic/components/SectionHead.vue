@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import type { SectionHeadVariant } from '../../core/types'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label: string
     variant?: SectionHeadVariant
+    rule?: boolean
     className?: string
     number?: number
   }>(),
   { variant: 'normal', className: '', number: 0 },
+)
+
+const showRule = computed(
+  () => props.rule ?? (props.variant !== 'plain' && props.variant !== 'centered'),
 )
 </script>
 
@@ -21,10 +28,7 @@ withDefaults(
       {{ String(number).padStart(2, '0') }}
     </span>
     <span class="classic-section-title">{{ label }}</span>
-    <span
-      v-if="variant !== 'plain' && variant !== 'centered'"
-      class="classic-section-rule"
-    />
+    <span v-if="showRule" class="classic-section-rule" />
   </div>
 </template>
 

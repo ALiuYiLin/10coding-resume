@@ -17,6 +17,7 @@ const props = withDefaults(
     end?: number
     showHeading?: boolean
     sectionNumber?: number
+    rule?: boolean
     presentation?: 'standard' | 'timeline' | 'compact'
   }>(),
   {
@@ -42,6 +43,7 @@ const visible = computed(() => props.experiences.slice(props.start, props.end))
       :variant="variant"
       :class-name="className"
       :number="sectionNumber"
+      :rule="rule"
     />
     <ExperienceTimeline v-if="presentation === 'timeline'" :experiences="visible" />
     <template v-else>

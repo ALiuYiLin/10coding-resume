@@ -95,9 +95,11 @@ interface TemplateConfig {
   theme?: ThemeName
   header?: HeaderConfig
   sectionHead?: SectionHeadVariant
+  sectionRule?: boolean
   tokens?: Partial<Record<TemplateToken, string>>
   sections?: Partial<Record<string, {
     head?: SectionHeadVariant
+    rule?: boolean
     presentation?: SectionPresentation
     className?: string
     tokens?: Partial<Record<TemplateToken, string>>

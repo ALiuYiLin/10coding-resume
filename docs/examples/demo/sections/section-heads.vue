@@ -1,14 +1,32 @@
 <script setup lang="ts">
 import { SectionHead, type SectionHeadVariant } from '@10coding-resume/template'
 
-const variants: SectionHeadVariant[] = ['normal', 'brick', 'number', 'plain', 'centered']
+interface HeadExample {
+  label: string
+  variant: SectionHeadVariant
+  rule?: boolean
+}
+
+const examples: HeadExample[] = [
+  { label: 'normal', variant: 'normal' },
+  { label: 'normal / rule: false', variant: 'normal', rule: false },
+  { label: 'brick', variant: 'brick' },
+  { label: 'number', variant: 'number' },
+  { label: 'plain / rule: true', variant: 'plain', rule: true },
+  { label: 'centered / rule: true', variant: 'centered', rule: true },
+]
 </script>
 
 <template>
   <div class="section-head-demo" :style="{ '--classic-accent': '#14584A' }">
-    <div v-for="variant in variants" :key="variant" class="section-head-demo__item">
-      <span class="section-head-demo__label">{{ variant }}</span>
-      <SectionHead label="工作经历" :variant="variant" :number="1" />
+    <div v-for="item in examples" :key="item.label" class="section-head-demo__item">
+      <span class="section-head-demo__label">{{ item.label }}</span>
+      <SectionHead
+        label="工作经历"
+        :variant="item.variant"
+        :rule="item.rule"
+        :number="1"
+      />
     </div>
   </div>
 </template>
@@ -26,7 +44,7 @@ const variants: SectionHeadVariant[] = ['normal', 'brick', 'number', 'plain', 'c
 
 .section-head-demo__item {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 150px 1fr;
   gap: 14px;
   align-items: start;
 }
@@ -36,5 +54,12 @@ const variants: SectionHeadVariant[] = ['normal', 'brick', 'number', 'plain', 'c
   color: var(--vp-c-text-3);
   font-family: var(--vp-font-family-mono);
   font-size: 10px;
+}
+
+@media (max-width: 600px) {
+  .section-head-demo__item {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
 }
 </style>

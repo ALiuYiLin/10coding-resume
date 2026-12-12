@@ -8,6 +8,7 @@ withDefaults(
     variant?: SectionHeadVariant
     className?: string
     sectionNumber?: number
+    rule?: boolean
   }>(),
   { variant: 'normal', className: '', sectionNumber: 0 },
 )
@@ -20,6 +21,7 @@ withDefaults(
       :variant="variant"
       :class-name="className"
       :number="sectionNumber"
+      :rule="rule"
     />
     <p class="classic-plain">{{ languages }}</p>
   </section>

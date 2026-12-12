@@ -207,6 +207,13 @@ export function resolveSectionHead(
   return config?.sections?.[sectionKey]?.head ?? config?.sectionHead ?? theme.sectionHead
 }
 
+export function resolveSectionRule(
+  config: TemplateConfig | undefined,
+  sectionKey: string,
+): boolean | undefined {
+  return config?.sections?.[sectionKey]?.rule ?? config?.sectionRule
+}
+
 export function resolveSectionClassName(
   config: TemplateConfig | undefined,
   sectionKey: string,

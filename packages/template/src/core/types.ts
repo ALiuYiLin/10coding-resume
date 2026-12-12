@@ -104,6 +104,7 @@ export type TemplateTokens = Partial<Record<TemplateToken, string>>
 
 export interface SectionStyleConfig {
   head?: SectionHeadVariant
+  rule?: boolean
   presentation?: SectionPresentation
   className?: string
   tokens?: TemplateTokens
@@ -114,6 +115,7 @@ export interface TemplateConfig {
   header?: HeaderConfig
   sidebar?: SidebarConfig
   sectionHead?: SectionHeadVariant
+  sectionRule?: boolean
   sections?: Partial<Record<string, SectionStyleConfig>>
   classNames?: {
     root?: string
