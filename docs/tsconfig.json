@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "types": ["vitepress/client"],
+    "paths": {
+      "@10coding-resume/components": ["../packages/components/src/index.ts"],
+      "@10coding-resume/template": ["../packages/template/src/index.ts"]
+    }
+  },
+  "include": [
+    ".vitepress/theme/**/*.ts",
+    "examples/**/*.ts",
+    "examples/**/*.vue"
+  ],
+  "exclude": [".vitepress/dist", ".vitepress/cache"]
+}
