@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import ClassicSingleColumn from '../classic-single/ClassicSingleColumn.vue'
+import TemplateDocument from '../document/TemplateDocument.vue'
 import type { TemplateResume } from '../types'
 
 const PAGE_WIDTH = 560
@@ -15,6 +15,8 @@ const props = withDefaults(
     resume: TemplateResume
     title?: string
     page?: number
+    layout?: 'single' | 'two-col' | 'compact'
+    font?: 'inter' | 'source'
     sectionOrder?: string[]
     hiddenSections?: string[]
     accent?: string
@@ -22,6 +24,8 @@ const props = withDefaults(
   {
     title: '模板预览',
     page: 0,
+    layout: 'single',
+    font: 'inter',
     sectionOrder: () => [],
     hiddenSections: () => [],
     accent: '#14584A',
@@ -278,8 +282,10 @@ onBeforeUnmount(() => {
           :style="{ width: `${PAGE_WIDTH * scale}px`, height: `${PAGE_HEIGHT * scale}px` }"
         >
           <div class="tpl-fullscreen__scale" :style="{ transform: `scale(${scale})` }">
-            <ClassicSingleColumn
+            <TemplateDocument
               :resume="props.resume"
+              :layout="props.layout"
+              :font="props.font"
               :page="props.page"
               :section-order="props.sectionOrder"
               :hidden-sections="props.hiddenSections"

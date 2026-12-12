@@ -7,8 +7,10 @@
 | 模板 | ID | 版式 | 说明 |
 | --- | --- | --- | --- |
 | [经典单列](/templates/classic-single) | `classic-single` | 单栏，560 × 792 | 大标题抬头、细分隔线小节 |
+| [经典双栏](/templates/classic-two-column) | `classic-two-column` | 双栏，560 × 792 | 左栏信息/技能，右栏经历/项目 |
+| [紧凑单栏](/templates/classic-compact) | `classic-compact` | 单栏，560 × 792 | 内容较多时自动紧凑缩放 |
 
-后续模板会按「经典双列」「时间轴」「左侧栏」等独立成页，入口统一放在本目录。
+后续模板会按「时间轴」「左侧栏」等独立成页，入口统一放在本目录。
 
 ## 安装与引入
 
@@ -151,6 +153,8 @@ window.print()
 | `resume` | `TemplateResume` | 必填 | 简历数据 |
 | `title` | `string` | `模板预览` | 工具栏标题 |
 | `page` | `number` | `0` | 当前页 |
+| `layout` | `'single' \| 'two-col' \| 'compact'` | `'single'` | 版式 |
+| `font` | `'inter' \| 'source'` | `'inter'` | 字体 |
 | `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
 | `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
 | `accent` | `string` | `#14584A` | 强调色 |
