@@ -9,3 +9,17 @@ defineProps<{
     <p class="classic-summary">{{ text }}</p>
   </section>
 </template>
+
+<style scoped>
+.classic-section {
+  padding-top: 8px;
+}
+
+.classic-root .classic-summary {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 9px;
+  line-height: 1.74;
+}
+
+</style>

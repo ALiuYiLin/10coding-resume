@@ -46,3 +46,10 @@ const visible = computed(() => props.education.slice(props.start, props.end))
     />
   </section>
 </template>
+
+<style scoped>
+.classic-section {
+  padding-top: 8px;
+}
+
+</style>

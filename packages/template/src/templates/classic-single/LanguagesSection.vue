@@ -18,3 +18,17 @@ withDefaults(
     <p class="classic-plain">{{ languages }}</p>
   </section>
 </template>
+
+<style scoped>
+.classic-section {
+  padding-top: 8px;
+}
+
+.classic-root .classic-plain {
+  margin: 0;
+  color: var(--color-ink-2);
+  font-size: 9px;
+  line-height: 1.74;
+}
+
+</style>

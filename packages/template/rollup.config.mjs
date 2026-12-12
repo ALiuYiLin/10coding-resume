@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 
 import { nodeResolve } from '@rollup/plugin-node-resolve'
+import postcss from 'rollup-plugin-postcss'
 import esbuild from 'rollup-plugin-esbuild'
 import vue from 'unplugin-vue/rollup'
 
@@ -15,6 +16,7 @@ export default {
       preferBuiltins: false,
     }),
     vue({ include: [/\.vue$/] }),
+    postcss({ extract: 'sfc.css', minimize: false }),
     esbuild({
       include: /\.(ts|vue)$/,
       loaders: { '.vue': 'ts' },

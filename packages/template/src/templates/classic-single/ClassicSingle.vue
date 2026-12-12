@@ -116,3 +116,58 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.classic-root {
+  width: 560px;
+  font-family: var(--classic-font, var(--font-body));
+}
+
+.classic-screen {
+  display: block;
+}
+
+.classic-print {
+  display: none;
+}
+
+.classic-page {
+  display: flex;
+  width: 560px;
+  height: 792px;
+  flex-direction: column;
+  padding: 46px;
+  overflow: hidden;
+  background: var(--color-panel, #fff);
+  box-shadow: var(--shadow-paper, 0 12px 32px rgb(20 23 26 / 10%));
+}
+
+.classic-measure {
+  position: absolute;
+  top: -10000px;
+  left: -10000px;
+  width: 468px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media print {
+  .classic-screen {
+    display: none;
+  }
+
+  .classic-print {
+    display: block;
+  }
+
+  .classic-page {
+    box-shadow: none;
+    break-after: page;
+  }
+
+  .classic-page:last-child {
+    break-after: auto;
+  }
+}
+
+</style>
