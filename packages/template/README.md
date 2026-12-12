@@ -79,4 +79,4 @@ const resume: TemplateResume = {
 - 只负责版式与分页，不处理保存、分享、导出流程
 - CSS 通过 `@10coding-resume/template/style.css` 显式引入
 
-详细属性见 `docs/guide/template.md`。
+详细属性见 `docs/templates/index.md` 与 `docs/templates/classic-single.md`。

@@ -21,7 +21,8 @@
 │       └── src/index.ts
 ├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
 │   ├── .vitepress/       # 站点配置与主题
-│   ├── guide/            # 快速开始、设计令牌、模板包
+│   ├── guide/            # 快速开始、设计令牌
+│   ├── templates/        # 模板包与各模板示例（经典单列等）
 │   └── components/       # 每个组件一页，含在线示例与 API
 ├── ui/                   # 设计稿与交付素材，不参与构建
 │   ├── pencil/           # .pen 设计文件

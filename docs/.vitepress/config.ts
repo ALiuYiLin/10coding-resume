@@ -19,6 +19,7 @@ export default defineConfig({
     nav: [
       { text: '指南', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: '组件', link: '/components/button', activeMatch: '/components/' },
+      { text: '模板', link: '/templates/', activeMatch: '/templates/' },
     ],
 
     sidebar: {
@@ -28,7 +29,15 @@ export default defineConfig({
           items: [
             { text: '快速开始', link: '/guide/getting-started' },
             { text: '设计令牌', link: '/guide/tokens' },
-            { text: '模板包', link: '/guide/template' },
+          ],
+        },
+      ],
+      '/templates/': [
+        {
+          text: '模板',
+          items: [
+            { text: '模板包', link: '/templates/' },
+            { text: '经典单列', link: '/templates/classic-single' },
           ],
         },
       ],

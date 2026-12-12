@@ -1,21 +1,14 @@
 # 模板包
 
-
 `@10coding-resume/template` 是从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。模板只负责纸张版式，不依赖 Pinia、Vue Router 或 web 的业务状态。
 
-当前内置：
+## 模板列表
 
-| 模板 | ID | 版式 |
-| --- | --- | --- |
-| 模板 01 · 单栏经典 | `classic-single` | 单栏，560 × 792 |
+| 模板 | ID | 版式 | 说明 |
+| --- | --- | --- | --- |
+| [经典单列](/templates/classic-single) | `classic-single` | 单栏，560 × 792 | 大标题抬头、细分隔线小节 |
 
-## 在线预览
-
-下面是 `ClassicSingleColumn` 使用 `TemplateResume` 数据实际渲染的效果。
-
-:::demo 使用 TemplateResume 数据渲染模板 01，可切换页面
-demo/template
-:::
+后续模板会按「经典双列」「时间轴」「左侧栏」等独立成页，入口统一放在本目录。
 
 ## 安装与引入
 
@@ -35,7 +28,6 @@ import { ref } from 'vue'
 import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/template'
 
 const page = ref(0)
-
 const resume: TemplateResume = {
   name: '陈墨',
   headline: '高级前端工程师 · 6 年经验',
@@ -44,21 +36,11 @@ const resume: TemplateResume = {
   targetCompanies: '字节跳动、小红书',
   summary: '6 年前端经验，专注 B 端与增长中台建设。',
   customSections: [],
-  experiences: [
-    {
-      id: 'exp-1',
-      company: '字节跳动',
-      role: '高级前端工程师',
-      period: '2022.03 — 至今',
-      description: '主导增长中台前端架构升级，活动页搭建耗时由 3 天降至 4 小时。\n建设统一投放组件库，接入 6 条业务线。',
-    },
-  ],
+  experiences: [],
   projects: [],
-  education: [
-    { school: '浙江大学', degree: '计算机科学与技术 · 硕士', period: '2016 — 2019' },
-  ],
-  skills: 'TypeScript · React · Vue 3 · Node.js',
-  languages: '英语 CET-6 · 普通话（母语）',
+  education: [],
+  skills: '',
+  languages: '',
   awards: [],
 }
 </script>
@@ -73,23 +55,11 @@ const resume: TemplateResume = {
 组件会根据内容自动分页，并把页数通过 `pages-change` 抛出：
 
 ```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { ClassicSingleColumn } from '@10coding-resume/template'
-
-const page = ref(0)
-const pageCount = ref(1)
-</script>
-
-<template>
-  <ClassicSingleColumn
-    v-model:page="page"
-    :resume="resume"
-    @pages-change="pageCount = $event"
-  />
-
-  <p>第 {{ page + 1 }} / {{ pageCount }} 页</p>
-</template>
+<ClassicSingleColumn
+  v-model:page="page"
+  :resume="resume"
+  @pages-change="(count, overflow) => { pageCount = count; hasOverflow = overflow }"
+/>
 ```
 
 - `v-model:page` 是 0-based 页码
@@ -113,7 +83,7 @@ const pageCount = ref(1)
 
 ## 全屏预览
 
-模板包提供独立的 `TemplateFullscreenPreview`，不依赖 `DialogShell`：
+模板包提供独立的 `TemplateFullscreenPreview`，不使用 `DialogShell`：
 
 ```vue
 <script setup lang="ts">
@@ -142,7 +112,6 @@ const page = ref(0)
 - `− / ＋` 调整缩放（50%–300%），`Ctrl + 滚轮` 连续缩放
 - `Ctrl + 0` 恢复适合页面
 - 支持 `Esc` 关闭、锁定背景滚动、焦点还原
-- 全屏内部同样使用 `ClassicSingleColumn`，分页与打印保持一致
 
 ## 打印
 
@@ -159,6 +128,8 @@ window.print()
 
 ## API
 
+### ClassicSingleColumn
+
 | Prop | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `resume` | `TemplateResume` | 必填 | 简历数据 |
@@ -166,6 +137,11 @@ window.print()
 | `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
 | `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
 | `accent` | `string` | `#14584A` | 强调色 |
+
+| Event | 参数 | 说明 |
+| --- | --- | --- |
+| `update:page` | `page: number` | 当前页变化 |
+| `pages-change` | `(pageCount, overflow)` | 分页完成 |
 
 ### TemplateFullscreenPreview
 
@@ -185,11 +161,6 @@ window.print()
 | `update:page` | `page: number` | 当前页变化 |
 | `pages-change` | `(pageCount, overflow)` | 分页结果 |
 
-| Event | 参数 | 说明 |
-| --- | --- | --- |
-| `update:page` | `page: number` | 当前页变化 |
-| `pages-change` | `(pageCount, overflow)` | 分页完成 |
-
 ## 数据映射
 
 | 模板位置 | 数据字段 |
@@ -205,16 +176,3 @@ window.print()
 | 语言 | `resume.languages` |
 | 荣誉奖项 | `resume.awards` |
 | 自定义区块 | `resume.customSections` |
-
-## 设计参数
-
-模板 01 取自 Pencil 节点 `gkHAZ`：
-
-- 页面：560 × 792，padding 46
-- 姓名：26px / 700
-- 小节标题：9.2px / 700 / letter-spacing 1.3
-- 正文：9px / line-height 1.76
-- 强调色：`#14584A`
-- 字体：Bricolage Grotesque / Inter / IBM Plex Mono
-
-颜色与字体优先使用宿主应用的 `--resume-*` / `--color-*` 变量，缺省时使用模板内置值。
