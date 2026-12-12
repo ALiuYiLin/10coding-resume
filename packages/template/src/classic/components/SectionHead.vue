@@ -94,6 +94,6 @@ withDefaults(
 .classic-section-rule {
   width: 100%;
   height: 1px;
-  background: var(--color-line);
+  background: var(--color-line, #e1e5e5);
 }
 </style>

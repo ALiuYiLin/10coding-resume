@@ -30,14 +30,41 @@ const visible = computed(() => props.experiences)
 
 <style scoped>
 .classic-timeline {
+  --classic-timeline-axis-left: 96px;
+
+  position: relative;
   display: flex;
   flex-direction: column;
 }
 
+.classic-timeline::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--classic-timeline-axis-left);
+  width: 1px;
+  background: var(--color-line, #e1e5e5);
+  content: '';
+}
+
 .classic-timeline__item {
+  position: relative;
   display: flex;
   gap: 12px;
   padding-top: 4px;
+}
+
+.classic-timeline__item::before {
+  position: absolute;
+  top: 9px;
+  left: calc(var(--classic-timeline-axis-left) - 3px);
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-panel, #fff);
+  border-radius: 50%;
+  background: var(--classic-accent);
+  content: '';
 }
 
 .classic-timeline__time {
@@ -57,7 +84,6 @@ const visible = computed(() => props.experiences)
   flex-direction: column;
   gap: 2.4px;
   padding-left: 12px;
-  border-left: 1px solid var(--color-line);
 }
 
 .classic-timeline__head {
@@ -79,7 +105,7 @@ const visible = computed(() => props.experiences)
 
 .classic-timeline__line {
   margin: 0;
-  color: var(--color-ink-2);
+  color: var(--color-ink-2, #5c6366);
   font-size: var(--classic-bullet-size, 8.8px);
   line-height: var(--classic-bullet-line-height, 1.7);
 }
