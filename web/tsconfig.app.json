@@ -6,7 +6,9 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@10coding-resume/components": ["../packages/components/src/index.ts"],
+      "@10coding-resume/template": ["../packages/template/src/index.ts"]
     }
   }
 }
