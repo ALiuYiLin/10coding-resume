@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { Button } from '@10coding-resume/components'
-import { TemplateDocument } from '@10coding-resume/template'
+import { TemplateRenderer } from '@10coding-resume/template'
 
 import PaperToolbar from '@/components/editor/PaperToolbar.vue'
 import type { EditorResume } from '@/data/mock'
@@ -26,6 +26,21 @@ const design = computed(() => props.design ?? store.design)
 const sectionOrder = computed(() => props.sectionOrder ?? store.sectionOrder)
 const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSections)
 const overflow = computed(() => store.hasOverflow)
+
+const templateId = computed(() =>
+  design.value.layout === 'two-col'
+    ? 'classic-two-column'
+    : design.value.layout === 'compact'
+      ? 'classic-color-block'
+      : 'classic-single',
+)
+
+const templateConfig = computed(() => ({
+  sectionOrder: sectionOrder.value,
+  hiddenSections: hiddenSections.value,
+  accent: design.value.accent,
+  font: design.value.font,
+}))
 const canvasEl = ref<HTMLElement>()
 
 function onPagesChange(count: number, isOverflow: boolean): void {
@@ -76,15 +91,11 @@ function fitWidth(): void {
       class="paper-stage paper-stage--template"
       :style="{ transform: `scale(${store.zoom / 100})` }"
     >
-      <TemplateDocument
+      <TemplateRenderer
+        :template-id="templateId"
         :resume="props.resume"
-        :layout="design.layout"
-        :font="design.font"
-        :section-order="sectionOrder"
-        :hidden-sections="hiddenSections"
+        :config="templateConfig"
         :page="store.pageIndex"
-        :accent="design.accent"
-        :force-compact="store.forceCompact"
         @update:page="store.setPageIndex"
         @pages-change="onPagesChange"
       />

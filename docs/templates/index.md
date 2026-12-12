@@ -1,16 +1,21 @@
 # 模板包
 
-`@10coding-resume/template` 是从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。模板只负责纸张版式，不依赖 Pinia、Vue Router 或 web 的业务状态。
+`@10coding-resume/template` 是从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。每个模板都是独立的 `resume + config → 页面` 组件，不依赖 Pinia、Vue Router 或 web 的业务状态。
+
+模板之间不共享通用 block 模型；只共享：
+
+- `TemplateResume` 数据契约
+- `TemplateConfig` 配置契约
+- 分页测量工具
+- 设计令牌与纸张样式
 
 ## 模板列表
 
 | 模板 | ID | 版式 | 说明 |
 | --- | --- | --- | --- |
 | [经典单列](/templates/classic-single) | `classic-single` | 单栏，560 × 792 | 大标题抬头、细分隔线小节 |
-| [经典双栏](/templates/classic-two-column) | `classic-two-column` | 双栏，560 × 792 | 左栏信息/技能，右栏经历/项目 |
+| [经典双栏](/templates/classic-two-column) | `classic-two-column` | 双栏，560 × 792 | 左主列经历/项目，右次列教育/技能 |
 | [单栏色块](/templates/classic-color-block) | `classic-color-block` | 单栏，560 × 792 | 砖红小节标签与页眉线 |
-
-后续模板会按「时间轴」「左侧栏」等独立成页，入口统一放在本目录。
 
 ## 安装与引入
 
@@ -52,40 +57,85 @@ const resume: TemplateResume = {
 </template>
 ```
 
+## 统一渲染
+
+应用层不需要知道模板细节，可以用 `TemplateRenderer` 按 ID 分发：
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { TemplateRenderer } from '@10coding-resume/template'
+
+const page = ref(0)
+const config = {
+  sectionOrder: ['basic', 'experience', 'projects', 'education', 'skills'],
+  hiddenSections: ['awards'],
+  accent: '#14584A',
+}
+</script>
+
+<template>
+  <TemplateRenderer
+    template-id="classic-two-column"
+    :resume="resume"
+    :config="config"
+    :page="page"
+    @update:page="page = $event"
+  />
+</template>
+```
+
+## 配置
+
+```ts
+interface TemplateConfig {
+  sectionOrder?: string[]
+  hiddenSections?: string[]
+  accent?: string
+  font?: 'inter' | 'source'
+}
+```
+
+支持的 section key：
+
+`basic`、`objective`、`experience`、`projects`、`education`、`skills`、`languages`、`awards`、`custom:<id>`。
+
+不同模板会按自身版式重新组织这些区块，例如双栏会把 `education/awards/skills/languages` 放入右侧次列。
+
 ## 多页与分页
 
-组件会根据内容自动分页，并把页数通过 `pages-change` 抛出：
+每个模板内部负责自己的分页，并通过 `pages-change` 抛出页数：
 
 ```vue
 <ClassicSingleColumn
   v-model:page="page"
   :resume="resume"
+  :config="{ sectionOrder, hiddenSections }"
   @pages-change="(count, overflow) => { pageCount = count; hasOverflow = overflow }"
 />
 ```
 
 - `v-model:page` 是 0-based 页码
 - `pages-change` 参数为 `(pageCount, overflow)`
-- 区块标题会与首条目绑定，避免标题单独留在页尾
-- 内容超过单页时自动生成新的 `.ct-page`
+- 单栏以 section 为分页单位
+- 双栏的主列/次列分别测量页码
+- 打印时输出全部页面
 
 ## 区块顺序与显隐
 
 ```vue
 <ClassicSingleColumn
   :resume="resume"
-  :section-order="['basic', 'experience', 'projects', 'education', 'skills']"
-  :hidden-sections="['awards']"
+  :config="{
+    sectionOrder: ['basic', 'experience', 'projects', 'education', 'skills'],
+    hiddenSections: ['awards'],
+  }"
 />
 ```
 
-支持的 key：
-
-`basic`、`objective`、`experience`、`projects`、`education`、`skills`、`languages`、`awards`、`custom:<id>`。
-
 ## 全屏预览
 
-模板包提供独立的 `TemplateFullscreenPreview`，不使用 `DialogShell`：
+模板包提供独立的 `TemplateFullscreenPreview`，通过 `templateId` 预览任意模板：
 
 ```vue
 <script setup lang="ts">
@@ -103,6 +153,7 @@ const page = ref(0)
     :open="open"
     :resume="resume"
     v-model:page="page"
+    template-id="classic-single"
     title="模板 01 · 单栏经典"
     @close="open = false"
   />
@@ -121,7 +172,7 @@ const page = ref(0)
 
 - 屏幕只显示当前页
 - `@media print` 下显示全部页面
-- 每个 `.ct-page` 为 560 × 792，打印时按 A4 缩放
+- 每个模板页面为 560 × 792，打印时按 A4 缩放
 - 需要应用层提供 `@page { size: A4 portrait; margin: 0 }`
 
 ```ts
@@ -135,10 +186,38 @@ window.print()
 | Prop | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `config` | `TemplateConfig` | `{}` | 区块顺序、显隐、强调色、字体 |
 | `page` | `number` | `0` | 当前页，0-based |
-| `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
-| `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
-| `accent` | `string` | `#14584A` | 强调色 |
+
+| Event | 参数 | 说明 |
+| --- | --- | --- |
+| `update:page` | `page: number` | 当前页变化 |
+| `pages-change` | `(pageCount, overflow)` | 分页完成 |
+
+### ClassicTwoColumn
+
+| Prop | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `config` | `TemplateConfig` | `{}` | 区块配置；主列/次列由模板分配 |
+| `page` | `number` | `0` | 当前页，0-based |
+
+### ClassicColorBlock
+
+| Prop | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `config` | `TemplateConfig` | `{}` | 区块配置，默认砖红色 |
+| `page` | `number` | `0` | 当前页，0-based |
+
+### TemplateRenderer
+
+| Prop | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `templateId` | `string` | `classic-single` | 模板 ID |
+| `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `config` | `TemplateConfig` | `{}` | 模板配置 |
+| `page` | `number` | `0` | 当前页 |
 
 | Event | 参数 | 说明 |
 | --- | --- | --- |
@@ -153,32 +232,14 @@ window.print()
 | `resume` | `TemplateResume` | 必填 | 简历数据 |
 | `title` | `string` | `模板预览` | 工具栏标题 |
 | `page` | `number` | `0` | 当前页 |
-| `layout` | `'single' \| 'two-col' \| 'compact'` | `'single'` | 版式 |
-| `font` | `'inter' \| 'source'` | `'inter'` | 字体 |
-| `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
-| `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
-| `accent` | `string` | `#14584A` | 强调色 |
+| `templateId` | `string` | `classic-single` | 预览的模板 ID |
+| `config` | `TemplateConfig` | `{}` | 模板配置 |
 
 | Event | 参数 | 说明 |
 | --- | --- | --- |
 | `close` | — | 关闭全屏 |
 | `update:page` | `page: number` | 当前页变化 |
 | `pages-change` | `(pageCount, overflow)` | 分页结果 |
-
-### TemplateDocument
-
-编辑器内部使用 `TemplateDocument` 统一渲染单栏 / 双栏 / 紧凑版式，并负责分页与打印页。
-
-| Prop | 类型 | 默认 | 说明 |
-| --- | --- | --- | --- |
-| `resume` | `TemplateResume` | 必填 | 简历数据 |
-| `layout` | `'single' \| 'two-col' \| 'compact'` | `'single'` | 版式 |
-| `font` | `'inter' \| 'source'` | `'inter'` | 字体 |
-| `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
-| `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
-| `page` | `number` | `0` | 当前页 |
-| `accent` | `string` | `#14584A` | 强调色 |
-| `forceCompact` | `boolean` | `false` | 强制紧凑缩放 |
 
 ## 数据映射
 

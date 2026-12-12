@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import TemplateDocument from '../core/document/TemplateDocument.vue'
-import type { TemplateResume } from '../types'
+import TemplateRenderer from '../TemplateRenderer.vue'
+import type { TemplateConfig, TemplateResume } from '../types'
 
 const PAGE_WIDTH = 560
 const PAGE_HEIGHT = 792
@@ -15,22 +15,14 @@ const props = withDefaults(
     resume: TemplateResume
     title?: string
     page?: number
-    layout?: 'single' | 'two-col' | 'compact'
-    font?: 'inter' | 'source'
-    sectionVariant?: 'line' | 'tag'
-    sectionOrder?: string[]
-    hiddenSections?: string[]
-    accent?: string
+    templateId?: string
+    config?: TemplateConfig
   }>(),
   {
     title: '模板预览',
     page: 0,
-    layout: 'single',
-    font: 'inter',
-    sectionVariant: 'line',
-    sectionOrder: () => [],
-    hiddenSections: () => [],
-    accent: '#14584A',
+    templateId: 'classic-single',
+    config: () => ({}),
   },
 )
 
@@ -284,15 +276,11 @@ onBeforeUnmount(() => {
           :style="{ width: `${PAGE_WIDTH * scale}px`, height: `${PAGE_HEIGHT * scale}px` }"
         >
           <div class="tpl-fullscreen__scale" :style="{ transform: `scale(${scale})` }">
-            <TemplateDocument
+            <TemplateRenderer
+              :template-id="props.templateId"
               :resume="props.resume"
-              :layout="props.layout"
-              :font="props.font"
-              :section-variant="props.sectionVariant"
+              :config="props.config"
               :page="props.page"
-              :section-order="props.sectionOrder"
-              :hidden-sections="props.hiddenSections"
-              :accent="props.accent"
               @update:page="emit('update:page', $event)"
               @pages-change="handlePagesChange"
             />

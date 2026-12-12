@@ -1,7 +1,6 @@
 import { Document, Packer, Paragraph, TextRun } from 'docx'
 
 import type { EditorResume } from '@/data/mock'
-import { buildDocumentBlocks, type DocumentLayout } from '@10coding-resume/template'
 
 export interface ExportOptions {
   fonts: boolean
@@ -9,7 +8,7 @@ export interface ExportOptions {
   compress: boolean
 }
 
-export interface ExportLayout extends DocumentLayout {
+export interface ExportLayout {
   order: string[]
   hidden: string[]
 }
@@ -28,7 +27,45 @@ const stripInline = (text: string, links: boolean): string =>
       links ? `${label} (${url})` : label,
     )
 
-/** 用与纸张一致的分页块生成导出文本结构，保证内容/顺序一致。 */
+const lines = (text: string): string[] =>
+  text
+    .split('\n')
+    .map((line) => line.trim().replace(/^[·•-]\s*/, ''))
+    .filter(Boolean)
+
+const sectionLabel = (resume: EditorResume, key: string): string => {
+  const labels: Record<string, string> = {
+    basic: '个人简介',
+    objective: '求职意向',
+    experience: '工作经历',
+    projects: '项目经历',
+    education: '教育经历',
+    skills: '技能标签',
+    languages: '语言与证书',
+    awards: '荣誉与奖项',
+  }
+  if (key.startsWith('custom:')) {
+    return (
+      resume.customSections.find((section) => section.id === key.slice('custom:'.length))?.title ??
+      '自定义区块'
+    )
+  }
+  return labels[key] ?? key
+}
+
+const defaultOrder = (resume: EditorResume): string[] => [
+  'basic',
+  'objective',
+  'experience',
+  'projects',
+  'education',
+  'skills',
+  'languages',
+  'awards',
+  ...resume.customSections.map((section) => `custom:${section.id}`),
+]
+
+/** 直接从 ResumeData 生成语义文本，不依赖视觉 block。 */
 export function buildTextBlocks(
   resume: EditorResume,
   options: ExportOptions,
@@ -40,37 +77,102 @@ export function buildTextBlocks(
     { kind: 'meta', text: resume.contact },
   ]
 
-  const skip = new Set(['head'])
-  for (const block of buildDocumentBlocks(resume, layout)) {
-    if (skip.has(block.kind)) continue
-    const text = block.text ?? ''
-    switch (block.kind) {
-      case 'summary':
+  const order = layout.order.length ? layout.order : defaultOrder(resume)
+  const hidden = new Set(layout.hidden)
+
+  for (const key of order) {
+    if (hidden.has(key)) continue
+
+    if (key === 'basic') {
+      if (resume.summary.trim()) {
         blocks.push({ kind: 'heading', text: '个人简介' })
-        blocks.push({ kind: 'text', text: stripInline(text, options.links) })
-        break
-      case 'section':
-        blocks.push({ kind: 'heading', text: text })
-        break
-      case 'entry-head':
+        blocks.push({ kind: 'text', text: stripInline(resume.summary, options.links) })
+      }
+      continue
+    }
+
+    if (key === 'objective') {
+      if (resume.targetRole.trim() || resume.targetCompanies.trim()) {
+        blocks.push({
+          kind: 'text',
+          text: `求职意向：${resume.targetRole} · ${resume.targetCompanies}`,
+        })
+      }
+      continue
+    }
+
+    if (key === 'experience' && resume.experiences.length) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      for (const item of resume.experiences) {
         blocks.push({
           kind: 'entry',
-          text: [block.primary, block.secondary, block.meta].filter(Boolean).join(' · '),
+          text: [item.company, item.role, item.period].filter(Boolean).join(' · '),
         })
-        break
-      case 'entry-line':
-        blocks.push({ kind: 'bullet', text: stripInline(text, options.links) })
-        break
-      case 'plain':
-        blocks.push({ kind: 'text', text: stripInline(text, options.links) })
-        break
-      case 'plain-group':
-        for (const line of block.lines ?? []) {
-          blocks.push({ kind: 'text', text: stripInline(line, options.links) })
+        for (const line of lines(item.description)) {
+          blocks.push({ kind: 'bullet', text: stripInline(line, options.links) })
         }
-        break
-      default:
-        break
+      }
+      continue
+    }
+
+    if (key === 'projects' && resume.projects.length) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      for (const item of resume.projects) {
+        blocks.push({
+          kind: 'entry',
+          text: [item.name, item.role, item.year].filter(Boolean).join(' · '),
+        })
+        for (const line of lines(item.description)) {
+          blocks.push({ kind: 'bullet', text: stripInline(line, options.links) })
+        }
+      }
+      continue
+    }
+
+    if (key === 'education' && resume.education.length) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      for (const item of resume.education) {
+        blocks.push({
+          kind: 'entry',
+          text: [item.school, item.degree, item.period].filter(Boolean).join(' · '),
+        })
+      }
+      continue
+    }
+
+    if (key === 'awards' && resume.awards.length) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      for (const item of resume.awards) {
+        blocks.push({
+          kind: 'entry',
+          text: [item.title, item.source, item.year].filter(Boolean).join(' · '),
+        })
+        if (item.description) {
+          blocks.push({ kind: 'text', text: stripInline(item.description, options.links) })
+        }
+      }
+      continue
+    }
+
+    if (key === 'skills' && resume.skills.trim()) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      blocks.push({ kind: 'text', text: stripInline(resume.skills, options.links) })
+      continue
+    }
+
+    if (key === 'languages' && resume.languages.trim()) {
+      blocks.push({ kind: 'heading', text: sectionLabel(resume, key) })
+      blocks.push({ kind: 'text', text: stripInline(resume.languages, options.links) })
+      continue
+    }
+
+    if (key.startsWith('custom:')) {
+      const section = resume.customSections.find((item) => item.id === key.slice('custom:'.length))
+      if (!section) continue
+      blocks.push({ kind: 'heading', text: section.title })
+      for (const line of lines(section.content)) {
+        blocks.push({ kind: 'text', text: stripInline(line, options.links) })
+      }
     }
   }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { documentSectionCount, documentSectionLabel } from '@10coding-resume/template'
+import { sectionCount, sectionLabel } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import InspectorAwardForm from './InspectorAwardForm.vue'
@@ -14,8 +14,8 @@ import InspectorProjectForm from './InspectorProjectForm.vue'
 const store = useResumeStore()
 const ui = useEditorUiStore()
 
-const label = computed(() => documentSectionLabel(store.resume, ui.activeBlock))
-const count = computed(() => documentSectionCount(store.resume, ui.activeBlock))
+const label = computed(() => sectionLabel(store.resume, ui.activeBlock))
+const count = computed(() => sectionCount(store.resume, ui.activeBlock))
 const isCustom = computed(() => ui.activeBlock.startsWith('custom:'))
 const blockIssues = computed(() =>
   store.issues.filter((issue) => issue.blockKey === ui.activeBlock),

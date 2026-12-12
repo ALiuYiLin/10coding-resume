@@ -45,6 +45,7 @@ function onPagesChange(count: number, isOverflow: boolean): void {
     :open="fullscreenOpen"
     :resume="demoResume"
     :page="page"
+    template-id="classic-single"
     title="模板 01 · 单栏经典"
     @update:page="page = $event"
     @pages-change="onPagesChange"

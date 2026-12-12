@@ -1,2 +1,6 @@
-export { default as ClassicSingleColumn } from './ClassicSingleColumn.vue'
+export { default as ClassicSingle } from './ClassicSingle.vue'
+export { default as ClassicSingleColumn } from './ClassicSingle.vue'
+export { default as ClassicHead } from './ClassicHead.vue'
+export { default as ClassicSection } from './ClassicSection.vue'
 export { classicSingleMeta } from './meta'
+export type { ClassicSingleProps } from './types'

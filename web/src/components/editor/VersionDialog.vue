@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { Button, DialogShell } from '@10coding-resume/components'
 
-import { DocumentBlockView, buildDocumentBlocks } from '@10coding-resume/template'
+import { TemplateRenderer } from '@10coding-resume/template'
 
 import { buildPlainText } from '@/lib/export-document'
 import { useResumeStore, type ResumeVersion } from '@/stores'
@@ -21,9 +21,21 @@ const emit = defineEmits<{
 
 const store = useResumeStore()
 
-const blocks = computed(() =>
-  props.version ? buildDocumentBlocks(props.version.resume, props.version.layout) : [],
-)
+const templateId = computed(() => {
+  const layout = props.version?.design.layout
+  return layout === 'two-col'
+    ? 'classic-two-column'
+    : layout === 'compact'
+      ? 'classic-color-block'
+      : 'classic-single'
+})
+
+const templateConfig = computed(() => ({
+  sectionOrder: props.version?.layout.order,
+  hiddenSections: props.version?.layout.hidden,
+  accent: props.version?.design.accent,
+  font: props.version?.design.font,
+}))
 
 const title = computed(() => {
   if (!props.version) return '版本'
@@ -70,17 +82,16 @@ function restore(): void {
     :open="props.open && props.version !== null"
     :title="title"
     :description="description"
-    width="560px"
+    width="620px"
     @close="emit('close')"
   >
     <template v-if="props.version">
       <div v-if="props.mode === 'preview'" class="paper-scroll">
         <div class="paper-view">
-          <DocumentBlockView
-            v-for="block in blocks"
-            :key="block.id"
-            :block="block"
+          <TemplateRenderer
+            :template-id="templateId"
             :resume="props.version.resume"
+            :config="templateConfig"
           />
         </div>
       </div>
@@ -100,7 +111,7 @@ function restore(): void {
 
       <footer class="flex items-center justify-between">
         <span class="mono">
-          {{ mode === 'compare' ? `${diffRows.length} 处差异` : `${blocks.length} 个内容块` }}
+          {{ mode === 'compare' ? `${diffRows.length} 处差异` : `${templateConfig.sectionOrder?.length ?? 0} 个内容块` }}
         </span>
         <div class="flex gap-2">
           <Button variant="secondary" @click="emit('close')">关闭</Button>

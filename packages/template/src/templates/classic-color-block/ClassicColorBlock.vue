@@ -1,24 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import SingleColumnPage from '../../core/classic/SingleColumnPage.vue'
-import type { TemplateResume } from '../../types'
+import ClassicSingle from '../classic-single/ClassicSingle.vue'
+import type { TemplateConfig, TemplateResume } from '../../types'
 
 const props = withDefaults(
   defineProps<{
     resume: TemplateResume
-    sectionOrder?: string[]
-    hiddenSections?: string[]
+    config?: TemplateConfig
     page?: number
-    accent?: string
-    font?: 'inter' | 'source'
   }>(),
   {
-    sectionOrder: () => [],
-    hiddenSections: () => [],
+    config: () => ({}),
     page: 0,
-    accent: '#8A3B2E',
-    font: 'inter',
   },
 )
 
@@ -27,21 +21,21 @@ const emit = defineEmits<{
   'pages-change': [pages: number, overflow: boolean]
 }>()
 
-const order = computed(() =>
-  props.sectionOrder.length
-    ? props.sectionOrder
+const config = computed(() => ({
+  ...props.config,
+  sectionOrder: props.config.sectionOrder?.length
+    ? props.config.sectionOrder
     : ['basic', 'experience', 'projects', 'education', 'awards', 'skills', 'languages'],
-)
+  accent: props.config.accent ?? '#8A3B2E',
+}))
 </script>
 
 <template>
-  <SingleColumnPage
+  <ClassicSingle
     section-variant="tag"
     :resume="props.resume"
-    :section-order="order"
-    :hidden-sections="props.hiddenSections"
+    :config="config"
     :page="props.page"
-    :accent="props.accent"
     @update:page="emit('update:page', $event)"
     @pages-change="(count, overflow) => emit('pages-change', count, overflow)"
   />

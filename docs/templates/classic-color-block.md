@@ -8,9 +8,10 @@ demo/template-color-block
 
 ## 设计参数
 
-- 页面：560 × 792
-- 版式：单栏色块
-- 强调色：`#14584A`
+- 页面：560 × 792，padding 46
+- 小节标签：8.6px / 700 / letter-spacing 1.4，砖红底白字
+- 抬头线：1.6px / `#8A3B2E`
+- 强调色：`#8A3B2E`
 - 字体：Bricolage Grotesque / Inter / IBM Plex Mono
 
 ## 使用

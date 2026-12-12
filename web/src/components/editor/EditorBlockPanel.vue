@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from '@lucide/vue'
 import { Badge, Button } from '@10coding-resume/components'
 
 import { confirm } from '@/composables/useConfirm'
-import { defaultDocumentSectionOrder, documentSectionCount, documentSectionLabel } from '@10coding-resume/template'
+import { defaultSectionOrder, sectionCount, sectionLabel } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import EditorDesignPanel from './EditorDesignPanel.vue'
@@ -15,11 +15,11 @@ const store = useResumeStore()
 const ui = useEditorUiStore()
 
 const items = computed(() => {
-  const order = store.sectionOrder.length ? store.sectionOrder : defaultDocumentSectionOrder(store.resume)
+  const order = store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(store.resume)
   return order.map((key) => ({
     key,
-    label: documentSectionLabel(store.resume, key),
-    count: documentSectionCount(store.resume, key),
+    label: sectionLabel(store.resume, key),
+    count: sectionCount(store.resume, key),
     errors: store.issues.filter((issue) => issue.blockKey === key).length,
     hidden: store.hiddenSections.includes(key),
     custom: key.startsWith('custom:'),

@@ -23,7 +23,7 @@ function onPagesChange(count: number, isOverflow: boolean): void {
   <ClassicColorBlock
     v-model:page="page"
     :resume="demoResume"
-    :section-order="sectionOrder"
+    :config="{ sectionOrder }"
     @pages-change="onPagesChange"
   />
 
@@ -46,11 +46,8 @@ function onPagesChange(count: number, isOverflow: boolean): void {
   <TemplateFullscreenPreview
     :open="fullscreenOpen"
     :resume="demoResume"
-    :section-order="sectionOrder"
     :page="page"
-    layout="single"
-    section-variant="tag"
-    accent="#8A3B2E"
+    template-id="classic-color-block"
     title="模板 03 · 单栏色块"
     @update:page="page = $event"
     @pages-change="onPagesChange"

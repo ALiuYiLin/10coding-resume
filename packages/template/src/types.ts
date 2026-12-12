@@ -39,6 +39,7 @@ export interface TemplateResume {
   name: string
   headline: string
   contact: string
+  strengths?: string[]
   targetRole: string
   targetCompanies: string
   summary: string
@@ -51,15 +52,11 @@ export interface TemplateResume {
   awards: TemplateAward[]
 }
 
-export type TemplateBlockKind = 'header' | 'summary' | 'section' | 'entry' | 'line' | 'plain'
-
-export interface TemplateBlock {
-  id: string
-  kind: TemplateBlockKind
-  text?: string
-  primary?: string
-  secondary?: string
-  meta?: string
+export interface TemplateConfig {
+  sectionOrder?: string[]
+  hiddenSections?: string[]
+  accent?: string
+  font?: 'inter' | 'source'
 }
 
 export interface ResumeTemplateDefinition {

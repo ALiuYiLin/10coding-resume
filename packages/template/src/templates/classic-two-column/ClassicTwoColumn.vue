@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import DocumentBlockView from '../../core/document/DocumentBlockView.vue'
-import {
-  buildDocumentBlocks,
-  paginateDocumentBlocks,
-  type DocumentBlock,
-} from '../../core/document/blocks'
-import type { TemplateResume } from '../../types'
+import { paginateSectionHeights, type SectionPagination } from '../../shared/pager'
+import { contactLines } from '../../shared/sections'
+import type { TemplateConfig, TemplateResume } from '../../types'
+import ClassicSection from '../classic-single/ClassicSection.vue'
 
 const PAGE_CONTENT_HEIGHT = 700
 const HEADER_GAP = 18
@@ -15,18 +12,12 @@ const HEADER_GAP = 18
 const props = withDefaults(
   defineProps<{
     resume: TemplateResume
-    sectionOrder?: string[]
-    hiddenSections?: string[]
+    config?: TemplateConfig
     page?: number
-    accent?: string
-    font?: 'inter' | 'source'
   }>(),
   {
-    sectionOrder: () => [],
-    hiddenSections: () => [],
+    config: () => ({}),
     page: 0,
-    accent: '#8A3B2E',
-    font: 'inter',
   },
 )
 
@@ -38,71 +29,62 @@ const emit = defineEmits<{
 const headerEl = ref<HTMLElement>()
 const mainMeasureEl = ref<HTMLElement>()
 const sideMeasureEl = ref<HTMLElement>()
-const pages = ref<{ main: DocumentBlock[]; side: DocumentBlock[] }[]>([])
-const pageStartsWithLine = ref(false)
+const mainPagination = ref<SectionPagination>({ pages: [[]], overflow: false })
+const sidePagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 
 const pageStyle = computed(() => ({
-  '--paper-font':
-    props.font === 'source'
+  '--classic-accent': props.config.accent ?? '#8A3B2E',
+  '--classic-font':
+    props.config.font === 'source'
       ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
       : 'var(--font-body)',
-  '--paper-accent': props.accent,
 }))
 
-const contactLines = computed(() =>
-  props.resume.contact
-    .split('·')
-    .map((line) => line.trim())
-    .filter(Boolean),
-)
+const contact = computed(() => contactLines(props.resume.contact))
 
-const mainOrder = computed(() => {
+const mainKeys = computed(() => {
   const allowed = ['basic', 'experience', 'projects']
-  return props.sectionOrder.length
-    ? props.sectionOrder.filter((key) => allowed.includes(key))
+  const order = props.config.sectionOrder?.length
+    ? props.config.sectionOrder.filter((key) => allowed.includes(key))
     : allowed
+  return order
+    .filter((key) => !props.config.hiddenSections?.includes(key))
+    .map((key) => (key === 'basic' ? 'summary' : key))
 })
 
-const sideOrder = computed(() => {
+const sideKeys = computed(() => {
   const allowed = ['education', 'awards', 'skills', 'languages']
-  return props.sectionOrder.length
-    ? props.sectionOrder.filter((key) => allowed.includes(key))
+  const order = props.config.sectionOrder?.length
+    ? props.config.sectionOrder.filter((key) => allowed.includes(key))
     : allowed
+  return order.filter((key) => !props.config.hiddenSections?.includes(key))
 })
 
-const mainBlocks = computed(() =>
-  buildDocumentBlocks(props.resume, {
-    order: mainOrder.value,
-    hidden: props.hiddenSections,
-  }).filter((block) => block.kind !== 'head'),
+const pageCount = computed(() =>
+  Math.max(mainPagination.value.pages.length, sidePagination.value.pages.length, 1),
 )
-
-const sideBlocks = computed(() =>
-  buildDocumentBlocks(props.resume, {
-    order: sideOrder.value,
-    hidden: props.hiddenSections,
-  }),
+const currentMain = computed(
+  () => mainPagination.value.pages[props.page] ?? mainPagination.value.pages[0] ?? [],
 )
-
-const current = computed(() => pages.value[props.page] ?? pages.value[0] ?? { main: [], side: [] })
+const currentSide = computed(
+  () => sidePagination.value.pages[props.page] ?? sidePagination.value.pages[0] ?? [],
+)
 
 function measure(): void {
   const headerHeight = headerEl.value?.offsetHeight ?? 0
   const bodyHeight = Math.max(240, PAGE_CONTENT_HEIGHT - headerHeight - HEADER_GAP)
-  const mainNodes = mainMeasureEl.value?.querySelectorAll<HTMLElement>('[data-block]') ?? []
-  const sideNodes = sideMeasureEl.value?.querySelectorAll<HTMLElement>('[data-block]') ?? []
-  const mainHeights = mainBlocks.value.map((_, index) => mainNodes[index]?.offsetHeight ?? 0)
-  const sideHeights = sideBlocks.value.map((_, index) => sideNodes[index]?.offsetHeight ?? 0)
-  const mainPages = paginateDocumentBlocks(mainBlocks.value, mainHeights, bodyHeight)
-  const sidePages = paginateDocumentBlocks(sideBlocks.value, sideHeights, bodyHeight)
-  const count = Math.max(mainPages.pages.length, sidePages.pages.length, 1)
-
-  pages.value = Array.from({ length: count }, (_, index) => ({
-    main: mainPages.pages[index] ?? [],
-    side: sidePages.pages[index] ?? [],
-  }))
-  pageStartsWithLine.value = current.value.main[0]?.kind === 'entry-line'
-  emit('pages-change', count, mainPages.overflow || sidePages.overflow)
+  const nodesMain = mainMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
+  const nodesSide = sideMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
+  const mainHeights = mainKeys.value.map((_, index) => nodesMain[index]?.offsetHeight ?? 0)
+  const sideHeights = sideKeys.value.map((_, index) => nodesSide[index]?.offsetHeight ?? 0)
+  mainPagination.value = paginateSectionHeights(mainHeights, bodyHeight, PAGE_CONTENT_HEIGHT)
+  sidePagination.value = paginateSectionHeights(sideHeights, bodyHeight, PAGE_CONTENT_HEIGHT)
+  const count = pageCount.value
+  emit(
+    'pages-change',
+    count,
+    mainPagination.value.overflow || sidePagination.value.overflow,
+  )
   if (props.page >= count) emit('update:page', Math.max(0, count - 1))
 }
 
@@ -110,14 +92,18 @@ function scheduleMeasure(): void {
   void nextTick(measure)
 }
 
-watch([mainBlocks, sideBlocks], scheduleMeasure, { deep: true })
+watch([mainKeys, sideKeys], scheduleMeasure, { deep: true })
 watch(() => props.resume, scheduleMeasure, { deep: true })
+watch(() => props.config, scheduleMeasure, { deep: true })
 
-onMounted(scheduleMeasure)
+onMounted(() => {
+  scheduleMeasure()
+  void document.fonts?.ready.then(() => measure())
+})
 </script>
 
 <template>
-  <div class="ct-two-col" :style="pageStyle">
+  <div class="ct-two-col classic-root" :style="pageStyle">
     <div class="ct-two-col__screen">
       <div class="ct-two-col__page">
         <header v-if="props.page === 0" class="ct-two-col__header">
@@ -126,29 +112,29 @@ onMounted(scheduleMeasure)
             <p class="ct-two-col__headline">{{ props.resume.headline }}</p>
           </div>
           <div class="ct-two-col__header-right">
-            <span v-for="line in contactLines" :key="line">{{ line }}</span>
+            <span v-for="line in contact" :key="line">{{ line }}</span>
           </div>
         </header>
         <div v-if="props.page === 0" class="ct-two-col__rule" />
 
         <div class="ct-two-col__body">
           <div class="ct-two-col__main">
-            <DocumentBlockView
-              v-for="(block, index) in current.main"
-              :key="block.id"
-              :block="block"
+            <ClassicSection
+              v-for="index in currentMain"
+              :key="mainKeys[index]"
               :resume="props.resume"
-              section-variant="tag"
-              :continuation="index === 0 && pageStartsWithLine"
+              :section-key="mainKeys[index] ?? 'summary'"
+              variant="tag"
             />
           </div>
           <div class="ct-two-col__side">
-            <DocumentBlockView
-              v-for="block in current.side"
-              :key="block.id"
-              :block="block"
+            <ClassicSection
+              v-for="index in currentSide"
+              :key="sideKeys[index]"
               :resume="props.resume"
-              section-variant="tag"
+              :section-key="sideKeys[index] ?? 'education'"
+              variant="tag"
+              compact
             />
           </div>
         </div>
@@ -156,35 +142,36 @@ onMounted(scheduleMeasure)
     </div>
 
     <div class="ct-two-col__print">
-      <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="ct-two-col__page">
-        <header v-if="pageIndex === 0" class="ct-two-col__header">
+      <div v-for="pageIndex in pageCount" :key="pageIndex" class="ct-two-col__page">
+        <header v-if="pageIndex === 1" class="ct-two-col__header">
           <div class="ct-two-col__header-left">
             <h1 class="ct-two-col__name">{{ props.resume.name }}</h1>
             <p class="ct-two-col__headline">{{ props.resume.headline }}</p>
           </div>
           <div class="ct-two-col__header-right">
-            <span v-for="line in contactLines" :key="line">{{ line }}</span>
+            <span v-for="line in contact" :key="line">{{ line }}</span>
           </div>
         </header>
-        <div v-if="pageIndex === 0" class="ct-two-col__rule" />
+        <div v-if="pageIndex === 1" class="ct-two-col__rule" />
 
         <div class="ct-two-col__body">
           <div class="ct-two-col__main">
-            <DocumentBlockView
-              v-for="block in page.main"
-              :key="block.id"
-              :block="block"
+            <ClassicSection
+              v-for="index in mainPagination.pages[pageIndex - 1] ?? []"
+              :key="mainKeys[index]"
               :resume="props.resume"
-              section-variant="tag"
+              :section-key="mainKeys[index] ?? 'summary'"
+              variant="tag"
             />
           </div>
           <div class="ct-two-col__side">
-            <DocumentBlockView
-              v-for="block in page.side"
-              :key="block.id"
-              :block="block"
+            <ClassicSection
+              v-for="index in sidePagination.pages[pageIndex - 1] ?? []"
+              :key="sideKeys[index]"
               :resume="props.resume"
-              section-variant="tag"
+              :section-key="sideKeys[index] ?? 'education'"
+              variant="tag"
+              compact
             />
           </div>
         </div>
@@ -192,32 +179,24 @@ onMounted(scheduleMeasure)
     </div>
 
     <div class="ct-two-col__measure" aria-hidden="true">
-      <header ref="headerEl" class="ct-two-col__header ct-two-col__header--measure">
+      <header ref="headerEl" class="ct-two-col__header">
         <div class="ct-two-col__header-left">
           <h1 class="ct-two-col__name">{{ props.resume.name }}</h1>
           <p class="ct-two-col__headline">{{ props.resume.headline }}</p>
         </div>
         <div class="ct-two-col__header-right">
-          <span v-for="line in contactLines" :key="line">{{ line }}</span>
+          <span v-for="line in contact" :key="line">{{ line }}</span>
         </div>
       </header>
-      <div ref="mainMeasureEl" class="ct-two-col__main ct-two-col__main--measure">
-        <DocumentBlockView
-          v-for="block in mainBlocks"
-          :key="`m-${block.id}`"
-          :block="block"
-          :resume="props.resume"
-          section-variant="tag"
-        />
+      <div ref="mainMeasureEl" class="ct-two-col__main">
+        <div v-for="key in mainKeys" :key="`m-${key}`" data-section>
+          <ClassicSection :resume="props.resume" :section-key="key" variant="tag" />
+        </div>
       </div>
-      <div ref="sideMeasureEl" class="ct-two-col__side ct-two-col__side--measure">
-        <DocumentBlockView
-          v-for="block in sideBlocks"
-          :key="`m-${block.id}`"
-          :block="block"
-          :resume="props.resume"
-          section-variant="tag"
-        />
+      <div ref="sideMeasureEl" class="ct-two-col__side">
+        <div v-for="key in sideKeys" :key="`m-${key}`" data-section>
+          <ClassicSection :resume="props.resume" :section-key="key" variant="tag" compact />
+        </div>
       </div>
     </div>
   </div>

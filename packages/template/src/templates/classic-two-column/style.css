@@ -47,7 +47,7 @@
   line-height: 1.1;
 }
 
-.ct-two-col__headline {
+.ct-two-col .ct-two-col__headline {
   margin: 0;
   color: var(--color-ink-2);
   font-size: 9.5px;
@@ -66,12 +66,12 @@
   line-height: 1.5;
 }
 
-.ct-two-col__rule {
+.ct-two-col .ct-two-col__rule {
   height: 1.6px;
   margin-top: 18px;
   margin-bottom: 18px;
   flex: none;
-  background: var(--paper-accent);
+  background: var(--classic-accent);
 }
 
 .ct-two-col__body {
@@ -96,37 +96,37 @@
   flex-direction: column;
 }
 
-.ct-two-col__side .ct-doc-entry-head {
+.ct-two-col__side .classic-entry-head {
   display: flex;
   flex-direction: column;
   gap: 1px;
   align-items: flex-start;
 }
 
-.ct-two-col__side .ct-doc-entry-left {
+.ct-two-col__side .classic-entry-left {
   flex-direction: column;
   gap: 1.5px;
   align-items: flex-start;
 }
 
-.ct-two-col__side .ct-doc-entry-head strong {
+.ct-two-col__side .classic-entry-head strong {
   font-size: 9.4px;
 }
 
-.ct-two-col__side .ct-doc-role {
+.ct-two-col__side .classic-entry-left span {
   font-size: 8.2px;
 }
 
-.ct-two-col__side .ct-doc-period {
+.ct-two-col__side .classic-entry-meta {
   font-size: 7.6px;
 }
 
-.ct-two-col__side .ct-doc-bullet,
-.ct-two-col__side .ct-doc-plain-line {
+.ct-two-col__side .classic-bullet,
+.ct-two-col__side .classic-plain {
   font-size: 8.6px;
 }
 
-.ct-two-col__side .ct-doc-section-title {
+.ct-two-col__side .classic-section-title {
   font-size: 8.6px;
 }
 
@@ -150,11 +150,11 @@
   width: 176px;
 }
 
-.ct-two-col__measure .ct-doc-section-head--tag .ct-doc-section-title,
-.ct-two-col__main .ct-doc-section-head--tag .ct-doc-section-title,
-.ct-two-col__side .ct-doc-section-head--tag .ct-doc-section-title {
+.ct-two-col__measure .classic-section-head--tag .classic-section-title,
+.ct-two-col__main .classic-section-head--tag .classic-section-title,
+.ct-two-col__side .classic-section-head--tag .classic-section-title {
   color: #fff;
-  background: var(--paper-accent);
+  background: var(--classic-accent);
   padding: 2.8px 7px;
   font-size: 8.6px;
   letter-spacing: 1.4px;
@@ -177,4 +177,10 @@
   .ct-two-col__page:last-child {
     break-after: auto;
   }
+}
+
+.ct-two-col .classic-summary,
+.ct-two-col .classic-plain,
+.ct-two-col .classic-bullet {
+  margin: 0;
 }
