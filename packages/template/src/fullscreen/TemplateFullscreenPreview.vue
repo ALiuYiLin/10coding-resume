@@ -39,18 +39,20 @@ const closeEl = ref<HTMLElement>()
 const viewport = ref({ width: 0, height: 0 })
 const pageCount = ref(1)
 const overflow = ref(false)
-const fitMode = ref<'page' | 'width'>('width')
+const zoomMode = ref<'fit-page' | 'manual'>('fit-page')
+const manualZoom = ref(1)
 
 let previousFocus: HTMLElement | null = null
 let previousOverflow = ''
 let listening = false
 
-const scale = computed(() => {
+const fitScale = computed(() => {
   const width = Math.max(320, viewport.value.width - STAGE_PADDING * 2)
   const height = Math.max(320, viewport.value.height - TOOLBAR_HEIGHT - STAGE_PADDING * 2)
-  if (fitMode.value === 'width') return width / PAGE_WIDTH
   return Math.min(width / PAGE_WIDTH, height / PAGE_HEIGHT)
 })
+
+const scale = computed(() => (zoomMode.value === 'fit-page' ? fitScale.value : manualZoom.value))
 
 const zoomPercent = computed(() => Math.round(scale.value * 100))
 const canPrev = computed(() => props.page > 0)
@@ -76,7 +78,26 @@ function goNext(): void {
 }
 
 function toggleFit(): void {
-  fitMode.value = fitMode.value === 'width' ? 'page' : 'width'
+  zoomMode.value = 'fit-page'
+}
+
+function setManualZoom(value: number): void {
+  zoomMode.value = 'manual'
+  manualZoom.value = Math.min(3, Math.max(0.5, Math.round(value * 100) / 100))
+}
+
+function zoomIn(): void {
+  setManualZoom(scale.value + 0.1)
+}
+
+function zoomOut(): void {
+  setManualZoom(scale.value - 0.1)
+}
+
+function onWheel(event: WheelEvent): void {
+  if (!event.ctrlKey && !event.metaKey) return
+  event.preventDefault()
+  setManualZoom(scale.value + (event.deltaY < 0 ? 0.1 : -0.1))
 }
 
 function handlePagesChange(count: number, isOverflow: boolean): void {
@@ -93,6 +114,21 @@ function onKeydown(event: KeyboardEvent): void {
     close()
     return
   }
+  if ((event.ctrlKey || event.metaKey) && (event.key === '=' || event.key === '+')) {
+    event.preventDefault()
+    zoomIn()
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === '-') {
+    event.preventDefault()
+    zoomOut()
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === '0') {
+    event.preventDefault()
+    toggleFit()
+    return
+  }
   if (event.key === 'ArrowLeft') {
     event.preventDefault()
     goPrev()
@@ -104,7 +140,6 @@ function onKeydown(event: KeyboardEvent): void {
     return
   }
   if (event.key !== 'Tab') return
-
   const root = rootEl.value
   if (!root) return
   const focusable = [...root.querySelectorAll<HTMLElement>('button:not([disabled])')]
@@ -125,6 +160,8 @@ function startSession(): void {
   previousFocus = document.activeElement as HTMLElement | null
   previousOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'
+  zoomMode.value = 'fit-page'
+  manualZoom.value = 1
   updateViewport()
   window.addEventListener('resize', updateViewport)
   document.addEventListener('keydown', onKeydown)
@@ -170,12 +207,12 @@ onBeforeUnmount(() => {
       role="dialog"
       aria-modal="true"
       :aria-label="props.title"
+      @wheel="onWheel"
       @click.self="close"
     >
       <header class="tpl-fullscreen__toolbar">
         <div class="tpl-fullscreen__title">
           <strong>{{ props.title }}</strong>
-          <span>{{ zoomPercent }}%</span>
         </div>
 
         <div class="tpl-fullscreen__pager">
@@ -200,9 +237,29 @@ onBeforeUnmount(() => {
 
         <div class="tpl-fullscreen__actions">
           <span v-if="overflow" class="tpl-fullscreen__warn">内容已分页</span>
+          <div class="tpl-fullscreen__zoom">
+            <button
+              type="button"
+              class="tpl-fullscreen__button tpl-fullscreen__button--icon"
+              aria-label="缩小"
+              @click="zoomOut"
+            >
+              −
+            </button>
+            <span class="tpl-fullscreen__zoom-value">{{ zoomPercent }}%</span>
+            <button
+              type="button"
+              class="tpl-fullscreen__button tpl-fullscreen__button--icon"
+              aria-label="放大"
+              @click="zoomIn"
+            >
+              ＋
+            </button>
+          </div>
           <button type="button" class="tpl-fullscreen__button" @click="toggleFit">
-            {{ fitMode === 'width' ? '适合宽度' : '适合页面' }}
+            适合页面
           </button>
+          <span class="tpl-fullscreen__hint">Ctrl + 滚轮</span>
           <button
             ref="closeEl"
             type="button"
