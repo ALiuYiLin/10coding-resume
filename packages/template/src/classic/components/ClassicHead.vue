@@ -7,11 +7,11 @@ const props = withDefaults(
   defineProps<{
     resume: TemplateResume
     align?: 'left' | 'center'
-    photoPosition?: 'left' | 'right' | 'circle'
+    photoPosition?: 'left' | 'right' | 'circle' | 'none'
   }>(),
   {
     align: 'left',
-    photoPosition: 'right',
+    photoPosition: 'none',
   },
 )
 
@@ -28,7 +28,7 @@ const hasPhoto = computed(() => Boolean(props.resume.photo))
     ]"
   >
     <img
-      v-if="hasPhoto && (photoPosition === 'left' || photoPosition === 'circle')"
+      v-if="hasPhoto && photoPosition !== 'none' && (photoPosition === 'left' || photoPosition === 'circle')"
       class="classic-head__photo"
       :src="resume.photo"
       :alt="resume.photoAlt ?? resume.name"

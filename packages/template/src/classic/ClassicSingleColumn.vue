@@ -46,7 +46,7 @@ const headerComponent = computed(() => {
 const headerProps = computed(() => ({
   resume: props.resume,
   align: headerVariant.value === 'centered' ? 'center' : 'left',
-  photoPosition: props.config?.header?.photo ?? 'right',
+  photoPosition: headerVariant.value === 'photo' ? (props.config?.header?.photo ?? 'right') : 'none',
 }))
 
 const sectionKeys = computed(() =>

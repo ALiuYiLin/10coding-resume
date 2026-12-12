@@ -2,6 +2,8 @@
 
 Layout 只负责页面结构，不负责 Section 内部的展现形态。
 
+30 个设计稿的布局组合见 [布局示例](/templates/classic-gallery)。
+
 :::demo 左侧栏布局：侧栏 + 主栏
 demo/layouts/sidebar
 :::
