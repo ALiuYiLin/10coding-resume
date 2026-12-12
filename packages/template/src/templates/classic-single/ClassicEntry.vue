@@ -31,8 +31,8 @@ withDefaults(
 .classic-entry {
   display: flex;
   flex-direction: column;
-  gap: 2.4px;
-  padding-top: 3px;
+  gap: var(--classic-entry-gap, 2.4px);
+  padding-top: var(--classic-entry-padding-top, 3px);
 }
 
 .classic-entry-head {
@@ -51,14 +51,14 @@ withDefaults(
 
 .classic-entry-left strong {
   color: var(--color-ink);
-  font-size: 10.1px;
+  font-size: var(--classic-entry-primary-size, 10.1px);
   font-weight: 600;
   line-height: 1.4;
 }
 
 .classic-entry-left span {
   color: var(--color-ink-2);
-  font-size: 8.8px;
+  font-size: var(--classic-entry-secondary-size, 8.8px);
   line-height: 1.4;
 }
 
@@ -66,17 +66,17 @@ withDefaults(
   flex: none;
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--classic-entry-meta-size, 8px);
   line-height: 1.5;
 }
 
 .classic-root .classic-bullet {
   display: flex;
-  gap: 3px;
+  gap: var(--classic-bullet-gap, 3px);
   margin: 0;
   color: var(--color-ink-2);
-  font-size: 9px;
-  line-height: 1.76;
+  font-size: var(--classic-bullet-size, 9px);
+  line-height: var(--classic-bullet-line-height, 1.76);
 }
 
 .classic-bullet > span:first-child {

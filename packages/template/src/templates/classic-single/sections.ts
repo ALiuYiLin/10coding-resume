@@ -1,7 +1,12 @@
 import type { Component } from 'vue'
 
 import { sectionCount } from '../../shared/sections'
-import { resolveSectionClassName, resolveSectionHead, type ResolvedTheme } from '../../shared/theme'
+import {
+  resolveSectionClassName,
+  resolveSectionHead,
+  resolveSectionTokens,
+  type ResolvedTheme,
+} from '../../shared/theme'
 import type { TemplateConfig, TemplateResume } from '../../types'
 import AwardsSection from './AwardsSection.vue'
 import CustomSection from './CustomSection.vue'
@@ -102,9 +107,10 @@ export function buildSectionUnits(
     const base = baseProps(resume, key, config, theme, options.compact ?? false)
     if (!base) return []
 
+    const tokens = resolveSectionTokens(config, key)
     const count = sectionCount(resume, key) ?? 0
     if (!LIST_SECTIONS.has(key) || count <= 1) {
-      return [{ key, component: base.component, props: base.props, start: 0, end: count }]
+      return [{ key, component: base.component, props: { ...base.props, style: tokens }, start: 0, end: count }]
     }
 
     return Array.from({ length: count }, (_, index) => ({
@@ -112,6 +118,7 @@ export function buildSectionUnits(
       component: base.component,
       props: {
         ...base.props,
+        style: tokens,
         start: index,
         end: index + 1,
         showHeading: index === 0,

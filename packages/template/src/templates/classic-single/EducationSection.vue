@@ -49,7 +49,7 @@ const visible = computed(() => props.education.slice(props.start, props.end))
 
 <style scoped>
 .classic-section {
-  padding-top: 8px;
+  padding-top: var(--classic-section-padding-top, 8px);
 }
 
 </style>

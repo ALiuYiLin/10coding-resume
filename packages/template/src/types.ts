@@ -55,9 +55,41 @@ export interface TemplateResume {
 export type ThemeName = 'classic' | 'classic-color-block'
 export type SectionHeadVariant = 'normal' | 'brick'
 
+export type TemplateToken =
+  | 'sectionPaddingTop'
+  | 'sectionHeadGap'
+  | 'sectionHeadPaddingTop'
+  | 'sectionTitleSize'
+  | 'sectionTitleLetterSpacing'
+  | 'sectionTitleBrickSize'
+  | 'sectionTitleBrickLetterSpacing'
+  | 'sectionTitlePadding'
+  | 'entryGap'
+  | 'entryPaddingTop'
+  | 'entryPrimarySize'
+  | 'entrySecondarySize'
+  | 'entryMetaSize'
+  | 'bulletGap'
+  | 'bulletSize'
+  | 'bulletLineHeight'
+  | 'summarySize'
+  | 'summaryLineHeight'
+  | 'plainSize'
+  | 'plainLineHeight'
+  | 'skillSize'
+  | 'skillGap'
+  | 'headNameSize'
+  | 'headHeadlineSize'
+  | 'headContactSize'
+  | 'headRuleHeight'
+  | 'headRuleMarginTop'
+
+export type TemplateTokens = Partial<Record<TemplateToken, string>>
+
 export interface SectionStyleConfig {
   head?: SectionHeadVariant
   className?: string
+  tokens?: TemplateTokens
 }
 
 export interface TemplateConfig {
@@ -68,6 +100,7 @@ export interface TemplateConfig {
     root?: string
     sectionHead?: string
   }
+  tokens?: TemplateTokens
   cssVars?: Record<string, string>
   sectionOrder?: string[]
   hiddenSections?: string[]

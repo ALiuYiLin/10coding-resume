@@ -76,9 +76,11 @@ type SectionHeadVariant = 'normal' | 'brick'
 interface TemplateConfig {
   theme?: ThemeName
   sectionHead?: SectionHeadVariant
+  tokens?: Partial<Record<TemplateToken, string>>
   sections?: Partial<Record<string, {
     head?: SectionHeadVariant
     className?: string
+    tokens?: Partial<Record<TemplateToken, string>>
   }>>
   classNames?: {
     root?: string
@@ -98,9 +100,11 @@ interface TemplateConfig {
 const color = { theme: 'classic-color-block' as const }
 const mixed = {
   theme: 'classic' as const,
+  tokens: { sectionPaddingTop: '10px', entryGap: '3px' },
   sections: {
     experience: { head: 'brick' as const },
     projects: { head: 'normal' as const },
+    awards: { tokens: { sectionPaddingTop: '14px' } },
   },
 }
 ```

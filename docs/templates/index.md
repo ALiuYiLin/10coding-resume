@@ -94,9 +94,11 @@ type SectionHeadVariant = 'normal' | 'brick'
 interface TemplateConfig {
   theme?: ThemeName
   sectionHead?: SectionHeadVariant
+  tokens?: Partial<Record<TemplateToken, string>>
   sections?: Partial<Record<string, {
     head?: SectionHeadVariant
     className?: string
+    tokens?: Partial<Record<TemplateToken, string>>
   }>>
   classNames?: {
     root?: string
@@ -138,11 +140,64 @@ const config = {
 解析顺序：
 
 ```text
-theme 默认
-  → template 默认
-  → config.sectionHead
-  → config.sections[key].head
-  → classNames / cssVars
+组件本地 fallback
+  → theme tokens
+  → config.tokens
+  → config.sections[key].tokens
+  → config.cssVars
+```
+
+### 令牌
+
+常用语义令牌：
+
+| 令牌 | CSS 变量 | 默认 |
+| --- | --- | --- |
+| `sectionPaddingTop` | `--classic-section-padding-top` | `8px` |
+| `sectionHeadGap` | `--classic-section-head-gap` | `7px` |
+| `sectionHeadPaddingTop` | `--classic-section-head-padding-top` | `6px` |
+| `sectionTitleSize` | `--classic-section-title-size` | `9.2px` |
+| `sectionTitleLetterSpacing` | `--classic-section-title-letter-spacing` | `1.3px` |
+| `sectionTitleBrickSize` | `--classic-section-title-brick-size` | `8.6px` |
+| `sectionTitleBrickLetterSpacing` | `--classic-section-title-brick-letter-spacing` | `1.4px` |
+| `sectionTitlePadding` | `--classic-section-title-padding` | `2.8px 7px` |
+| `entryGap` | `--classic-entry-gap` | `2.4px` |
+| `entryPaddingTop` | `--classic-entry-padding-top` | `3px` |
+| `entryPrimarySize` | `--classic-entry-primary-size` | `10.1px` |
+| `entrySecondarySize` | `--classic-entry-secondary-size` | `8.8px` |
+| `entryMetaSize` | `--classic-entry-meta-size` | `8px` |
+| `bulletGap` | `--classic-bullet-gap` | `3px` |
+| `bulletSize` | `--classic-bullet-size` | `9px` |
+| `bulletLineHeight` | `--classic-bullet-line-height` | `1.76` |
+| `summarySize` | `--classic-summary-size` | `9px` |
+| `summaryLineHeight` | `--classic-summary-line-height` | `1.74` |
+| `plainSize` | `--classic-plain-size` | `9px` |
+| `plainLineHeight` | `--classic-plain-line-height` | `1.74` |
+| `skillSize` | `--classic-skill-size` | `8.6px` |
+| `skillGap` | `--classic-skill-gap` | `1px` |
+| `headNameSize` | `--classic-head-name-size` | `26px` |
+| `headHeadlineSize` | `--classic-head-headline-size` | `9.5px` |
+| `headContactSize` | `--classic-head-contact-size` | `7.6px` |
+| `headRuleHeight` | `--classic-head-rule-height` | `1.6px` |
+| `headRuleMarginTop` | `--classic-head-rule-margin-top` | `5px` |
+
+示例：
+
+```ts
+const config = {
+  theme: 'classic',
+  tokens: {
+    sectionPaddingTop: '10px',
+    entryGap: '3px',
+  },
+  sections: {
+    awards: {
+      tokens: {
+        sectionPaddingTop: '14px',
+      },
+    },
+  },
+}
 ```
 
 `SectionHead` 的变体独立于主题：

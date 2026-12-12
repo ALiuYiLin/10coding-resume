@@ -21,14 +21,14 @@ withDefaults(
 
 <style scoped>
 .classic-section {
-  padding-top: 8px;
+  padding-top: var(--classic-section-padding-top, 8px);
 }
 
 .classic-root .classic-plain {
   margin: 0;
   color: var(--color-ink-2);
-  font-size: 9px;
-  line-height: 1.74;
+  font-size: var(--classic-plain-size, 9px);
+  line-height: var(--classic-plain-line-height, 1.74);
 }
 
 </style>

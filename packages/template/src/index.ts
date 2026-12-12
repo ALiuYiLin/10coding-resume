@@ -35,6 +35,8 @@ export type {
   ResumeTemplateDefinition,
   TemplateAward,
   TemplateConfig,
+  TemplateToken,
+  TemplateTokens,
   ThemeName,
   SectionHeadVariant,
   SectionStyleConfig,
