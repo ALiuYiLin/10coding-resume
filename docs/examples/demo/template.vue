@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 
 import { Maximize2 } from '@lucide/vue'
-import { Button, DialogShell } from '@10coding-resume/components'
-import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/template'
+import { Button } from '@10coding-resume/components'
+import { ClassicSingleColumn, TemplateFullscreenPreview, type TemplateResume } from '@10coding-resume/template'
 
 const page = ref(0)
 const pageCount = ref(1)
@@ -104,32 +104,15 @@ function onPagesChange(count: number, isOverflow: boolean): void {
 
   <p v-if="overflow" class="template-demo-warn">内容超过单页，已自动分页。</p>
 
-  <DialogShell
+  <TemplateFullscreenPreview
     :open="fullscreenOpen"
+    :resume="demoResume"
+    :page="page"
     title="模板 01 · 单栏经典"
-    description="560 × 792 · A4 预览"
-    width="680px"
+    @update:page="page = $event"
+    @pages-change="onPagesChange"
     @close="fullscreenOpen = false"
-  >
-    <div class="template-fullscreen">
-      <ClassicSingleColumn
-        v-model:page="page"
-        :resume="demoResume"
-        @pages-change="onPagesChange"
-      />
-    </div>
-
-    <div class="template-demo-bar">
-      <Button size="sm" variant="secondary" :disabled="page <= 0" @click="page -= 1">
-        上一页
-      </Button>
-      <span class="template-demo-page">第 {{ page + 1 }} / {{ pageCount }} 页</span>
-      <Button size="sm" variant="secondary" :disabled="page >= pageCount - 1" @click="page += 1">
-        下一页
-      </Button>
-      <Button size="sm" variant="secondary" @click="fullscreenOpen = false">关闭</Button>
-    </div>
-  </DialogShell>
+  />
 </template>
 
 <style scoped>
@@ -144,18 +127,6 @@ function onPagesChange(count: number, isOverflow: boolean): void {
 }
 
 .template-demo :deep(.ct-page) {
-  flex: none;
-}
-
-.template-fullscreen {
-  display: flex;
-  justify-content: center;
-  max-height: calc(92vh - 160px);
-  overflow: auto;
-  padding: 8px;
-}
-
-.template-fullscreen :deep(.ct-page) {
   flex: none;
 }
 

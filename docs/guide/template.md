@@ -111,6 +111,38 @@ const pageCount = ref(1)
 
 `basic`、`objective`、`experience`、`projects`、`education`、`skills`、`languages`、`awards`、`custom:<id>`。
 
+## 全屏预览
+
+模板包提供独立的 `TemplateFullscreenPreview`，不依赖 `DialogShell`：
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { TemplateFullscreenPreview } from '@10coding-resume/template'
+
+const open = ref(false)
+const page = ref(0)
+</script>
+
+<template>
+  <button type="button" @click="open = true">全屏预览</button>
+
+  <TemplateFullscreenPreview
+    :open="open"
+    :resume="resume"
+    v-model:page="page"
+    title="模板 01 · 单栏经典"
+    @close="open = false"
+  />
+</template>
+```
+
+- 全屏覆盖整个视口，顶部工具栏保留翻页、缩放模式与关闭
+- 默认「适合宽度」，页面按视口宽度放大并纵向滚动
+- 可切换「适合页面」，完整显示 A4
+- 支持 `Esc` 关闭、锁定背景滚动、焦点还原
+- 全屏内部同样使用 `ClassicSingleColumn`，分页与打印保持一致
+
 ## 打印
 
 模板同时渲染屏幕单页和打印页：
@@ -133,6 +165,24 @@ window.print()
 | `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
 | `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
 | `accent` | `string` | `#14584A` | 强调色 |
+
+### TemplateFullscreenPreview
+
+| Prop | 类型 | 默认 | 说明 |
+| --- | --- | --- | --- |
+| `open` | `boolean` | 必填 | 是否显示全屏预览 |
+| `resume` | `TemplateResume` | 必填 | 简历数据 |
+| `title` | `string` | `模板预览` | 工具栏标题 |
+| `page` | `number` | `0` | 当前页 |
+| `sectionOrder` | `string[]` | 默认顺序 | 区块顺序 |
+| `hiddenSections` | `string[]` | `[]` | 隐藏区块 |
+| `accent` | `string` | `#14584A` | 强调色 |
+
+| Event | 参数 | 说明 |
+| --- | --- | --- |
+| `close` | — | 关闭全屏 |
+| `update:page` | `page: number` | 当前页变化 |
+| `pages-change` | `(pageCount, overflow)` | 分页结果 |
 
 | Event | 参数 | 说明 |
 | --- | --- | --- |

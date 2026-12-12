@@ -53,6 +53,25 @@ const resume: TemplateResume = {
 - 屏幕只显示当前页；`@media print` 输出全部 `.ct-page`
 - 每个 `.ct-page` 为 560 × 792，宿主应用负责 A4 打印缩放
 
+## 全屏预览
+
+```vue
+<TemplateFullscreenPreview
+  :open="open"
+  :resume="resume"
+  v-model:page="page"
+  title="模板 01 · 单栏经典"
+  @close="open = false"
+/>
+```
+
+独立全屏覆盖层，不使用 DialogShell：
+
+- 默认适合宽度，页面放大并纵向滚动
+- 可切换适合页面
+- Esc 关闭、锁定背景滚动、焦点还原
+- 工具栏保留翻页、缩放模式与关闭
+
 ## 边界
 
 - 模板包不依赖 Pinia、Vue Router、web store

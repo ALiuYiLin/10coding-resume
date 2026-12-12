@@ -1,0 +1,135 @@
+.tpl-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #e8ecec;
+  color: #14171a;
+  font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+}
+
+.tpl-fullscreen *,
+.tpl-fullscreen *::before,
+.tpl-fullscreen *::after {
+  box-sizing: border-box;
+}
+
+.tpl-fullscreen__toolbar {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  padding: 0 16px;
+  border-bottom: 1px solid #d8dede;
+  background: #ffffff;
+}
+
+.tpl-fullscreen__title {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.tpl-fullscreen__title strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-fullscreen__title span {
+  color: #8b9295;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.tpl-fullscreen__pager,
+.tpl-fullscreen__actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.tpl-fullscreen__page {
+  min-width: 78px;
+  color: #5c6366;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  text-align: center;
+}
+
+.tpl-fullscreen__button {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #d8dede;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #5c6366;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tpl-fullscreen__button:hover:not(:disabled) {
+  border-color: #b7c1c1;
+  color: #14171a;
+}
+
+.tpl-fullscreen__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.tpl-fullscreen__button--close {
+  width: 30px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.tpl-fullscreen__warn {
+  color: #9a6512;
+  font-size: 10px;
+}
+
+.tpl-fullscreen__stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+  overflow: auto;
+  padding: 20px;
+}
+
+.tpl-fullscreen__frame {
+  flex: none;
+}
+
+.tpl-fullscreen__scale {
+  width: 560px;
+  transform-origin: top left;
+}
+
+@media (max-width: 760px) {
+  .tpl-fullscreen__toolbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 10px;
+  }
+
+  .tpl-fullscreen__pager {
+    order: 3;
+  }
+
+  .tpl-fullscreen__stage {
+    padding: 10px;
+  }
+}

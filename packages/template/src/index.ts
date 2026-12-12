@@ -1,4 +1,5 @@
 export { default as ClassicSingleColumn } from './classic-single/ClassicSingleColumn.vue'
+export { default as TemplateFullscreenPreview } from './fullscreen/TemplateFullscreenPreview.vue'
 export { classicSingleMeta } from './classic-single/meta'
 export { buildTemplateBlocks, defaultSectionOrder } from './classic-single/build'
 export { paginateTemplateBlocks } from './classic-single/paginate'
