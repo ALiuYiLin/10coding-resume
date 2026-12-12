@@ -89,10 +89,16 @@ const showRule = computed(
 
 .classic-section-head--centered {
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .classic-section-head--centered .classic-section-title {
   text-align: center;
+}
+
+.classic-section-head--centered .classic-section-rule {
+  flex: 0 0 100%;
+  margin-top: 2px;
 }
 
 .classic-section-rule {
