@@ -27,16 +27,29 @@ const sectionOrder = computed(() => props.sectionOrder ?? store.sectionOrder)
 const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSections)
 const overflow = computed(() => store.hasOverflow)
 
-const templateId = computed(() =>
-  design.value.layout === 'two-col' ? 'classic-two-column' : 'classic-single',
-)
+const templateId = computed(() => {
+  switch (design.value.layout) {
+    case 'two-col': return 'classic-two-column'
+    case 'sidebar': return 'classic-sidebar'
+    case 'band': return 'classic-band'
+    case 'hero': return 'classic-hero'
+    default: return 'classic-single'
+  }
+})
 
 const templateConfig = computed(() => ({
   sectionOrder: sectionOrder.value,
   hiddenSections: hiddenSections.value,
-  accent: design.value.accent,
+  accent:
+    design.value.theme || !['two-col', 'band'].includes(design.value.layout)
+      ? design.value.accent
+      : undefined,
   font: design.value.font,
-  theme: design.value.layout === 'compact' ? ('brick' as const) : undefined,
+  theme: design.value.theme ?? (design.value.layout === 'compact' ? ('brick' as const) : undefined),
+  header: design.value.header ? { variant: design.value.header } : undefined,
+  sectionRule: design.value.sectionRule,
+  sections: design.value.sectionStyles,
+  tokens: design.value.tokens,
 }))
 const canvasEl = ref<HTMLElement>()
 

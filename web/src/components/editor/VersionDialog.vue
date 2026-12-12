@@ -22,8 +22,13 @@ const emit = defineEmits<{
 const store = useResumeStore()
 
 const templateId = computed(() => {
-  const layout = props.version?.design.layout
-  return layout === 'two-col' ? 'classic-two-column' : 'classic-single'
+  switch (props.version?.design.layout) {
+    case 'two-col': return 'classic-two-column'
+    case 'sidebar': return 'classic-sidebar'
+    case 'band': return 'classic-band'
+    case 'hero': return 'classic-hero'
+    default: return 'classic-single'
+  }
 })
 
 const templateConfig = computed(() => ({
@@ -31,7 +36,11 @@ const templateConfig = computed(() => ({
   hiddenSections: props.version?.layout.hidden,
   accent: props.version?.design.accent,
   font: props.version?.design.font,
-  theme: props.version?.design.layout === 'compact' ? ('brick' as const) : undefined,
+  theme: props.version?.design.theme ?? (props.version?.design.layout === 'compact' ? ('brick' as const) : undefined),
+  header: props.version?.design.header ? { variant: props.version.design.header } : undefined,
+  sectionRule: props.version?.design.sectionRule,
+  sections: props.version?.design.sectionStyles,
+  tokens: props.version?.design.tokens,
 }))
 
 const title = computed(() => {

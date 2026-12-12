@@ -2,14 +2,52 @@ import { defineStore } from 'pinia'
 
 import { editorResume, type EditorResume } from '@/data/mock'
 import { customSectionKey, defaultSectionOrder } from '@10coding-resume/template'
+import type {
+  HeaderVariant,
+  SectionHeadVariant,
+  SectionPresentation,
+  TemplateTokens,
+  ThemeName,
+} from '@10coding-resume/template'
 import { validateResume } from '@/lib/validation'
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'error'
 
+export interface SectionStyleSettings {
+  head?: SectionHeadVariant
+  presentation?: SectionPresentation
+  rule?: boolean
+}
+
 export interface DesignSettings {
   font: 'inter' | 'source'
-  layout: 'single' | 'two-col' | 'compact'
+  layout: 'single' | 'two-col' | 'compact' | 'sidebar' | 'band' | 'hero'
   accent: string
+  theme?: ThemeName
+  header?: HeaderVariant
+  sectionRule?: boolean
+  sectionStyles?: Record<string, SectionStyleSettings>
+  tokens?: TemplateTokens
+}
+
+const DEFAULT_DESIGN: DesignSettings = {
+  font: 'inter',
+  layout: 'single',
+  accent: '#14584a',
+  sectionStyles: {},
+  tokens: {},
+}
+
+function normalizeDesign(input?: Partial<DesignSettings> | null): DesignSettings {
+  const legacyCompact = input?.layout === 'compact'
+  return {
+    ...DEFAULT_DESIGN,
+    ...input,
+    layout: legacyCompact ? 'single' : (input?.layout ?? DEFAULT_DESIGN.layout),
+    theme: input?.theme ?? (legacyCompact ? 'brick' : undefined),
+    sectionStyles: { ...input?.sectionStyles },
+    tokens: { ...input?.tokens },
+  }
 }
 
 export interface LayoutSnapshot {
@@ -73,7 +111,7 @@ export const useResumeStore = defineStore('resume', {
     pageCount: 1,
     pageIndex: 0,
     hasOverflow: false,
-    zoom: 70,
+    zoom: 100,
     forceCompact: false,
     readonly: false,
     versions: [] as ResumeVersion[],
@@ -84,11 +122,7 @@ export const useResumeStore = defineStore('resume', {
     },
     sectionOrder: [] as string[],
     hiddenSections: [] as string[],
-    design: {
-      font: 'inter' as 'inter' | 'source',
-      layout: 'single' as 'single' | 'two-col' | 'compact',
-      accent: '#14584a',
-    },
+    design: normalizeDesign(),
   }),
 
   getters: {
@@ -119,7 +153,7 @@ export const useResumeStore = defineStore('resume', {
             this.resume = draft.resume
             this.sectionOrder = draft.layout?.order ?? defaultSectionOrder(draft.resume)
             this.hiddenSections = draft.layout?.hidden ?? []
-            this.design = draft.design ?? this.design
+            this.design = normalizeDesign(draft.design)
             this.savedAt = draft.savedAt
             this.restored = true
             this.resetHistory()
@@ -209,9 +243,32 @@ export const useResumeStore = defineStore('resume', {
       this.pageIndex = Math.min(Math.max(0, index), this.pageCount - 1)
     },
 
-    setDesign(patch: Partial<{ font: 'inter' | 'source'; layout: 'single' | 'two-col' | 'compact'; accent: string }>) {
-      this.design = { ...this.design, ...patch }
+    setDesign(patch: Partial<DesignSettings>) {
+      this.design = normalizeDesign({ ...this.design, ...patch })
       this.saveState = 'dirty'
+    },
+
+    setLayout(layout: DesignSettings['layout']) {
+      this.setDesign({ layout })
+    },
+
+    setSectionStyle(key: string, patch: Partial<SectionStyleSettings>) {
+      this.design = normalizeDesign({
+        ...this.design,
+        sectionStyles: {
+          ...this.design.sectionStyles,
+          [key]: { ...this.design.sectionStyles?.[key], ...patch },
+        },
+      })
+      this.saveState = 'dirty'
+    },
+
+    setSectionRule(rule: boolean | undefined) {
+      this.setDesign({ sectionRule: rule })
+    },
+
+    setTokens(tokens: TemplateTokens) {
+      this.setDesign({ tokens: { ...this.design.tokens, ...tokens } })
     },
 
     toggleSection(key: string) {
@@ -330,7 +387,7 @@ export const useResumeStore = defineStore('resume', {
         layout: { order: [...this.sectionOrder], hidden: [...this.hiddenSections] },
       }
       this.resume = clone(version.resume)
-      this.design = { ...version.design }
+      this.design = normalizeDesign(version.design)
       this.sectionOrder = [...version.layout.order]
       this.hiddenSections = [...version.layout.hidden]
       this.commitHistory()
@@ -341,7 +398,7 @@ export const useResumeStore = defineStore('resume', {
     undoRestore() {
       if (!this.lastRestore) return
       this.resume = this.lastRestore.resume
-      this.design = { ...this.lastRestore.design }
+      this.design = normalizeDesign(this.lastRestore.design)
       this.sectionOrder = [...this.lastRestore.layout.order]
       this.hiddenSections = [...this.lastRestore.layout.hidden]
       this.lastRestore = null
@@ -374,18 +431,14 @@ export const useResumeStore = defineStore('resume', {
       try {
         const payload = JSON.parse(raw) as {
           resume?: EditorResume
-          design?: {
-            font: 'inter' | 'source'
-            layout: 'single' | 'two-col' | 'compact'
-            accent: string
-          }
+          design?: Partial<DesignSettings>
           layout?: { order: string[]; hidden: string[] }
           expiresAt?: number
         }
         if (!payload.resume) return 'invalid'
         if (!payload.expiresAt || payload.expiresAt < Date.now()) return 'expired'
         this.resume = payload.resume
-        this.design = payload.design ?? this.design
+        this.design = normalizeDesign(payload.design ?? this.design)
         this.sectionOrder = payload.layout?.order ?? defaultSectionOrder(payload.resume)
         this.hiddenSections = payload.layout?.hidden ?? []
         this.readonly = true

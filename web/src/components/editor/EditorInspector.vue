@@ -1,45 +1,50 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { sectionCount, sectionLabel } from '@10coding-resume/template'
+import { sectionLabel } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
-import InspectorAwardForm from './InspectorAwardForm.vue'
-import InspectorBasicForm from './InspectorBasicForm.vue'
-import InspectorCustomForm from './InspectorCustomForm.vue'
-import InspectorEducationForm from './InspectorEducationForm.vue'
-import InspectorExperienceForm from './InspectorExperienceForm.vue'
-import InspectorProjectForm from './InspectorProjectForm.vue'
+import InspectorPagePanel from './InspectorPagePanel.vue'
+import InspectorSectionPanel from './InspectorSectionPanel.vue'
+
+type InspectorTab = 'template' | 'layout' | 'section' | 'theme' | 'tokens' | 'advanced'
 
 const store = useResumeStore()
 const ui = useEditorUiStore()
+const tab = ref<InspectorTab>('section')
 
-const label = computed(() => sectionLabel(store.resume, ui.activeBlock))
-const count = computed(() => sectionCount(store.resume, ui.activeBlock))
-const isCustom = computed(() => ui.activeBlock.startsWith('custom:'))
-const blockIssues = computed(() =>
-  store.issues.filter((issue) => issue.blockKey === ui.activeBlock),
-)
+const tabs: { key: InspectorTab; label: string }[] = [
+  { key: 'template', label: 'Template' },
+  { key: 'layout', label: 'Layout' },
+  { key: 'section', label: 'Section' },
+  { key: 'theme', label: 'Theme' },
+  { key: 'tokens', label: 'Tokens' },
+  { key: 'advanced', label: 'Advanced' },
+]
 
-function focusIssue(targetId?: string): void {
-  if (!targetId) return
-  const element = document.getElementById(targetId)
-  if (element instanceof HTMLElement) {
-    element.focus()
-    element.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }
+const templateNames: Record<string, string> = {
+  single: '单栏经典',
+  'two-col': '经典双栏',
+  sidebar: '左侧栏',
+  band: '页眉带',
+  hero: '大图页眉',
+  compact: '紧凑单栏',
 }
 
-const basicMode = computed(() => {
-  if (ui.activeBlock === 'objective') return 'objective'
-  if (ui.activeBlock === 'skills') return 'skills'
-  if (ui.activeBlock === 'languages') return 'languages'
-  return 'basic'
-})
-
-const isBasic = computed(() =>
-  ['basic', 'objective', 'skills', 'languages'].includes(ui.activeBlock),
+const label = computed(() => sectionLabel(store.resume, ui.activeBlock))
+const pageEyebrow = computed(() =>
+  tab.value === 'section'
+    ? `SECTION · ${ui.activeBlock}`
+    : `PAGE · ${templateNames[store.design.layout] ?? '模板'}`,
 )
+const pageTitle = computed(() => {
+  if (tab.value === 'section') return label.value
+  if (tab.value === 'template') return '模板'
+  if (tab.value === 'layout') return '页面布局'
+  if (tab.value === 'theme') return '主题'
+  if (tab.value === 'tokens') return '全局令牌'
+  return '高级'
+})
 
 const saveLabel = computed(() => {
   if (store.saveState === 'saving') return '保存中'
@@ -47,38 +52,54 @@ const saveLabel = computed(() => {
   if (store.saveState === 'error') return '保存失败'
   return '已保存'
 })
+
+function resetOverrides(): void {
+  store.setDesign({
+    sectionStyles: {},
+    sectionRule: undefined,
+    tokens: {},
+    header: undefined,
+    theme: undefined,
+  })
+}
+
+watch(
+  () => ui.activeBlock,
+  () => {
+    tab.value = 'section'
+  },
+)
 </script>
 
 <template>
   <aside class="right-panel">
-    <div class="panel-head">
-      <div>
-        <h3>{{ label }}</h3>
-        <span class="mono">
-          {{ count !== undefined ? `${count} 条内容` : '点击左侧区块切换' }}
-        </span>
+    <div class="inspector-tabs" role="tablist" aria-label="检查器">
+      <button
+        v-for="item in tabs"
+        :key="item.key"
+        type="button"
+        role="tab"
+        class="inspector-tab"
+        :class="{ 'inspector-tab--active': tab === item.key }"
+        :aria-selected="tab === item.key"
+        @click="tab = item.key"
+      >
+        {{ item.label }}
+      </button>
+    </div>
+
+    <div class="inspector-head">
+      <span class="inspector-eyebrow">{{ pageEyebrow }}</span>
+      <div class="inspector-title">
+        <h3>{{ pageTitle }}</h3>
+        <button type="button" class="inspector-reset" @click="resetOverrides">重置覆盖</button>
       </div>
     </div>
 
-    <ul v-if="blockIssues.length" class="issues">
-      <li v-for="issue in blockIssues" :key="issue.id">
-        <button type="button" @click="focusIssue(issue.targetId)">
-          {{ issue.message }}
-        </button>
-      </li>
-    </ul>
-
-    <InspectorCustomForm
-      v-if="isCustom"
-      :section-id="ui.activeBlock.slice('custom:'.length)"
-    />
-    <InspectorBasicForm v-else-if="isBasic" :mode="basicMode" />
-    <InspectorExperienceForm v-else-if="ui.activeBlock === 'experience'" />
-    <InspectorProjectForm v-else-if="ui.activeBlock === 'projects'" />
-    <InspectorEducationForm v-else-if="ui.activeBlock === 'education'" />
-    <InspectorAwardForm v-else-if="ui.activeBlock === 'awards'" />
-
-    <div class="sidebar-spacer" />
+    <div class="inspector-scroll">
+      <InspectorSectionPanel v-if="tab === 'section'" />
+      <InspectorPagePanel v-else :tab="tab" />
+    </div>
 
     <footer class="right-foot">
       <span class="mono">⌘S · {{ saveLabel }}</span>
@@ -89,59 +110,93 @@ const saveLabel = computed(() => {
 <style scoped>
 .right-panel {
   display: flex;
-  width: 340px;
+  width: 344px;
   flex: none;
   flex-direction: column;
-  gap: 12px;
-  overflow-y: auto;
-  padding: 16px;
+  overflow: hidden;
   border-left: 1px solid var(--color-line);
   background: var(--color-panel);
 }
 
-.panel-head h3 {
+.inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.inspector-tab {
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.inspector-tab:hover,
+.inspector-tab--active {
+  background: var(--color-panel-soft);
+  color: var(--color-ink);
+}
+
+.inspector-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.inspector-eyebrow {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 1px;
+}
+
+.inspector-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspector-title h3 {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
 }
 
-.panel-head .mono {
-  font-size: 8.5px;
-}
-
-.issues {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--color-danger-soft);
-  list-style: none;
-}
-
-.issues button {
+.inspector-reset {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-danger);
-  font-size: 10.5px;
-  text-align: left;
+  color: var(--color-ink-3);
+  font-size: 8px;
   cursor: pointer;
 }
 
-.sidebar-spacer {
+.inspector-scroll {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  padding: 16px 14px;
 }
 
 .right-foot {
   display: flex;
   justify-content: flex-end;
+  padding: 8px 14px;
+  border-top: 1px solid var(--color-line);
 }
 
 .right-foot .mono {
-  font-size: 9px;
+  font-size: 8px;
 }
-
-
 </style>

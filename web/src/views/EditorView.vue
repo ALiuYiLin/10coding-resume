@@ -8,6 +8,7 @@ import EditorBlockPanel from '@/components/editor/EditorBlockPanel.vue'
 import EditorDrawers from '@/components/editor/EditorDrawers.vue'
 import EditorInspector from '@/components/editor/EditorInspector.vue'
 import EditorPaper from '@/components/editor/EditorPaper.vue'
+import EditorStatusBar from '@/components/editor/EditorStatusBar.vue'
 import EditorTopBar from '@/components/editor/EditorTopBar.vue'
 import PreviewBar from '@/components/editor/PreviewBar.vue'
 import { useEditorDraft } from '@/composables/useEditorDraft'
@@ -52,6 +53,7 @@ onMounted(() => {
       />
     </div>
 
+    <EditorStatusBar v-if="!ui.isPreview" />
     <EditorDrawers />
     <ExportDialog />
   </div>

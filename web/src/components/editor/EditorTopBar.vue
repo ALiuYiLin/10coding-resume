@@ -26,6 +26,26 @@ function openShare(): void {
 }
 const router = useRouter()
 
+const layoutOptions = [
+  { value: 'single', label: 'Stack · 单栏' },
+  { value: 'two-col', label: 'TwoColumn · 双栏' },
+  { value: 'sidebar', label: 'Sidebar · 侧栏' },
+  { value: 'band', label: 'Band · 页眉带' },
+  { value: 'hero', label: 'Hero · 大图' },
+] as const
+
+const presetName = computed(() => {
+  const map: Record<string, string> = {
+    single: '单栏经典',
+    'two-col': '经典双栏',
+    sidebar: '左侧栏',
+    band: '页眉带',
+    hero: '大图页眉',
+    compact: '紧凑单栏',
+  }
+  return map[store.design.layout] ?? '单栏经典'
+})
+
 const tabs: { key: EditorViewMode; label: string }[] = [
   { key: 'edit', label: '编辑' },
   { key: 'preview', label: '预览' },
@@ -95,6 +115,22 @@ onBeforeUnmount(() => {
           {{ statusLabel }}
         </Button>
       </div>
+      <span class="divider-v" />
+      <label class="preset-pick">
+        <span>PRESET</span>
+        <strong>{{ presetName }}</strong>
+      </label>
+      <label class="layout-pick">
+        <span>LAYOUT</span>
+        <select
+          :value="store.design.layout"
+          @change="store.setLayout(($event.target as HTMLSelectElement).value as typeof store.design.layout)"
+        >
+          <option v-for="option in layoutOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
     </div>
 
     <div class="view-tabs" role="tablist" aria-label="编辑器视图">
@@ -172,6 +208,40 @@ onBeforeUnmount(() => {
 .doc-name {
   font-size: 12.5px;
   font-weight: 600;
+}
+
+.preset-pick,
+.layout-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-panel-soft);
+}
+
+.preset-pick span,
+.layout-pick span {
+  color: var(--color-ink-3);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  letter-spacing: 0.6px;
+}
+
+.preset-pick strong,
+.layout-pick select {
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  outline: none;
+}
+
+.layout-pick select {
+  max-width: 126px;
+  cursor: pointer;
 }
 
 .view-tabs {
