@@ -70,7 +70,7 @@ withDefaults(
   line-height: 1.5;
 }
 
-.classic-root .classic-bullet {
+.classic-entry .classic-bullet {
   display: flex;
   gap: var(--classic-bullet-gap, 3px);
   margin: 0;

@@ -16,7 +16,7 @@ defineProps<{
   padding-top: var(--classic-section-padding-top, 8px);
 }
 
-.classic-root .classic-summary {
+.classic-section .classic-summary {
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--classic-summary-size, 9px);

@@ -105,7 +105,7 @@ const hasPhoto = computed(() => Boolean(props.resume.photo))
   line-height: 1.1;
 }
 
-.classic-root .classic-headline {
+.classic-head .classic-headline {
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--classic-head-headline-size, 9.5px);
@@ -113,7 +113,7 @@ const hasPhoto = computed(() => Boolean(props.resume.photo))
   line-height: 1.4;
 }
 
-.classic-root .classic-contact {
+.classic-head .classic-contact {
   margin: 0;
   color: var(--color-ink-3);
   font-family: var(--font-mono);

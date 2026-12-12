@@ -188,6 +188,12 @@ import {
 
 > 自行装配时，分页和页面容器由使用方负责；`ClassicSingleColumn` 已经包含这两部分。
 
+## 相关样式组件
+
+- [小节头样式](/templates/classic-section-head)
+- [工作经历样式](/templates/classic-experience)
+- [抬头样式](/templates/classic-header)
+
 ## 设计参数
 
 - 页面：560 × 792，padding 46

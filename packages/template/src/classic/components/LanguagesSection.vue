@@ -30,7 +30,7 @@ withDefaults(
   padding-top: var(--classic-section-padding-top, 8px);
 }
 
-.classic-root .classic-plain {
+.classic-section .classic-plain {
   margin: 0;
   color: var(--color-ink-2);
   font-size: var(--classic-plain-size, 9px);
