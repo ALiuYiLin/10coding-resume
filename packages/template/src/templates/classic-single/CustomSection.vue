@@ -1,0 +1,28 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+import { descriptionLines } from '../../shared/sections'
+import type { SectionHeadVariant } from '../../types'
+import SectionHead from './SectionHead.vue'
+
+const props = withDefaults(
+  defineProps<{
+    title: string
+    content: string
+    variant?: SectionHeadVariant
+    className?: string
+  }>(),
+  { variant: 'normal', className: '' },
+)
+
+const lines = computed(() => descriptionLines(props.content))
+</script>
+
+<template>
+  <section class="classic-section classic-section--custom">
+    <SectionHead :label="title" :variant="variant" :class-name="className" />
+    <p v-for="(line, index) in lines" :key="index" class="classic-plain">
+      {{ line }}
+    </p>
+  </section>
+</template>

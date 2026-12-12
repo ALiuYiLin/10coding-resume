@@ -1,4 +1,20 @@
-export { ClassicSingle, ClassicSingleColumn } from './templates/classic-single'
+export {
+  ClassicEntry,
+  ClassicHead,
+  ClassicSingle,
+  ClassicSingleColumn,
+  SectionHead,
+  SummarySection,
+  ObjectiveSection,
+  ExperienceSection,
+  ProjectsSection,
+  EducationSection,
+  SkillsSection,
+  LanguagesSection,
+  AwardsSection,
+  CustomSection,
+  type SectionUnit,
+} from './templates/classic-single'
 export { default as TemplateRenderer } from './TemplateRenderer.vue'
 export { ClassicTwoColumn } from './templates/classic-two-column'
 export { ClassicColorBlock } from './templates/classic-color-block'
@@ -19,6 +35,9 @@ export type {
   ResumeTemplateDefinition,
   TemplateAward,
   TemplateConfig,
+  ThemeName,
+  SectionHeadVariant,
+  SectionStyleConfig,
   TemplateCustomSection,
   TemplateEducation,
   TemplateExperience,

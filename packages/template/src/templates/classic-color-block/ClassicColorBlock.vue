@@ -32,7 +32,7 @@ const config = computed(() => ({
 
 <template>
   <ClassicSingle
-    section-variant="tag"
+    default-theme="classic-color-block"
     :resume="props.resume"
     :config="config"
     :page="props.page"

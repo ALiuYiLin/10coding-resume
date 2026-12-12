@@ -80,7 +80,8 @@
   padding-top: 6px;
 }
 
-.classic-section-title {
+.classic-section-head--normal .classic-section-title,
+.classic-section-head--brick .classic-section-title {
   flex: none;
   color: var(--classic-accent);
   font-size: 9.2px;
@@ -89,7 +90,7 @@
   line-height: 1.4;
 }
 
-.classic-section-head--tag .classic-section-title {
+.classic-section-head--brick .classic-section-title {
   padding: 2.8px 7px;
   background: var(--classic-accent);
   color: #fff;

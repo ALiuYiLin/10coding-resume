@@ -52,7 +52,23 @@ export interface TemplateResume {
   awards: TemplateAward[]
 }
 
+export type ThemeName = 'classic' | 'classic-color-block'
+export type SectionHeadVariant = 'normal' | 'brick'
+
+export interface SectionStyleConfig {
+  head?: SectionHeadVariant
+  className?: string
+}
+
 export interface TemplateConfig {
+  theme?: ThemeName
+  sectionHead?: SectionHeadVariant
+  sections?: Partial<Record<string, SectionStyleConfig>>
+  classNames?: {
+    root?: string
+    sectionHead?: string
+  }
+  cssVars?: Record<string, string>
   sectionOrder?: string[]
   hiddenSections?: string[]
   accent?: string

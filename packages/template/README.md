@@ -70,11 +70,38 @@ const resume: TemplateResume = {
 ## 配置
 
 ```ts
+type ThemeName = 'classic' | 'classic-color-block'
+type SectionHeadVariant = 'normal' | 'brick'
+
 interface TemplateConfig {
+  theme?: ThemeName
+  sectionHead?: SectionHeadVariant
+  sections?: Partial<Record<string, {
+    head?: SectionHeadVariant
+    className?: string
+  }>>
+  classNames?: {
+    root?: string
+    sectionHead?: string
+  }
+  cssVars?: Record<string, string>
   sectionOrder?: string[]
   hiddenSections?: string[]
   accent?: string
   font?: 'inter' | 'source'
+}
+```
+
+主题只是预设：
+
+```ts
+const color = { theme: 'classic-color-block' as const }
+const mixed = {
+  theme: 'classic' as const,
+  sections: {
+    experience: { head: 'brick' as const },
+    projects: { head: 'normal' as const },
+  },
 }
 ```
 

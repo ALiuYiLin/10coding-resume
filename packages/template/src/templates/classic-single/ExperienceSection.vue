@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+
+import { descriptionLines } from '../../shared/sections'
+import type { SectionHeadVariant, TemplateExperience } from '../../types'
+import ClassicEntry from './ClassicEntry.vue'
+import SectionHead from './SectionHead.vue'
+
+const props = withDefaults(
+  defineProps<{
+    experiences: TemplateExperience[]
+    variant?: SectionHeadVariant
+    className?: string
+    compact?: boolean
+    start?: number
+    end?: number
+    showHeading?: boolean
+  }>(),
+  {
+    variant: 'normal',
+    className: '',
+    compact: false,
+    start: 0,
+    end: Number.POSITIVE_INFINITY,
+    showHeading: true,
+  },
+)
+
+const visible = computed(() => props.experiences.slice(props.start, props.end))
+</script>
+
+<template>
+  <section class="classic-section classic-section--experience">
+    <SectionHead
+      v-if="showHeading"
+      label="工作经历"
+      :variant="variant"
+      :class-name="className"
+    />
+    <ClassicEntry
+      v-for="item in visible"
+      :key="item.id"
+      :primary="item.company"
+      :secondary="item.role"
+      :meta="item.period"
+      :lines="descriptionLines(item.description)"
+      :compact="compact"
+    />
+  </section>
+</template>

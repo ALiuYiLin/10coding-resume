@@ -3,8 +3,10 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { paginateSectionHeights, type SectionPagination } from '../../shared/pager'
 import { contactLines } from '../../shared/sections'
+import { resolveTheme } from '../../shared/theme'
 import type { TemplateConfig, TemplateResume } from '../../types'
-import ClassicSection from '../classic-single/ClassicSection.vue'
+import type { SectionUnit } from '../classic-single/sections'
+import { buildSectionUnits } from '../classic-single/sections'
 
 const PAGE_CONTENT_HEIGHT = 700
 const HEADER_GAP = 18
@@ -32,13 +34,7 @@ const sideMeasureEl = ref<HTMLElement>()
 const mainPagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 const sidePagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 
-const pageStyle = computed(() => ({
-  '--classic-accent': props.config.accent ?? '#8A3B2E',
-  '--classic-font':
-    props.config.font === 'source'
-      ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
-      : 'var(--font-body)',
-}))
+const theme = computed(() => resolveTheme(props.config, 'classic-color-block'))
 
 const contact = computed(() => contactLines(props.resume.contact))
 
@@ -60,6 +56,13 @@ const sideKeys = computed(() => {
   return order.filter((key) => !props.config.hiddenSections?.includes(key))
 })
 
+const mainUnits = computed<SectionUnit[]>(() =>
+  buildSectionUnits(props.resume, mainKeys.value, props.config, theme.value),
+)
+const sideUnits = computed<SectionUnit[]>(() =>
+  buildSectionUnits(props.resume, sideKeys.value, props.config, theme.value, { compact: true }),
+)
+
 const pageCount = computed(() =>
   Math.max(mainPagination.value.pages.length, sidePagination.value.pages.length, 1),
 )
@@ -73,26 +76,25 @@ const currentSide = computed(
 function measure(): void {
   const headerHeight = headerEl.value?.offsetHeight ?? 0
   const bodyHeight = Math.max(240, PAGE_CONTENT_HEIGHT - headerHeight - HEADER_GAP)
-  const nodesMain = mainMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
-  const nodesSide = sideMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
-  const mainHeights = mainKeys.value.map((_, index) => nodesMain[index]?.offsetHeight ?? 0)
-  const sideHeights = sideKeys.value.map((_, index) => nodesSide[index]?.offsetHeight ?? 0)
+  const mainNodes = mainMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
+  const sideNodes = sideMeasureEl.value?.querySelectorAll<HTMLElement>('[data-section]') ?? []
+  const mainHeights = mainUnits.value.map((_, index) => mainNodes[index]?.offsetHeight ?? 0)
+  const sideHeights = sideUnits.value.map((_, index) => sideNodes[index]?.offsetHeight ?? 0)
   mainPagination.value = paginateSectionHeights(mainHeights, bodyHeight, PAGE_CONTENT_HEIGHT)
   sidePagination.value = paginateSectionHeights(sideHeights, bodyHeight, PAGE_CONTENT_HEIGHT)
-  const count = pageCount.value
   emit(
     'pages-change',
-    count,
+    pageCount.value,
     mainPagination.value.overflow || sidePagination.value.overflow,
   )
-  if (props.page >= count) emit('update:page', Math.max(0, count - 1))
+  if (props.page >= pageCount.value) emit('update:page', Math.max(0, pageCount.value - 1))
 }
 
 function scheduleMeasure(): void {
   void nextTick(measure)
 }
 
-watch([mainKeys, sideKeys], scheduleMeasure, { deep: true })
+watch([mainUnits, sideUnits], scheduleMeasure, { deep: true })
 watch(() => props.resume, scheduleMeasure, { deep: true })
 watch(() => props.config, scheduleMeasure, { deep: true })
 
@@ -103,7 +105,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="ct-two-col classic-root" :style="pageStyle">
+  <div class="ct-two-col classic-root" :class="theme.rootClasses" :style="theme.style">
     <div class="ct-two-col__screen">
       <div class="ct-two-col__page">
         <header v-if="props.page === 0" class="ct-two-col__header">
@@ -119,22 +121,19 @@ onMounted(() => {
 
         <div class="ct-two-col__body">
           <div class="ct-two-col__main">
-            <ClassicSection
+            <component
+              :is="mainUnits[index]?.component"
               v-for="index in currentMain"
-              :key="mainKeys[index]"
-              :resume="props.resume"
-              :section-key="mainKeys[index] ?? 'summary'"
-              variant="tag"
+              :key="`${mainUnits[index]?.key}-${index}`"
+              v-bind="mainUnits[index]?.props"
             />
           </div>
           <div class="ct-two-col__side">
-            <ClassicSection
+            <component
+              :is="sideUnits[index]?.component"
               v-for="index in currentSide"
-              :key="sideKeys[index]"
-              :resume="props.resume"
-              :section-key="sideKeys[index] ?? 'education'"
-              variant="tag"
-              compact
+              :key="`${sideUnits[index]?.key}-${index}`"
+              v-bind="sideUnits[index]?.props"
             />
           </div>
         </div>
@@ -156,22 +155,19 @@ onMounted(() => {
 
         <div class="ct-two-col__body">
           <div class="ct-two-col__main">
-            <ClassicSection
+            <component
+              :is="mainUnits[index]?.component"
               v-for="index in mainPagination.pages[pageIndex - 1] ?? []"
-              :key="mainKeys[index]"
-              :resume="props.resume"
-              :section-key="mainKeys[index] ?? 'summary'"
-              variant="tag"
+              :key="`print-m-${index}`"
+              v-bind="mainUnits[index]?.props"
             />
           </div>
           <div class="ct-two-col__side">
-            <ClassicSection
+            <component
+              :is="sideUnits[index]?.component"
               v-for="index in sidePagination.pages[pageIndex - 1] ?? []"
-              :key="sideKeys[index]"
-              :resume="props.resume"
-              :section-key="sideKeys[index] ?? 'education'"
-              variant="tag"
-              compact
+              :key="`print-s-${index}`"
+              v-bind="sideUnits[index]?.props"
             />
           </div>
         </div>
@@ -189,13 +185,13 @@ onMounted(() => {
         </div>
       </header>
       <div ref="mainMeasureEl" class="ct-two-col__main">
-        <div v-for="key in mainKeys" :key="`m-${key}`" data-section>
-          <ClassicSection :resume="props.resume" :section-key="key" variant="tag" />
+        <div v-for="(unit, index) in mainUnits" :key="`m-${index}`" data-section>
+          <component :is="unit.component" v-bind="unit.props" />
         </div>
       </div>
       <div ref="sideMeasureEl" class="ct-two-col__side">
-        <div v-for="key in sideKeys" :key="`m-${key}`" data-section>
-          <ClassicSection :resume="props.resume" :section-key="key" variant="tag" compact />
+        <div v-for="(unit, index) in sideUnits" :key="`m-s-${index}`" data-section>
+          <component :is="unit.component" v-bind="unit.props" />
         </div>
       </div>
     </div>

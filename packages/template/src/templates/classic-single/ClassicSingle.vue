@@ -2,10 +2,11 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { paginateSectionHeights, type SectionPagination } from '../../shared/pager'
-import { sectionCount, visibleSections } from '../../shared/sections'
-import type { TemplateConfig, TemplateResume } from '../../types'
+import { visibleSections } from '../../shared/sections'
+import { resolveTheme } from '../../shared/theme'
+import type { TemplateConfig, TemplateResume, ThemeName } from '../../types'
 import ClassicHead from './ClassicHead.vue'
-import ClassicSection from './ClassicSection.vue'
+import { buildSectionUnits, type SectionUnit } from './sections'
 
 const PAGE_CONTENT_HEIGHT = 700
 const SECTION_GAP = 8
@@ -15,12 +16,12 @@ const props = withDefaults(
     resume: TemplateResume
     config?: TemplateConfig
     page?: number
-    sectionVariant?: 'line' | 'tag'
+    defaultTheme?: ThemeName
   }>(),
   {
     config: () => ({}),
     page: 0,
-    sectionVariant: 'line',
+    defaultTheme: 'classic',
   },
 )
 
@@ -32,32 +33,14 @@ const emit = defineEmits<{
 const measureEl = ref<HTMLElement>()
 const pagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 
-const listSections = new Set(['experience', 'projects', 'education', 'awards'])
+const theme = computed(() => resolveTheme(props.config, props.defaultTheme))
 
 const sectionKeys = computed(() =>
   visibleSections(props.resume, props.config).map((key) => (key === 'basic' ? 'summary' : key)),
 )
 
-interface SectionUnit {
-  key: string
-  start: number
-  end: number
-  showHeading: boolean
-}
-
 const units = computed<SectionUnit[]>(() =>
-  sectionKeys.value.flatMap((key) => {
-    const count = sectionCount(props.resume, key) ?? 0
-    if (!listSections.has(key) || count <= 1) {
-      return [{ key, start: 0, end: count, showHeading: true }]
-    }
-    return Array.from({ length: count }, (_, index) => ({
-      key,
-      start: index,
-      end: index + 1,
-      showHeading: index === 0,
-    }))
-  }),
+  buildSectionUnits(props.resume, sectionKeys.value, props.config, theme.value),
 )
 
 const pages = computed(() => pagination.value.pages)
@@ -66,14 +49,6 @@ const currentUnits = computed(() =>
     .map((index) => units.value[index])
     .filter((unit): unit is SectionUnit => Boolean(unit)),
 )
-
-const pageStyle = computed(() => ({
-  '--classic-accent': props.config.accent ?? '#14584A',
-  '--classic-font':
-    props.config.font === 'source'
-      ? '"Noto Sans SC", "Source Han Sans SC", "PingFang SC", sans-serif'
-      : 'var(--font-body)',
-}))
 
 function measure(): void {
   const headerHeight = measureEl.value?.querySelector<HTMLElement>('[data-header]')?.offsetHeight ?? 0
@@ -106,19 +81,15 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="classic-root" :style="pageStyle">
+  <div class="classic-root" :class="theme.rootClasses" :style="theme.style">
     <div class="classic-screen">
       <div class="classic-page">
         <ClassicHead v-if="props.page === 0" :resume="props.resume" />
-        <ClassicSection
+        <component
+          :is="unit.component"
           v-for="unit in currentUnits"
           :key="`${unit.key}-${unit.start}`"
-          :resume="props.resume"
-          :section-key="unit.key"
-          :variant="props.sectionVariant"
-          :start="unit.start"
-          :end="unit.end"
-          :show-heading="unit.showHeading"
+          v-bind="unit.props"
         />
       </div>
     </div>
@@ -126,15 +97,11 @@ onMounted(() => {
     <div class="classic-print">
       <div v-for="(page, pageIndex) in pages" :key="pageIndex" class="classic-page">
         <ClassicHead v-if="pageIndex === 0" :resume="props.resume" />
-        <ClassicSection
+        <component
+          :is="units[index]?.component"
           v-for="index in page"
           :key="`${pageIndex}-${index}`"
-          :resume="props.resume"
-          :section-key="units[index]?.key ?? 'summary'"
-          :variant="props.sectionVariant"
-          :start="units[index]?.start ?? 0"
-          :end="units[index]?.end ?? 0"
-          :show-heading="units[index]?.showHeading ?? true"
+          v-bind="units[index]?.props"
         />
       </div>
     </div>
@@ -144,14 +111,7 @@ onMounted(() => {
         <ClassicHead :resume="props.resume" />
       </div>
       <div v-for="(unit, index) in units" :key="`m-${index}`" data-section>
-        <ClassicSection
-          :resume="props.resume"
-          :section-key="unit.key"
-          :variant="props.sectionVariant"
-          :start="unit.start"
-          :end="unit.end"
-          :show-heading="unit.showHeading"
-        />
+        <component :is="unit.component" v-bind="unit.props" />
       </div>
     </div>
   </div>

@@ -150,9 +150,7 @@
   width: 176px;
 }
 
-.ct-two-col__measure .classic-section-head--tag .classic-section-title,
-.ct-two-col__main .classic-section-head--tag .classic-section-title,
-.ct-two-col__side .classic-section-head--tag .classic-section-title {
+.ct-two-col__side .classic-section-head .classic-section-title {
   color: #fff;
   background: var(--classic-accent);
   padding: 2.8px 7px;

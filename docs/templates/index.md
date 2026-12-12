@@ -88,11 +88,82 @@ const config = {
 ## 配置
 
 ```ts
+type ThemeName = 'classic' | 'classic-color-block'
+type SectionHeadVariant = 'normal' | 'brick'
+
 interface TemplateConfig {
+  theme?: ThemeName
+  sectionHead?: SectionHeadVariant
+  sections?: Partial<Record<string, {
+    head?: SectionHeadVariant
+    className?: string
+  }>>
+  classNames?: {
+    root?: string
+    sectionHead?: string
+  }
+  cssVars?: Record<string, string>
   sectionOrder?: string[]
   hiddenSections?: string[]
   accent?: string
   font?: 'inter' | 'source'
+}
+```
+
+主题只是预设：
+
+| 主题 | accent | 默认 section head |
+| --- | --- | --- |
+| `classic` | `#14584A` | `normal` |
+| `classic-color-block` | `#8A3B2E` | `brick` |
+
+用户可以只选主题：
+
+```ts
+const config = { theme: 'classic-color-block' }
+```
+
+也可以覆盖单个区块：
+
+```ts
+const config = {
+  theme: 'classic',
+  sections: {
+    experience: { head: 'brick' },
+    projects: { head: 'normal' },
+  },
+}
+```
+
+解析顺序：
+
+```text
+theme 默认
+  → template 默认
+  → config.sectionHead
+  → config.sections[key].head
+  → classNames / cssVars
+```
+
+`SectionHead` 的变体独立于主题：
+
+```html
+<div class="classic-section-head classic-section-head--normal">
+```
+
+```html
+<div class="classic-section-head classic-section-head--brick">
+```
+
+CSS 通过根主题设置 accent：
+
+```css
+.classic-template { --classic-accent: #14584A; }
+.classic-color-block { --classic-accent: #8A3B2E; }
+
+.classic-section-head--brick .classic-section-title {
+  background: var(--classic-accent);
+  color: #fff;
 }
 ```
 
