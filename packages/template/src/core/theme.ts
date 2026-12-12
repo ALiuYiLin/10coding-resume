@@ -138,7 +138,7 @@ interface ThemePreset {
  *
  * 主题不是组件，只是一组令牌 + 默认小节头变体：
  * - classic：绿色 accent，normal 小节头
- * - classic-color-block：砖红 accent，brick 小节头
+ * - brick：砖红 accent，brick 小节头
  *
  * 两者都渲染 ClassicSingleColumn，只是传入的 config 不同。
  */
@@ -147,7 +147,7 @@ const THEMES: Record<ThemeName, ThemePreset> = {
     accent: '#14584A',
     sectionHead: 'normal',
   },
-  'classic-color-block': {
+  brick: {
     accent: '#8A3B2E',
     sectionHead: 'brick',
     tokens: {

@@ -28,11 +28,7 @@ const hiddenSections = computed(() => props.hiddenSections ?? store.hiddenSectio
 const overflow = computed(() => store.hasOverflow)
 
 const templateId = computed(() =>
-  design.value.layout === 'two-col'
-    ? 'classic-two-column'
-    : design.value.layout === 'compact'
-      ? 'classic-color-block'
-      : 'classic-single',
+  design.value.layout === 'two-col' ? 'classic-two-column' : 'classic-single',
 )
 
 const templateConfig = computed(() => ({
@@ -40,6 +36,7 @@ const templateConfig = computed(() => ({
   hiddenSections: hiddenSections.value,
   accent: design.value.accent,
   font: design.value.font,
+  theme: design.value.layout === 'compact' ? ('brick' as const) : undefined,
 }))
 const canvasEl = ref<HTMLElement>()
 

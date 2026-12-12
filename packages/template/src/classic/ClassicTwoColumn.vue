@@ -34,7 +34,7 @@ const sideMeasureEl = ref<HTMLElement>()
 const mainPagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 const sidePagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 
-const theme = computed(() => resolveTheme(props.config, 'classic-color-block'))
+const theme = computed(() => resolveTheme(props.config, 'brick'))
 
 const contact = computed(() => contactLines(props.resume.contact))
 

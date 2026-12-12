@@ -27,10 +27,11 @@ export {
 export { paginateSectionHeights } from './core/pager'
 export { classicSinglePreset } from './presets/classic-single'
 export { classicTwoColumnPreset } from './presets/classic-two-column'
-export { classicColorBlockPreset } from './presets/classic-color-block'
+export { singleLayout, twoColumnLayout } from './core/layouts'
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {
+  LayoutDefinition,
   ResumeTemplateDefinition,
   TemplateAward,
   TemplateConfig,

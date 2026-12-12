@@ -15,7 +15,6 @@
 | --- | --- | --- | --- |
 | [经典单列](/templates/classic-single) | `classic-single` | 单栏，560 × 792 | 大标题抬头、细分隔线小节 |
 | [经典双栏](/templates/classic-two-column) | `classic-two-column` | 双栏，560 × 792 | 左主列经历/项目，右次列教育/技能 |
-| [单栏色块](/templates/classic-color-block) | `classic-color-block` | 单栏，560 × 792 | 砖红小节标签与页眉线 |
 
 ## 安装与引入
 
@@ -88,7 +87,7 @@ const config = {
 ## 配置
 
 ```ts
-type ThemeName = 'classic' | 'classic-color-block'
+type ThemeName = 'classic' | 'brick'
 type SectionHeadVariant = 'normal' | 'brick'
 
 interface TemplateConfig {
@@ -117,12 +116,12 @@ interface TemplateConfig {
 | 主题 | accent | 默认 section head |
 | --- | --- | --- |
 | `classic` | `#14584A` | `normal` |
-| `classic-color-block` | `#8A3B2E` | `brick` |
+| `brick` | `#8A3B2E` | `brick` |
 
 用户可以只选主题：
 
 ```ts
-const config = { theme: 'classic-color-block' }
+const config = { theme: 'brick' }
 ```
 
 也可以覆盖单个区块：
@@ -214,7 +213,7 @@ CSS 通过根主题设置 accent：
 
 ```css
 .classic-template { --classic-accent: #14584A; }
-.classic-color-block { --classic-accent: #8A3B2E; }
+.brick { --classic-accent: #8A3B2E; }
 
 .classic-section-head--brick .classic-section-title {
   background: var(--classic-accent);
@@ -328,28 +327,18 @@ window.print()
 | `config` | `TemplateConfig` | `{}` | 区块配置；主列/次列由模板分配 |
 | `page` | `number` | `0` | 当前页，0-based |
 
-### classic-color-block 预设
+### 单栏色块主题
 
-`classic-color-block` 不是独立组件，而是：
-
-```text
-ClassicSingleColumn + defaultConfig: { theme: 'classic-color-block' }
-```
-
-直接使用：
+“单栏色块”不是独立模板，而是单栏布局 + `brick` 主题：
 
 ```vue
 <ClassicSingleColumn
   :resume="resume"
-  :config="{ theme: 'classic-color-block' }"
+  :config="{ theme: 'brick' }"
 />
 ```
 
-也可以继续用 `TemplateRenderer`：
-
-```vue
-<TemplateRenderer template-id="classic-color-block" :resume="resume" />
-```
+不再注册 `classic-color-block` templateId；需要该视觉时直接使用 `brick` 主题。
 
 ### TemplateRenderer
 

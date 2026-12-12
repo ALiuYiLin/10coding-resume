@@ -10,7 +10,6 @@
 | --- | --- | --- |
 | 模板 01 · 单栏经典 | `classic-single` | 560 × 792 |
 | 模板 02 · 经典双栏 | `classic-two-column` | 560 × 792 |
-| 模板 03 · 单栏色块 | `classic-color-block` | 560 × 792 |
 
 ## 使用
 
@@ -70,7 +69,7 @@ const resume: TemplateResume = {
 ## 配置
 
 ```ts
-type ThemeName = 'classic' | 'classic-color-block'
+type ThemeName = 'classic' | 'brick'
 type SectionHeadVariant = 'normal' | 'brick'
 
 interface TemplateConfig {
@@ -97,7 +96,7 @@ interface TemplateConfig {
 主题只是预设：
 
 ```ts
-const color = { theme: 'classic-color-block' as const }
+const color = { theme: 'brick' as const }
 const mixed = {
   theme: 'classic' as const,
   tokens: { sectionPaddingTop: '10px', entryGap: '3px' },

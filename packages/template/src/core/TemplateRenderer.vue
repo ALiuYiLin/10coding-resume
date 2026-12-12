@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import ClassicSingleColumn from '../classic/ClassicSingleColumn.vue'
+import { singleLayout } from '../core/layouts'
 import { getTemplate } from '../registry'
 import type { TemplateConfig, TemplateResume } from './types'
 
@@ -25,10 +25,11 @@ const emit = defineEmits<{
 }>()
 
 const preset = computed(() => getTemplate(props.templateId))
-const component = computed(() => preset.value?.component ?? ClassicSingleColumn)
+const component = computed(() => preset.value?.layout.component ?? singleLayout.component)
 const config = computed(() => ({
-  ...preset.value?.defaultConfig,
+  ...preset.value?.config,
   ...props.config,
+  theme: props.config?.theme ?? preset.value?.theme,
 }))
 </script>
 

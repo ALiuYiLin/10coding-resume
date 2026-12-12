@@ -52,7 +52,7 @@ export interface TemplateResume {
   awards: TemplateAward[]
 }
 
-export type ThemeName = 'classic' | 'classic-color-block'
+export type ThemeName = 'classic' | 'brick'
 export type SectionHeadVariant = 'normal' | 'brick'
 
 export type TemplateToken =
@@ -108,18 +108,22 @@ export interface TemplateConfig {
   font?: 'inter' | 'source'
 }
 
-export interface ResumeTemplateDefinition {
-  id: string
-  name: string
-  description: string
+export interface LayoutDefinition {
+  component: Component
   page: {
     width: number
     height: number
     padding: number
   }
-  accent: string
-  component: Component
-  defaultConfig?: TemplateConfig
 }
 
-export interface TemplatePreset extends ResumeTemplateDefinition {}
+export interface TemplatePreset {
+  id: string
+  name: string
+  description: string
+  layout: LayoutDefinition
+  theme: ThemeName
+  config?: TemplateConfig
+}
+
+export type ResumeTemplateDefinition = TemplatePreset

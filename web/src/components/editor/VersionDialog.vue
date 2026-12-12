@@ -23,11 +23,7 @@ const store = useResumeStore()
 
 const templateId = computed(() => {
   const layout = props.version?.design.layout
-  return layout === 'two-col'
-    ? 'classic-two-column'
-    : layout === 'compact'
-      ? 'classic-color-block'
-      : 'classic-single'
+  return layout === 'two-col' ? 'classic-two-column' : 'classic-single'
 })
 
 const templateConfig = computed(() => ({
@@ -35,6 +31,7 @@ const templateConfig = computed(() => ({
   hiddenSections: props.version?.layout.hidden,
   accent: props.version?.design.accent,
   font: props.version?.design.font,
+  theme: props.version?.design.layout === 'compact' ? ('brick' as const) : undefined,
 }))
 
 const title = computed(() => {
