@@ -60,6 +60,14 @@ import { Button, Badge } from '@10coding-resume/components'
 </template>
 ```
 
+## 交互示例
+
+文档站使用 `@vitepress-extension/demo` 渲染可交互示例和对应源码：
+
+:::demo 一个计数器，点击按钮会增加计数
+demo/counter
+:::
+
 ## 构建与脚本
 
 ```bash

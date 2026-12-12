@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vitepress-extension/demo": "^0.1.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
     "vitepress": "^1.6.4"

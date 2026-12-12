@@ -1,4 +1,5 @@
 import tailwindcss from '@tailwindcss/vite'
+import { demoPlugin } from '@vitepress-extension/demo'
 import { defineConfig } from 'vitepress'
 
 export default defineConfig({
@@ -67,6 +68,12 @@ export default defineConfig({
     footer: {
       message: '设计参数取自 ui/pencil/10coding-resume.pen',
       copyright: '© 2026 10coding Resume',
+    },
+  },
+
+  markdown: {
+    config(md) {
+      md.use(demoPlugin, { examplesDir: 'examples' })
     },
   },
 
