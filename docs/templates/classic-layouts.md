@@ -2,11 +2,14 @@
 
 Layout 只负责页面结构，不负责 Section 内部的展现形态。
 
-30 个设计稿的布局组合见 [布局示例](/templates/classic-gallery)。
+30 个设计稿按布局分组：
 
-:::demo 左侧栏布局：侧栏 + 主栏
-demo/layouts/sidebar
-:::
+- [单栏 Stack](/templates/classic-layout-stack)
+- [页眉带 Band](/templates/classic-layout-band)
+- [左侧栏 Sidebar](/templates/classic-layout-sidebar)
+- [时间轴](/templates/classic-layout-timeline)
+- [双栏 TwoColumn](/templates/classic-layout-two-column)
+- [大图 Hero](/templates/classic-layout-hero)
 
 ## 当前布局
 

@@ -45,7 +45,17 @@ export default defineConfig({
           text: '样式组件',
           items: [
             { text: '布局', link: '/templates/classic-layouts' },
-            { text: '布局示例', link: '/templates/classic-gallery' },
+            {
+              text: '布局示例',
+              items: [
+                { text: '单栏 Stack', link: '/templates/classic-layout-stack' },
+                { text: '页眉带 Band', link: '/templates/classic-layout-band' },
+                { text: '左侧栏 Sidebar', link: '/templates/classic-layout-sidebar' },
+                { text: '时间轴', link: '/templates/classic-layout-timeline' },
+                { text: '双栏 TwoColumn', link: '/templates/classic-layout-two-column' },
+                { text: '大图 Hero', link: '/templates/classic-layout-hero' },
+              ],
+            },
             { text: '小节头', link: '/templates/classic-section-head' },
             { text: '工作经历', link: '/templates/classic-experience' },
             { text: '抬头', link: '/templates/classic-header' },
