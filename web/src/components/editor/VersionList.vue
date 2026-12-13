@@ -122,7 +122,7 @@ async function remove(id: string): Promise<void> {
 .empty {
   margin: 0;
   color: var(--color-ink-3);
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 
 .version-row {

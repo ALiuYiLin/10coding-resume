@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
 }
 
 .doc-name {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -224,7 +224,7 @@ onBeforeUnmount(() => {
 .layout-pick span {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.6px;
 }
 
@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--text-sm);
   font-weight: 600;
   outline: none;
 }

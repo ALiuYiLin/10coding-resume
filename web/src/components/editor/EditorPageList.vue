@@ -51,7 +51,7 @@ const pages = computed(() =>
 }
 
 .page-list-head strong {
-  font-size: 11.5px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
@@ -70,7 +70,7 @@ const pages = computed(() =>
   border-radius: 6px;
   background: transparent;
   color: var(--color-ink-2);
-  font-size: 9px;
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -83,12 +83,12 @@ const pages = computed(() =>
 .page-row span:last-child {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
 }
 
 .panel-hint {
   margin: 0;
   color: var(--color-ink-3);
-  font-size: 8px;
+  font-size: var(--text-2xs);
 }
 </style>

@@ -141,7 +141,7 @@ function setRule(value: boolean): void {
 .group-label {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.8px;
 }
 
@@ -157,7 +157,7 @@ function setRule(value: boolean): void {
   border-radius: 5px;
   background: var(--color-panel);
   color: var(--color-ink-2);
-  font-size: 9px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
@@ -173,7 +173,7 @@ function setRule(value: boolean): void {
   justify-content: space-between;
   gap: 8px;
   color: var(--color-ink-2);
-  font-size: 9px;
+  font-size: var(--text-xs);
 }
 
 .content-form {
@@ -198,7 +198,7 @@ function setRule(value: boolean): void {
   border: 0;
   background: transparent;
   color: var(--color-danger);
-  font-size: 10.5px;
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }

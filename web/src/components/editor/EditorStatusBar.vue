@@ -54,7 +54,7 @@ const selectedLabel = computed(() =>
   border-top: 1px solid var(--color-line);
   background: var(--color-panel);
   color: var(--color-ink-2);
-  font-size: 8px;
+  font-size: var(--text-2xs);
 }
 
 .statusbar__left,

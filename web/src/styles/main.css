@@ -26,6 +26,12 @@
   --font-body: var(--resume-font-body, 'Inter', system-ui, sans-serif);
   --font-mono: var(--resume-font-mono, ui-monospace, monospace);
 
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 12.5px;
+  --text-base: 13px;
+  --text-lg: 15px;
+
   --radius-card: 12px;
   --radius-panel: 16px;
   --shadow-paper: 0 8px 24px rgb(20 23 26 / 10%);

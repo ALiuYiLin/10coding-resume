@@ -179,6 +179,10 @@ async function remove(key: string): Promise<void> {
   opacity: 0.55;
 }
 
+.block-copy > span:first-child {
+  font-size: var(--text-sm);
+}
+
 .block-copy {
   display: flex;
   min-width: 0;
@@ -191,7 +195,7 @@ async function remove(key: string): Promise<void> {
   overflow: hidden;
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

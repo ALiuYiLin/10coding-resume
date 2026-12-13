@@ -192,7 +192,7 @@ function setToken(key: TemplateToken, value: string): void {
 .group-label {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 0.8px;
 }
 
@@ -208,7 +208,7 @@ function setToken(key: TemplateToken, value: string): void {
   border-radius: 5px;
   background: var(--color-panel);
   color: var(--color-ink-2);
-  font-size: 9px;
+  font-size: var(--text-xs);
   cursor: pointer;
 }
 
@@ -234,7 +234,7 @@ function setToken(key: TemplateToken, value: string): void {
 .layout-option span:last-child {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
 }
 
 .field-row,
@@ -244,7 +244,7 @@ function setToken(key: TemplateToken, value: string): void {
   justify-content: space-between;
   gap: 8px;
   color: var(--color-ink-2);
-  font-size: 9px;
+  font-size: var(--text-xs);
 }
 
 .field-row input:not([type='color']),
@@ -255,7 +255,7 @@ function setToken(key: TemplateToken, value: string): void {
   border-radius: 4px;
   background: var(--color-panel-soft);
   color: var(--color-ink);
-  font-size: 9px;
+  font-size: var(--text-xs);
 }
 
 .field-row input[type='color'] {
@@ -271,14 +271,14 @@ function setToken(key: TemplateToken, value: string): void {
 .readonly-row strong {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-2xs);
   font-weight: 400;
 }
 
 .group-hint {
   margin: 2px 0 0;
   color: var(--color-ink-3);
-  font-size: 8px;
+  font-size: var(--text-2xs);
   line-height: 1.6;
 }
 </style>

@@ -55,7 +55,7 @@ const charCount = computed(() => Array.from(model.value).length)
 }
 
 .toolbar .mono {
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
 }
 
 .auto-grow {
@@ -87,6 +87,6 @@ const charCount = computed(() => Array.from(model.value).length)
 .empty {
   margin: 0;
   color: var(--color-ink-3);
-  font-size: 11.5px;
+  font-size: var(--text-sm);
 }
 </style>

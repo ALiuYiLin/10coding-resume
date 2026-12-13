@@ -133,7 +133,7 @@ watch(
   background: transparent;
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-2xs);
   cursor: pointer;
 }
 
@@ -154,7 +154,7 @@ watch(
 .inspector-eyebrow {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: var(--text-2xs);
   letter-spacing: 1px;
 }
 
@@ -167,7 +167,7 @@ watch(
 
 .inspector-title h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
@@ -176,7 +176,7 @@ watch(
   border: 0;
   background: transparent;
   color: var(--color-ink-3);
-  font-size: 8px;
+  font-size: var(--text-2xs);
   cursor: pointer;
 }
 
@@ -197,6 +197,6 @@ watch(
 }
 
 .right-foot .mono {
-  font-size: 8px;
+  font-size: var(--text-2xs);
 }
 </style>

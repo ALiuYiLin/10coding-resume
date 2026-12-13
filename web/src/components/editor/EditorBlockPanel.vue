@@ -73,14 +73,14 @@ function add(): void {
 }
 
 .panel-title strong {
-  font-size: 11.5px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
 .panel-count {
   color: var(--color-ink-3);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: var(--text-2xs);
 }
 
 .divider-h {
