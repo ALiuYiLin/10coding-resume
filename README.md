@@ -1,6 +1,6 @@
 # 10coding Resume
 
-在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/renderer` 为数据驱动简历渲染器，`packages/editor` 为编辑器模块，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
+在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/renderer` 为数据驱动简历渲染器，`packages/editor` 为编辑器模块，`packages/md-render` 为 Markdown 渲染器，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
 
 ## 目录结构
 
@@ -20,11 +20,14 @@
 │   │   ├── src/core/          # types / theme / pager / CSS
 │   │   ├── src/presets/       # 模板预设
 │   │   └── CSS-CONTRACT.md    # 稳定 DOM 与 CSS 契约
-│   └── editor/           # @10coding-resume/editor 编辑器模块
-│       ├── src/components/    # 编辑区组件
-│       ├── src/stores/        # 编辑器 Pinia store
-│       ├── src/composables/   # 编辑器生命周期与快捷键
-│       └── src/index.ts
+│   ├── editor/           # @10coding-resume/editor 编辑器模块
+│   │   ├── src/components/    # 编辑区组件
+│   │   ├── src/stores/        # 编辑器 Pinia store
+│   │   ├── src/composables/   # 编辑器生命周期与快捷键
+│   │   └── src/index.ts
+│   └── md-render/        # @10coding-resume/md-render Markdown 渲染器
+│       ├── src/index.ts
+│       └── README.md
 ├── playground/           # 本地调试应用
 │   └── editor/           # 编辑器单页 playground（端口 5177）
 ├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
@@ -63,7 +66,7 @@
 ```bash
 pnpm install      # 安装 workspace 依赖
 pnpm dev          # web 开发服务器（http://localhost:5173）
-pnpm build        # 递归构建所有包（components → renderer → docs/web/playground）
+pnpm build        # 递归构建所有包（components/renderer/md-render → docs/web/playground）
 pnpm preview      # 预览 web 构建产物
 pnpm type-check   # 递归做 vue-tsc 类型检查
 

@@ -1,0 +1,40 @@
+{
+  "name": "@10coding-resume/md-render",
+  "version": "0.1.0",
+  "private": true,
+  "description": "10coding Resume Markdown 渲染器：markdown-it + attrs",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && rollup -c && tsc -p tsconfig.build.json",
+    "type-check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mdit/plugin-attrs": "^1.5.1",
+    "markdown-it": "^15.0.3"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@types/markdown-it": "^14.2.0",
+    "rollup": "^4.70.2",
+    "rollup-plugin-esbuild": "^6.2.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
