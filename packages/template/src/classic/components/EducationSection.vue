@@ -47,7 +47,7 @@ const visible = computed(() => props.education.slice(props.start, props.end))
       :primary="item.school"
       :secondary="item.degree"
       :meta="item.period"
-      compact
+      :compact="compact"
     />
   </section>
 </template>
