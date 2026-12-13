@@ -9,8 +9,7 @@ import ContinueCard from '@/components/dashboard/ContinueCard.vue'
 import ResumeFilter from '@/components/dashboard/ResumeFilter.vue'
 import ResumeGrid from '@/components/dashboard/ResumeGrid.vue'
 import SearchField from '@/components/SearchField.vue'
-import ShareDialogContent from '@/components/ShareDialogContent.vue'
-import { useDialog } from '@/composables/useDialog'
+import { ShareDialogContent, useDialog } from '@10coding-resume/editor'
 import { useResumesStore } from '@/stores'
 
 const store = useResumesStore()

@@ -1,0 +1,45 @@
+:root {
+  --color-bg: var(--resume-bg, #eff1f1);
+  --color-panel: var(--resume-panel, #ffffff);
+  --color-panel-soft: var(--resume-panel-soft, #f5f7f7);
+  --color-ink: var(--resume-ink, #14171a);
+  --color-ink-2: var(--resume-ink-2, #5c6366);
+  --color-ink-3: var(--resume-ink-3, #8b9295);
+  --color-line: var(--resume-line, #e1e5e5);
+  --color-accent: var(--resume-accent, #14584a);
+  --color-accent-soft: var(--resume-accent-soft, #e2efeb);
+  --color-warn: var(--resume-warn, #9a6512);
+  --color-warn-soft: var(--resume-warn-soft, #faeeda);
+  --color-danger: var(--resume-danger, #b23b30);
+  --color-danger-soft: var(--resume-danger-soft, #f8e4e1);
+
+  --font-display: var(--resume-font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  --font-body: var(--resume-font-body, 'Inter', system-ui, sans-serif);
+  --font-mono: var(--resume-font-mono, ui-monospace, monospace);
+
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 12.5px;
+  --text-base: 13px;
+  --text-lg: 15px;
+
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --shadow-paper: 0 8px 24px rgb(20 23 26 / 10%);
+}
+
+.editor-app,
+.editor-app * {
+  box-sizing: border-box;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.divider-v {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: var(--color-line);
+}

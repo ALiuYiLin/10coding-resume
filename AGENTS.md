@@ -8,6 +8,9 @@ pnpm + TypeScript 单仓。包边界与命令是硬约束，任务流程见 `.ds
 | --- | --- | --- |
 | `web/` | `@10coding-resume/web` | Vite 8 + Vue 3 + Pinia + Vue Router，端口 5173 |
 | `packages/components/` | `@10coding-resume/components` | 组件库，rollup（JS/类型）+ gulp（样式） |
+| `packages/renderer/` | `@10coding-resume/renderer` | 简历渲染器：Layout / Section / Theme / Token / 预设 |
+| `packages/editor/` | `@10coding-resume/editor` | 编辑器模块：UI、Pinia store、编辑器生命周期 |
+| `playground/editor/` | `@10coding-resume/playground-editor` | 编辑器单页调试应用，端口 5177 |
 | `docs/` | `@10coding-resume/docs` | VitePress 文档站，端口 5175，读组件库 `dist` |
 | `ui/` | — | Pencil 设计稿，不参与构建 |
 
@@ -17,7 +20,7 @@ pnpm + TypeScript 单仓。包边界与命令是硬约束，任务流程见 `.ds
 pnpm install
 pnpm dev                  # web
 pnpm type-check           # 递归 vue-tsc
-pnpm build                # components → docs → web
+pnpm build                # components/renderer → docs/web/playground
 pnpm docs:dev             # 先构建组件库，再起文档站
 node .dsh/skills/resume-verify/scripts/check-dist.mjs
 node .dsh/skills/resume-web-app/scripts/check-web-structure.mjs

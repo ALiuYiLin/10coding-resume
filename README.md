@@ -1,6 +1,6 @@
 # 10coding Resume
 
-在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/renderer` 为数据驱动简历渲染器，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
+在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/renderer` 为数据驱动简历渲染器，`packages/editor` 为编辑器模块，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
 
 ## 目录结构
 
@@ -15,11 +15,18 @@
 │   │   │   └── index.ts
 │   │   ├── rollup.config.mjs  # JS + 类型构建
 │   │   └── gulpfile.mjs       # 样式构建
-│   └── renderer/         # @10coding-resume/renderer 数据驱动简历渲染器
-│       ├── src/classic/       # Layout / Section / Header
-│       ├── src/core/          # types / theme / pager / CSS
-│       ├── src/presets/       # 模板预设
-│       └── CSS-CONTRACT.md    # 稳定 DOM 与 CSS 契约
+│   ├── renderer/         # @10coding-resume/renderer 数据驱动简历渲染器
+│   │   ├── src/classic/       # Layout / Section / Header
+│   │   ├── src/core/          # types / theme / pager / CSS
+│   │   ├── src/presets/       # 模板预设
+│   │   └── CSS-CONTRACT.md    # 稳定 DOM 与 CSS 契约
+│   └── editor/           # @10coding-resume/editor 编辑器模块
+│       ├── src/components/    # 编辑区组件
+│       ├── src/stores/        # 编辑器 Pinia store
+│       ├── src/composables/   # 编辑器生命周期与快捷键
+│       └── src/index.ts
+├── playground/           # 本地调试应用
+│   └── editor/           # 编辑器单页 playground（端口 5177）
 ├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
 │   ├── .vitepress/       # 站点配置与主题
 │   ├── guide/            # 快速开始、设计令牌
@@ -56,9 +63,13 @@
 ```bash
 pnpm install      # 安装 workspace 依赖
 pnpm dev          # web 开发服务器（http://localhost:5173）
-pnpm build        # 递归构建所有包（components → renderer → docs → web）
+pnpm build        # 递归构建所有包（components → renderer → docs/web/playground）
 pnpm preview      # 预览 web 构建产物
 pnpm type-check   # 递归做 vue-tsc 类型检查
+
+# 编辑器 playground
+pnpm --filter @10coding-resume/playground-editor dev      # http://localhost:5177
+pnpm --filter @10coding-resume/playground-editor build
 
 # 组件库
 pnpm --filter @10coding-resume/components build      # rollup（JS/类型）+ gulp（样式）

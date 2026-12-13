@@ -1,7 +1,6 @@
 import { onBeforeRouteLeave } from 'vue-router'
 
-import { confirm } from '@/composables/useConfirm'
-import { useResumeStore } from '@/stores'
+import { confirm, useResumeStore } from '@10coding-resume/editor'
 
 /** 未保存时离开编辑器前的确认与保存。 */
 export function useEditorLeaveGuard(): void {

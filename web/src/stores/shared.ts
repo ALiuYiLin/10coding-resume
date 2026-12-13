@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 import type { EditorResume } from '@/data/mock'
 
-import type { DesignSettings } from './resume'
+import type { DesignSettings } from '@10coding-resume/editor'
 
 export type SharedStatus = 'loading' | 'ok' | 'expired' | 'invalid'
 

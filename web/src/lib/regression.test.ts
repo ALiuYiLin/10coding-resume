@@ -1,10 +1,8 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { editorResume } from '@/data/mock'
-import { buildPlainText } from '@/lib/export-document'
+import { buildPlainText, editorResume, useResumeStore } from '@10coding-resume/editor'
 import { paginateSectionHeights } from '@10coding-resume/renderer'
-import { useResumeStore } from '@/stores'
 
 describe('分页边界', () => {
   it('空内容返回一页空页', () => {

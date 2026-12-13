@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import BlankLayout from '@/layouts/BlankLayout.vue'
-import ToastHost from '@/components/ToastHost.vue'
-import DialogHost from '@/components/dialog/DialogHost.vue'
+import { DialogHost, ToastHost } from '@10coding-resume/editor'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 
 const route = useRoute()

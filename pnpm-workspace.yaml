@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'web'
+  - 'playground/*'
   - 'docs'
 allowBuilds:
   esbuild: true

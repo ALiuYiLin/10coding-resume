@@ -100,6 +100,37 @@ importers:
         specifier: ^3.4.1
         version: 3.4.1(typescript@5.9.3)
 
+  packages/editor:
+    dependencies:
+      '@10coding-resume/components':
+        specifier: workspace:*
+        version: link:../components
+      '@10coding-resume/renderer':
+        specifier: workspace:*
+        version: link:../renderer
+      '@lucide/vue':
+        specifier: ^1.90.0
+        version: 1.90.0(vue@3.5.47(typescript@5.9.3))
+      docx:
+        specifier: ^9.16.2
+        version: 9.16.2
+      pinia:
+        specifier: ^4.1.0
+        version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.47
+        version: 3.5.47(typescript@5.9.3)
+    devDependencies:
+      '@vue/tsconfig':
+        specifier: ^0.9.1
+        version: 0.9.1(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vue-tsc:
+        specifier: ^3.4.1
+        version: 3.4.1(typescript@5.9.3)
+
   packages/renderer:
     devDependencies:
       '@rollup/plugin-node-resolve':
@@ -130,11 +161,48 @@ importers:
         specifier: ^3.4.1
         version: 3.4.1(typescript@5.9.3)
 
+  playground/editor:
+    dependencies:
+      '@10coding-resume/components':
+        specifier: workspace:*
+        version: link:../../packages/components
+      '@10coding-resume/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
+      '@10coding-resume/renderer':
+        specifier: workspace:*
+        version: link:../../packages/renderer
+      pinia:
+        specifier: ^4.1.0
+        version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      vue:
+        specifier: ^3.5.47
+        version: 3.5.47(typescript@5.9.3)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.1.1
+        version: 6.1.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))
+      '@vue/tsconfig':
+        specifier: ^0.9.1
+        version: 0.9.1(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vue-tsc:
+        specifier: ^3.4.1
+        version: 3.4.1(typescript@5.9.3)
+
   web:
     dependencies:
       '@10coding-resume/components':
         specifier: workspace:*
         version: link:../packages/components
+      '@10coding-resume/editor':
+        specifier: workspace:*
+        version: link:../packages/editor
       '@10coding-resume/renderer':
         specifier: workspace:*
         version: link:../packages/renderer
