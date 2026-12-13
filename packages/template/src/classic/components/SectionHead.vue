@@ -23,16 +23,18 @@ const showRule = computed(
   <div
     class="classic-section-head"
     :class="[`classic-section-head--${variant}`, className]"
+    data-resume-part="head"
   >
     <span
       v-if="showRule && variant === 'centered'"
       class="classic-section-rule classic-section-rule--before"
+      data-resume-part="rule"
     />
     <span v-if="variant === 'number' && number > 0" class="classic-section-number">
       {{ String(number).padStart(2, '0') }}
     </span>
-    <span class="classic-section-title">{{ label }}</span>
-    <span v-if="showRule" class="classic-section-rule" />
+    <span class="classic-section-title" data-resume-part="title">{{ label }}</span>
+    <span v-if="showRule" class="classic-section-rule" data-resume-part="rule" />
   </div>
 </template>
 

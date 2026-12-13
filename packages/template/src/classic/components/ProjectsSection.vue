@@ -9,6 +9,7 @@ import SectionHead from './SectionHead.vue'
 const props = withDefaults(
   defineProps<{
     projects: TemplateProject[]
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -33,7 +34,7 @@ const visible = computed(() => props.projects.slice(props.start, props.end))
 </script>
 
 <template>
-  <section class="classic-section classic-section--projects">
+  <section class="classic-section classic-section--projects" :data-resume-section="sectionKey">
     <SectionHead
       v-if="showHeading"
       label="项目经历"

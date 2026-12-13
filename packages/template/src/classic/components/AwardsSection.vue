@@ -9,6 +9,7 @@ import SectionHead from './SectionHead.vue'
 const props = withDefaults(
   defineProps<{
     awards: TemplateAward[]
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -33,7 +34,7 @@ const visible = computed(() => props.awards.slice(props.start, props.end))
 </script>
 
 <template>
-  <section class="classic-section classic-section--awards">
+  <section class="classic-section classic-section--awards" :data-resume-section="sectionKey">
     <SectionHead
       v-if="showHeading"
       label="荣誉与奖项"

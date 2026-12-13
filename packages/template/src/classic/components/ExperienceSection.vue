@@ -10,6 +10,7 @@ import SectionHead from './SectionHead.vue'
 const props = withDefaults(
   defineProps<{
     experiences: TemplateExperience[]
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -36,7 +37,7 @@ const visible = computed(() => props.experiences.slice(props.start, props.end))
 </script>
 
 <template>
-  <section class="classic-section classic-section--experience">
+  <section class="classic-section classic-section--experience" :data-resume-section="sectionKey">
     <SectionHead
       v-if="showHeading"
       label="工作经历"

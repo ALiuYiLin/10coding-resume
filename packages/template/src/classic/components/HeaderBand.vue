@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <header class="classic-band">
+  <header class="classic-band" data-resume-part="header">
     <h1 class="classic-band__name">{{ resume.name }}</h1>
     <p class="classic-band__headline">{{ resume.headline }}</p>
     <p class="classic-band__contact">{{ resume.contact }}</p>

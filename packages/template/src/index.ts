@@ -10,6 +10,8 @@ export {
 export { default as SidebarLayout } from './classic/layouts/SidebarLayout.vue'
 export { default as BandLayout } from './classic/layouts/BandLayout.vue'
 export { default as HeroLayout } from './classic/layouts/HeroLayout.vue'
+export { buildTemplateStyleCss } from './core/css'
+
 export { default as ClassicEntry } from './classic/components/ClassicEntry.vue'
 export { default as ExperienceTimeline } from './classic/components/ExperienceTimeline.vue'
 export { default as HeaderBand } from './classic/components/HeaderBand.vue'
@@ -53,6 +55,8 @@ export {
 export { getTemplate, templates } from './registry'
 export type { RegisteredTemplate } from './registry'
 export type {
+  AdvancedCssConfig,
+  AdvancedCssMode,
   LayoutDefinition,
   ResumeTemplateDefinition,
   TemplateAward,

@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <header class="classic-hero">
+  <header class="classic-hero" data-resume-part="header">
     <img
       v-if="resume.photo"
       class="classic-hero__image"

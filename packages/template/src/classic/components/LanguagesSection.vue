@@ -5,6 +5,7 @@ import SectionHead from './SectionHead.vue'
 withDefaults(
   defineProps<{
     languages: string
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     sectionNumber?: number
@@ -15,7 +16,7 @@ withDefaults(
 </script>
 
 <template>
-  <section class="classic-section classic-section--languages">
+  <section class="classic-section classic-section--languages" :data-resume-section="sectionKey">
     <SectionHead
       label="语言与证书"
       :variant="variant"

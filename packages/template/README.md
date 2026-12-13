@@ -143,4 +143,6 @@ const mixed = {
 - 只负责版式与分页，不处理保存、分享、导出流程
 - CSS 通过 `@10coding-resume/template/style.css` 显式引入
 
+稳定 DOM 与 CSS 契约见 [CSS-CONTRACT.md](./CSS-CONTRACT.md)。
+
 详细属性见 `docs/templates/index.md` 与各模板文档。

@@ -24,8 +24,11 @@ const hasPhoto = computed(() => Boolean(props.resume.photo))
     :class="[
       `classic-head--${align}`,
       hasPhoto && photoPosition === 'circle' ? 'classic-head--circle' : '',
-      hasPhoto && photoPosition !== 'circle' ? 'classic-head--photo' : '',
+      hasPhoto && photoPosition !== 'circle' && photoPosition !== 'none'
+        ? 'classic-head--photo'
+        : '',
     ]"
+    data-resume-part="header"
   >
     <img
       v-if="hasPhoto && photoPosition !== 'none' && (photoPosition === 'left' || photoPosition === 'circle')"

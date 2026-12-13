@@ -7,6 +7,7 @@ import SectionHead from './SectionHead.vue'
 const props = withDefaults(
   defineProps<{
     skills: string
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     compact?: boolean
@@ -25,7 +26,7 @@ const items = computed(() =>
 </script>
 
 <template>
-  <section class="classic-section classic-section--skills">
+  <section class="classic-section classic-section--skills" :data-resume-section="sectionKey">
     <SectionHead
       label="技能标签"
       :variant="variant"

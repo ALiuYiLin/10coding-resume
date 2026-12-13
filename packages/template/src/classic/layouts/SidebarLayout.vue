@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 
+import { buildTemplateStyleCss } from '../../core/css'
 import { paginateSectionHeights, type SectionPagination } from '../../core/pager'
 import { contactLines } from '../../core/sections'
 import { resolveTheme } from '../../core/theme'
 import type { TemplateConfig, TemplateResume, ThemeName } from '../../core/types'
+import TemplateStyle from '../components/TemplateStyle'
 import { buildSectionUnits, type SectionUnit } from '../components/sections'
 
 const PAGE_CONTENT_HEIGHT = 700
@@ -33,6 +35,7 @@ const mainMeasureEl = ref<HTMLElement>()
 const sideMeasureEl = ref<HTMLElement>()
 const mainPagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 const sidePagination = ref<SectionPagination>({ pages: [[]], overflow: false })
+const instanceId = useId()
 
 const theme = computed(() => resolveTheme(props.config, props.defaultTheme))
 const contact = computed(() => contactLines(props.resume.contact))
@@ -56,6 +59,15 @@ const mainUnits = computed<SectionUnit[]>(() =>
 )
 const sideUnits = computed<SectionUnit[]>(() =>
   buildSectionUnits(props.resume, sideKeys.value, props.config, theme.value, { compact: true }),
+)
+
+const styleCss = computed(() =>
+  buildTemplateStyleCss(
+    props.config,
+    theme.value,
+    [...mainUnits.value, ...sideUnits.value].map((unit) => unit.key),
+    `[data-resume-instance="${instanceId}"]`,
+  ),
 )
 
 const pageCount = computed(() =>
@@ -104,14 +116,16 @@ onMounted(() => {
 
 <template>
   <div
-    class="classic-sidebar"
+    class="classic-sidebar classic-root"
     :class="[theme.rootClasses, `classic-sidebar--${props.config.sidebar?.tone ?? 'light'}`]"
-    :style="theme.style"
+    data-resume-root
+    :data-resume-instance="instanceId"
   >
+    <TemplateStyle :css="styleCss" />
     <div class="classic-sidebar__screen">
-      <div class="classic-sidebar__page">
+      <div class="classic-sidebar__page" data-resume-page="0">
         <aside class="classic-sidebar__side" :style="{ width: `${props.config.sidebar?.width ?? 186}px` }">
-          <header v-if="props.page === 0" class="classic-sidebar__head">
+          <header v-if="props.page === 0" class="classic-sidebar__head" data-resume-part="header">
             <h1 class="classic-sidebar__name">{{ props.resume.name }}</h1>
             <p class="classic-sidebar__headline">{{ props.resume.headline }}</p>
             <span class="classic-sidebar__rule" />
@@ -139,9 +153,9 @@ onMounted(() => {
     </div>
 
     <div class="classic-sidebar__print">
-      <div v-for="pageIndex in pageCount" :key="pageIndex" class="classic-sidebar__page">
+      <div v-for="pageIndex in pageCount" :key="pageIndex" class="classic-sidebar__page" :data-resume-page="pageIndex - 1">
         <aside class="classic-sidebar__side" :style="{ width: `${props.config.sidebar?.width ?? 186}px` }">
-          <header v-if="pageIndex === 1" class="classic-sidebar__head">
+          <header v-if="pageIndex === 1" class="classic-sidebar__head" data-resume-part="header">
             <h1 class="classic-sidebar__name">{{ props.resume.name }}</h1>
             <p class="classic-sidebar__headline">{{ props.resume.headline }}</p>
             <span class="classic-sidebar__rule" />

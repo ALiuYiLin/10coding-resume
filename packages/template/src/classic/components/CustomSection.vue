@@ -9,6 +9,7 @@ const props = withDefaults(
   defineProps<{
     title: string
     content: string
+    sectionKey?: string
     variant?: SectionHeadVariant
     className?: string
     sectionNumber?: number
@@ -21,7 +22,7 @@ const lines = computed(() => descriptionLines(props.content))
 </script>
 
 <template>
-  <section class="classic-section classic-section--custom">
+  <section class="classic-section classic-section--custom" :data-resume-section="sectionKey">
     <SectionHead
       :label="title"
       :variant="variant"

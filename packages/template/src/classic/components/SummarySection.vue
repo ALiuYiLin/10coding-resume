@@ -1,11 +1,14 @@
 <script setup lang="ts">
 defineProps<{
   text: string
+  sectionKey?: string
+  sectionNumber?: number
+  rule?: boolean
 }>()
 </script>
 
 <template>
-  <section class="classic-section classic-section--summary">
+  <section class="classic-section classic-section--summary" :data-resume-section="sectionKey">
     <p class="classic-summary">{{ text }}</p>
   </section>
 </template>

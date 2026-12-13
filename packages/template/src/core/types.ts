@@ -102,12 +102,20 @@ export type TemplateToken =
 
 export type TemplateTokens = Partial<Record<TemplateToken, string>>
 
+export type AdvancedCssMode = 'declarations' | 'stylesheet'
+
+export interface AdvancedCssConfig {
+  mode?: AdvancedCssMode
+  css?: string
+}
+
 export interface SectionStyleConfig {
   head?: SectionHeadVariant
   rule?: boolean
   presentation?: SectionPresentation
   className?: string
   tokens?: TemplateTokens
+  advancedCss?: AdvancedCssConfig
 }
 
 export interface TemplateConfig {
@@ -123,6 +131,7 @@ export interface TemplateConfig {
   }
   tokens?: TemplateTokens
   cssVars?: Record<string, string>
+  advancedCss?: AdvancedCssConfig
   sectionOrder?: string[]
   hiddenSections?: string[]
   accent?: string

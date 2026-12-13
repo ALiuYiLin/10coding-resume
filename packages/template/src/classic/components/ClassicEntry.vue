@@ -12,8 +12,8 @@ withDefaults(
 </script>
 
 <template>
-  <div class="classic-entry" :class="{ 'classic-entry--compact': compact }">
-    <div class="classic-entry-head">
+  <div class="classic-entry" :class="{ 'classic-entry--compact': compact }" data-resume-entry>
+    <div class="classic-entry-head" data-resume-part="entry-head">
       <div class="classic-entry-left">
         <strong>{{ primary }}</strong>
         <span v-if="secondary">{{ secondary }}</span>

@@ -5,7 +5,6 @@ import {
   resolveSectionClassName,
   resolveSectionHead,
   resolveSectionRule,
-  resolveSectionTokens,
   type ResolvedTheme,
 } from '../../core/theme'
 import type { TemplateConfig, TemplateResume } from '../../core/types'
@@ -118,10 +117,9 @@ export function buildSectionUnits(
     if (!base) return []
 
     const rule = resolveSectionRule(config, key)
-    const tokens = resolveSectionTokens(config, key)
     const count = sectionCount(resume, key) ?? 0
     if (!LIST_SECTIONS.has(key) || count <= 1) {
-      return [{ key, component: base.component, props: { ...base.props, style: tokens, sectionNumber: sectionNumbers.get(key) ?? 0, rule }, start: 0, end: count }]
+      return [{ key, component: base.component, props: { ...base.props, sectionKey: key, sectionNumber: sectionNumbers.get(key) ?? 0, rule }, start: 0, end: count }]
     }
 
     return Array.from({ length: count }, (_, index) => ({
@@ -129,7 +127,7 @@ export function buildSectionUnits(
       component: base.component,
       props: {
         ...base.props,
-        style: tokens,
+        sectionKey: key,
         sectionNumber: sectionNumbers.get(key) ?? 0,
         rule,
         start: index,

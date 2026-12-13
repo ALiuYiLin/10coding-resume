@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 
+import { buildTemplateStyleCss } from '../../core/css'
 import { paginateSectionHeights, type SectionPagination } from '../../core/pager'
 import { contactLines } from '../../core/sections'
 import { resolveTheme } from '../../core/theme'
 import type { TemplateConfig, TemplateResume } from '../../core/types'
+import TemplateStyle from '../components/TemplateStyle'
 import type { SectionUnit } from '../components/sections'
 import { buildSectionUnits } from '../components/sections'
 
@@ -33,6 +35,7 @@ const mainMeasureEl = ref<HTMLElement>()
 const sideMeasureEl = ref<HTMLElement>()
 const mainPagination = ref<SectionPagination>({ pages: [[]], overflow: false })
 const sidePagination = ref<SectionPagination>({ pages: [[]], overflow: false })
+const instanceId = useId()
 
 const theme = computed(() => resolveTheme(props.config, 'brick'))
 
@@ -61,6 +64,15 @@ const mainUnits = computed<SectionUnit[]>(() =>
 )
 const sideUnits = computed<SectionUnit[]>(() =>
   buildSectionUnits(props.resume, sideKeys.value, props.config, theme.value, { compact: true }),
+)
+
+const styleCss = computed(() =>
+  buildTemplateStyleCss(
+    props.config,
+    theme.value,
+    [...mainUnits.value, ...sideUnits.value].map((unit) => unit.key),
+    `[data-resume-instance="${instanceId}"]`,
+  ),
 )
 
 const pageCount = computed(() =>
@@ -105,10 +117,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="ct-two-col classic-root" :class="theme.rootClasses" :style="theme.style">
+  <div
+    class="ct-two-col classic-root"
+    :class="theme.rootClasses"
+    data-resume-root
+    :data-resume-instance="instanceId"
+  >
+    <TemplateStyle :css="styleCss" />
     <div class="ct-two-col__screen">
-      <div class="ct-two-col__page">
-        <header v-if="props.page === 0" class="ct-two-col__header">
+      <div class="ct-two-col__page" data-resume-page="0">
+        <header v-if="props.page === 0" class="ct-two-col__header" data-resume-part="header">
           <div class="ct-two-col__header-left">
             <h1 class="ct-two-col__name">{{ props.resume.name }}</h1>
             <p class="ct-two-col__headline">{{ props.resume.headline }}</p>
@@ -141,8 +159,8 @@ onMounted(() => {
     </div>
 
     <div class="ct-two-col__print">
-      <div v-for="pageIndex in pageCount" :key="pageIndex" class="ct-two-col__page">
-        <header v-if="pageIndex === 1" class="ct-two-col__header">
+      <div v-for="pageIndex in pageCount" :key="pageIndex" class="ct-two-col__page" :data-resume-page="pageIndex - 1">
+        <header v-if="pageIndex === 1" class="ct-two-col__header" data-resume-part="header">
           <div class="ct-two-col__header-left">
             <h1 class="ct-two-col__name">{{ props.resume.name }}</h1>
             <p class="ct-two-col__headline">{{ props.resume.headline }}</p>

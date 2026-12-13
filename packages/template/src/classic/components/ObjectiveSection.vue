@@ -2,11 +2,14 @@
 defineProps<{
   targetRole: string
   targetCompanies: string
+  sectionKey?: string
+  sectionNumber?: number
+  rule?: boolean
 }>()
 </script>
 
 <template>
-  <section class="classic-section classic-section--objective">
+  <section class="classic-section classic-section--objective" :data-resume-section="sectionKey">
     <p class="classic-summary">求职意向：{{ targetRole }} · {{ targetCompanies }}</p>
   </section>
 </template>
