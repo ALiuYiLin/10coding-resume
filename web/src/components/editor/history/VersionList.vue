@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { GitCompare, RotateCcw, Trash2 } from '@lucide/vue'
 import { Alert, Button } from '@10coding-resume/components'
 
-import VersionDialog from '@/components/editor/VersionDialog.vue'
+import VersionDialog from './VersionDialog.vue'
 import { confirm } from '@/composables/useConfirm'
 import { useResumeStore, type ResumeVersion } from '@/stores'
 

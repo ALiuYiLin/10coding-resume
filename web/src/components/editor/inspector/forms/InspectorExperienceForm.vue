@@ -6,9 +6,9 @@ import { Button, EmptyState } from '@10coding-resume/components'
 import { useEntryEditor } from '@/composables/useEntryEditor'
 import { useResumeStore } from '@/stores'
 
-import EntryActions from './EntryActions.vue'
-import EntrySwitcher from './EntrySwitcher.vue'
-import ExperienceFields from './ExperienceFields.vue'
+import EntryActions from '../fields/EntryActions.vue'
+import EntrySwitcher from '../fields/EntrySwitcher.vue'
+import ExperienceFields from '../fields/ExperienceFields.vue'
 
 const store = useResumeStore()
 const items = computed(() => store.resume.experiences)

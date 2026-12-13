@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { Button } from '@10coding-resume/components'
 import { TemplateRenderer } from '@10coding-resume/template'
 
-import PaperToolbar from '@/components/editor/PaperToolbar.vue'
+import PaperToolbar from './PaperToolbar.vue'
 import type { EditorResume } from '@/data/mock'
 import { useResumeStore, type DesignSettings } from '@/stores'
 

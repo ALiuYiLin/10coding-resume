@@ -8,7 +8,7 @@ import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import EditorPageList from './EditorPageList.vue'
 import EditorStructureList from './EditorStructureList.vue'
-import VersionList from './VersionList.vue'
+import VersionList from '../history/VersionList.vue'
 
 const store = useResumeStore()
 const ui = useEditorUiStore()

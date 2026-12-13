@@ -5,7 +5,7 @@ import { ArrowLeft, Printer } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 import { useRoute, useRouter } from 'vue-router'
 
-import EditorPaper from '@/components/editor/EditorPaper.vue'
+import EditorPaper from '@/components/editor/canvas/EditorPaper.vue'
 import { useSharedResumeStore } from '@/stores'
 
 const shared = useSharedResumeStore()
