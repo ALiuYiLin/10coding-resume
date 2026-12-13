@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-
 import { Plus } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
-import { defaultSectionOrder } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import EditorPageList from './EditorPageList.vue'
@@ -13,9 +10,6 @@ import VersionList from '../history/VersionList.vue'
 const store = useResumeStore()
 const ui = useEditorUiStore()
 
-const blockCount = computed(
-  () => (store.sectionOrder.length ? store.sectionOrder : defaultSectionOrder(store.resume)).length,
-)
 
 function add(): void {
   const key = store.addCustomSection()
@@ -28,7 +22,6 @@ function add(): void {
     <div class="panel-head">
       <div class="panel-title">
         <strong>结构</strong>
-        <span class="panel-count">{{ blockCount }} 区块</span>
       </div>
       <Button variant="ghost" size="icon-xs" aria-label="添加区块" @click="add">
         <Plus />

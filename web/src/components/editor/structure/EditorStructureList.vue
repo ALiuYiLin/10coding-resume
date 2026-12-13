@@ -23,16 +23,6 @@ const items = computed(() => {
   }))
 })
 
-function sectionSummary(key: string): string {
-  if (key === 'basic') return 'header · plain'
-  const style = store.design.sectionStyles?.[key]
-  const effectiveTheme = store.design.theme ?? (['two-col', 'band'].includes(store.design.layout) ? 'brick' : 'classic')
-  const presentation = style?.presentation ?? (key === 'experience' || key === 'projects' ? 'standard' : 'compact')
-  const head = style?.head ?? (effectiveTheme === 'brick' ? 'brick' : 'normal')
-  const rule = style?.rule ?? (head !== 'plain' && head !== 'centered')
-  return `${presentation} · ${head} · ${rule ? 'rule' : 'off'}`
-}
-
 const dragKey = ref<string | null>(null)
 const overKey = ref<string | null>(null)
 
@@ -108,7 +98,6 @@ async function remove(key: string): Promise<void> {
       >
         <span class="block-copy">
           <span>{{ item.label }}</span>
-          <span class="block-summary">{{ sectionSummary(item.key) }}</span>
         </span>
         <span class="block-meta">
           <Badge v-if="item.errors" variant="destructive" class="px-1 text-[8.5px]">

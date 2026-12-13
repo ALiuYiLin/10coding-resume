@@ -26,14 +26,6 @@ function openShare(): void {
 }
 const router = useRouter()
 
-const layoutOptions = [
-  { value: 'single', label: 'Stack · 单栏' },
-  { value: 'two-col', label: 'TwoColumn · 双栏' },
-  { value: 'sidebar', label: 'Sidebar · 侧栏' },
-  { value: 'band', label: 'Band · 页眉带' },
-  { value: 'hero', label: 'Hero · 大图' },
-] as const
-
 const presetName = computed(() => {
   const map: Record<string, string> = {
     single: '单栏经典',
@@ -120,7 +112,7 @@ onBeforeUnmount(() => {
         <span>PRESET</span>
         <strong>{{ presetName }}</strong>
       </label>
-      <label class="layout-pick">
+      <!-- <label class="layout-pick">
         <span>LAYOUT</span>
         <select
           :value="store.design.layout"
@@ -130,7 +122,7 @@ onBeforeUnmount(() => {
             {{ option.label }}
           </option>
         </select>
-      </label>
+      </label> -->
     </div>
 
     <div class="view-tabs" role="tablist" aria-label="编辑器视图">
