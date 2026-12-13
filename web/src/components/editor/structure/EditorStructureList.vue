@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from '@lucide/vue'
 import { Badge, Button } from '@10coding-resume/components'
-import { defaultSectionOrder, sectionCount, sectionLabel } from '@10coding-resume/template'
+import { defaultSectionOrder, sectionCount, sectionLabel } from '@10coding-resume/renderer'
 
 import { confirm } from '@/composables/useConfirm'
 import { useEditorUiStore, useResumeStore } from '@/stores'

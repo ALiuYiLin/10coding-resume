@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { SectionHeadVariant, SectionPresentation } from '@10coding-resume/template'
+import type { SectionHeadVariant, SectionPresentation } from '@10coding-resume/renderer'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
 import InspectorAwardForm from '../forms/InspectorAwardForm.vue'

@@ -1,6 +1,6 @@
 # 10coding Resume
 
-在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/template` 为数据驱动简历模板包，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
+在线简历项目。pnpm workspace + TypeScript 单仓：`web/` 为 Vite + Vue 3 应用，`packages/components` 为组件库（shadcn-vue 风格，rollup + gulp 构建），`packages/renderer` 为数据驱动简历渲染器，`docs/` 为 VitePress 文档站，`ui/` 存放 Pencil 设计稿。
 
 ## 目录结构
 
@@ -15,10 +15,11 @@
 │   │   │   └── index.ts
 │   │   ├── rollup.config.mjs  # JS + 类型构建
 │   │   └── gulpfile.mjs       # 样式构建
-│   └── template/         # @10coding-resume/template 数据驱动简历模板包
-│       ├── src/classic-single/  # 模板 01 · 单栏经典
-│       ├── src/style.css
-│       └── src/index.ts
+│   └── renderer/         # @10coding-resume/renderer 数据驱动简历渲染器
+│       ├── src/classic/       # Layout / Section / Header
+│       ├── src/core/          # types / theme / pager / CSS
+│       ├── src/presets/       # 模板预设
+│       └── CSS-CONTRACT.md    # 稳定 DOM 与 CSS 契约
 ├── docs/                 # @10coding-resume/docs 组件文档站（VitePress，端口 5175）
 │   ├── .vitepress/       # 站点配置与主题
 │   ├── guide/            # 快速开始、设计令牌
@@ -55,7 +56,7 @@
 ```bash
 pnpm install      # 安装 workspace 依赖
 pnpm dev          # web 开发服务器（http://localhost:5173）
-pnpm build        # 递归构建所有包（components → template → docs → web）
+pnpm build        # 递归构建所有包（components → renderer → docs → web）
 pnpm preview      # 预览 web 构建产物
 pnpm type-check   # 递归做 vue-tsc 类型检查
 

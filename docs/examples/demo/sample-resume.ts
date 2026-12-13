@@ -1,4 +1,4 @@
-import type { TemplateResume } from '@10coding-resume/template'
+import type { TemplateResume } from '@10coding-resume/renderer'
 
 export const demoResume: TemplateResume = {
   name: '陈墨',

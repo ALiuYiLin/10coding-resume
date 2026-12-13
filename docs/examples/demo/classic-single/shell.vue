@@ -7,7 +7,7 @@ import {
   ClassicSingleColumn,
   TemplateFullscreenPreview,
   type TemplateConfig,
-} from '@10coding-resume/template'
+} from '@10coding-resume/renderer'
 
 import { demoResume } from '../sample-resume'
 

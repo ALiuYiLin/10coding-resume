@@ -32,7 +32,7 @@ const config = {
 
 ```vue
 <script setup lang="ts">
-import { ExperienceSection } from '@10coding-resume/template'
+import { ExperienceSection } from '@10coding-resume/renderer'
 </script>
 
 <template>

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import { Button, DialogShell } from '@10coding-resume/components'
 
-import { TemplateRenderer } from '@10coding-resume/template'
+import { TemplateRenderer } from '@10coding-resume/renderer'
 
 import { buildPlainText } from '@/lib/export-document'
 import { useResumeStore, type ResumeVersion } from '@/stores'

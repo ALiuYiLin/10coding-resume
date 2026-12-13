@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TemplateConfig } from '@10coding-resume/template'
+import type { TemplateConfig } from '@10coding-resume/renderer'
 
 import ClassicSingleShell from './shell.vue'
 

@@ -145,7 +145,7 @@ custom:<id>
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ClassicSingleColumn } from '@10coding-resume/template'
+import { ClassicSingleColumn } from '@10coding-resume/renderer'
 
 const page = ref(0)
 const config = {
@@ -175,7 +175,7 @@ import {
   ProjectsSection,
   SectionHead,
   SummarySection,
-} from '@10coding-resume/template'
+} from '@10coding-resume/renderer'
 </script>
 
 <template>

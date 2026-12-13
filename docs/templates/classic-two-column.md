@@ -20,7 +20,7 @@ demo/template-two-column
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ClassicTwoColumn } from '@10coding-resume/template'
+import { ClassicTwoColumn } from '@10coding-resume/renderer'
 
 const page = ref(0)
 </script>

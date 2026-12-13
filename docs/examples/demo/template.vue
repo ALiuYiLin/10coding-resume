@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 import { Maximize2 } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
-import { ClassicSingleColumn, TemplateFullscreenPreview } from '@10coding-resume/template'
+import { ClassicSingleColumn, TemplateFullscreenPreview } from '@10coding-resume/renderer'
 
 import { demoResume } from './sample-resume'
 

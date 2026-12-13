@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ClassicSingleColumn } from '@10coding-resume/template'
-import type { TemplateConfig } from '@10coding-resume/template'
+import { ClassicSingleColumn } from '@10coding-resume/renderer'
+import type { TemplateConfig } from '@10coding-resume/renderer'
 
 import LayoutDemo from './shell.vue'
 

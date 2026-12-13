@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { HeroLayout } from '@10coding-resume/template'
-import type { TemplateConfig } from '@10coding-resume/template'
+import { HeroLayout } from '@10coding-resume/renderer'
+import type { TemplateConfig } from '@10coding-resume/renderer'
 
 import LayoutDemo from './shell.vue'
 

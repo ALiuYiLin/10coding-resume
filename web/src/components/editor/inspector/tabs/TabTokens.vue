@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TemplateToken } from '@10coding-resume/template'
+import type { TemplateToken } from '@10coding-resume/renderer'
 import { useResumeStore } from '@/stores'
 
 const store = useResumeStore()

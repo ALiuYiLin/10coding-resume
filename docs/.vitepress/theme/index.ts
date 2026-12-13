@@ -3,7 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 
 import { configureDemo, createDemoPlugin, type DemoModule } from '@vitepress-extension/demo/runtime'
 import '@vitepress-extension/demo/style.css'
-import '@10coding-resume/template/style.css'
+import '@10coding-resume/renderer/style.css'
 import './style.css'
 
 configureDemo(import.meta.glob<DemoModule>('../../examples/**/*.vue', { eager: true }), {

@@ -1,5 +1,5 @@
 import type { EditorResume } from '@/data/mock'
-import { sectionLabel } from '@10coding-resume/template'
+import { sectionLabel } from '@10coding-resume/renderer'
 
 export interface AtsKeyword {
   label: string

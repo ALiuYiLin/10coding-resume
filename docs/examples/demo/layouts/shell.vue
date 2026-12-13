@@ -11,7 +11,7 @@ import {
   TemplateFullscreenPreview,
   type TemplateConfig,
   type TemplateResume,
-} from '@10coding-resume/template'
+} from '@10coding-resume/renderer'
 
 import { demoResume } from '../sample-resume'
 

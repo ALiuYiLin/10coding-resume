@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 
 import { editorResume, type EditorResume } from '@/data/mock'
-import { customSectionKey, defaultSectionOrder } from '@10coding-resume/template'
+import { customSectionKey, defaultSectionOrder } from '@10coding-resume/renderer'
 import type {
   HeaderVariant,
   SectionHeadVariant,
   SectionPresentation,
   TemplateTokens,
   ThemeName,
-} from '@10coding-resume/template'
+} from '@10coding-resume/renderer'
 import { validateResume } from '@/lib/validation'
 
 export type SaveState = 'saved' | 'saving' | 'dirty' | 'error'

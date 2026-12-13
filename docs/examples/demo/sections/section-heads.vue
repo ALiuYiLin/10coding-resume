@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SectionHead, type SectionHeadVariant } from '@10coding-resume/template'
+import { SectionHead, type SectionHeadVariant } from '@10coding-resume/renderer'
 
 interface HeadExample {
   label: string

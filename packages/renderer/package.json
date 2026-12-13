@@ -1,8 +1,8 @@
 {
-  "name": "@10coding-resume/template",
+  "name": "@10coding-resume/renderer",
   "version": "0.1.0",
   "private": true,
-  "description": "10coding Resume 简历模板包：从 ui/pencil 提取的数据驱动模板",
+  "description": "10coding Resume 简历渲染器：从 ui/pencil 提取的数据驱动模板",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",

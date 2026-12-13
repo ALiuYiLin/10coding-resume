@@ -1,6 +1,6 @@
-# @10coding-resume/template
+# @10coding-resume/renderer
 
-从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。
+从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历渲染器。
 
 每个模板都是独立的 `resume + config → 页面` 组件，不共享通用 block 模型。
 
@@ -14,17 +14,17 @@
 ## 使用
 
 ```bash
-pnpm add @10coding-resume/template
+pnpm add @10coding-resume/renderer
 ```
 
 ```ts
-import '@10coding-resume/template/style.css'
+import '@10coding-resume/renderer/style.css'
 ```
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/template'
+import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/renderer'
 
 const page = ref(0)
 const config = {
@@ -141,7 +141,7 @@ const mixed = {
 - 模板包不依赖 Pinia、Vue Router、web store
 - 每个模板自行组合 `Head / Section / Entry / Page`
 - 只负责版式与分页，不处理保存、分享、导出流程
-- CSS 通过 `@10coding-resume/template/style.css` 显式引入
+- CSS 通过 `@10coding-resume/renderer/style.css` 显式引入
 
 稳定 DOM 与 CSS 契约见 [CSS-CONTRACT.md](./CSS-CONTRACT.md)。
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { sectionLabel } from '@10coding-resume/template'
+import { sectionLabel } from '@10coding-resume/renderer'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
 const store = useResumeStore()

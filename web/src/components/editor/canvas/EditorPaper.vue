@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 
 import { Button } from '@10coding-resume/components'
-import { TemplateRenderer } from '@10coding-resume/template'
+import { TemplateRenderer } from '@10coding-resume/renderer'
 
 import PaperToolbar from './PaperToolbar.vue'
 import type { EditorResume } from '@/data/mock'

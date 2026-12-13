@@ -89,7 +89,7 @@ const config = {
 
 ```vue
 <script setup lang="ts">
-import { SectionHead } from '@10coding-resume/template'
+import { SectionHead } from '@10coding-resume/renderer'
 </script>
 
 <template>

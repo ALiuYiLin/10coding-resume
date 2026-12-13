@@ -1,6 +1,6 @@
 # 模板包
 
-`@10coding-resume/template` 是从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。每个模板都是独立的 `resume + config → 页面` 组件，不依赖 Pinia、Vue Router 或 web 的业务状态。
+`@10coding-resume/renderer` 是从 `ui/pencil/10coding-resume.pen` 提取的数据驱动简历模板包。每个模板都是独立的 `resume + config → 页面` 组件，不依赖 Pinia、Vue Router 或 web 的业务状态。
 
 模板之间不共享通用 block 模型；只共享：
 
@@ -19,11 +19,11 @@
 ## 安装与引入
 
 ```bash
-pnpm add @10coding-resume/template
+pnpm add @10coding-resume/renderer
 ```
 
 ```ts
-import '@10coding-resume/template/style.css'
+import '@10coding-resume/renderer/style.css'
 ```
 
 ## 基本用法
@@ -31,7 +31,7 @@ import '@10coding-resume/template/style.css'
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/template'
+import { ClassicSingleColumn, type TemplateResume } from '@10coding-resume/renderer'
 
 const page = ref(0)
 const resume: TemplateResume = {
@@ -63,7 +63,7 @@ const resume: TemplateResume = {
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TemplateRenderer } from '@10coding-resume/template'
+import { TemplateRenderer } from '@10coding-resume/renderer'
 
 const page = ref(0)
 const config = {
@@ -278,7 +278,7 @@ CSS 通过根主题设置 accent：
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TemplateFullscreenPreview } from '@10coding-resume/template'
+import { TemplateFullscreenPreview } from '@10coding-resume/renderer'
 
 const open = ref(false)
 const page = ref(0)

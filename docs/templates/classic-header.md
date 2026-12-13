@@ -58,7 +58,7 @@ header: {
 
 ```vue
 <script setup lang="ts">
-import { ClassicHead, HeaderBand, HeaderHero } from '@10coding-resume/template'
+import { ClassicHead, HeaderBand, HeaderHero } from '@10coding-resume/renderer'
 </script>
 
 <template>
