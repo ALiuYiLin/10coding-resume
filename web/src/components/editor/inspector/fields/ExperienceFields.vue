@@ -6,7 +6,7 @@ import { Alert, Button, Field, Input } from '@10coding-resume/components'
 import type { ExperienceItem } from '@/data/mock'
 import { useResumeStore } from '@/stores'
 
-import EditorSuggestions from '../../assistant/EditorSuggestions.vue'
+import EditorSuggestions from './EditorSuggestions.vue'
 import MarkdownEditor from './MarkdownEditor.vue'
 
 const props = defineProps<{

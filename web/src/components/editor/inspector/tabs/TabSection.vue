@@ -4,12 +4,12 @@ import { computed } from 'vue'
 import type { SectionHeadVariant, SectionPresentation } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
-import InspectorAwardForm from './forms/InspectorAwardForm.vue'
-import InspectorBasicForm from './forms/InspectorBasicForm.vue'
-import InspectorCustomForm from './forms/InspectorCustomForm.vue'
-import InspectorEducationForm from './forms/InspectorEducationForm.vue'
-import InspectorExperienceForm from './forms/InspectorExperienceForm.vue'
-import InspectorProjectForm from './forms/InspectorProjectForm.vue'
+import InspectorAwardForm from '../forms/InspectorAwardForm.vue'
+import InspectorBasicForm from '../forms/InspectorBasicForm.vue'
+import InspectorCustomForm from '../forms/InspectorCustomForm.vue'
+import InspectorEducationForm from '../forms/InspectorEducationForm.vue'
+import InspectorExperienceForm from '../forms/InspectorExperienceForm.vue'
+import InspectorProjectForm from '../forms/InspectorProjectForm.vue'
 
 const store = useResumeStore()
 const ui = useEditorUiStore()

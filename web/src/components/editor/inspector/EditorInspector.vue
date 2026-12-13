@@ -4,8 +4,13 @@ import { computed, ref, watch } from 'vue'
 import { sectionLabel } from '@10coding-resume/template'
 import { useEditorUiStore, useResumeStore } from '@/stores'
 
-import InspectorPagePanel from './InspectorPagePanel.vue'
-import InspectorSectionPanel from './InspectorSectionPanel.vue'
+import TabAdvanced from './tabs/TabAdvanced.vue'
+import TabLayout from './tabs/TabLayout.vue'
+import TabSection from './tabs/TabSection.vue'
+import TabTemplate from './tabs/TabTemplate.vue'
+import TabTheme from './tabs/TabTheme.vue'
+import TabTokens from './tabs/TabTokens.vue'
+import './tabs/tabs.css'
 
 type InspectorTab = 'template' | 'layout' | 'section' | 'theme' | 'tokens' | 'advanced'
 
@@ -97,8 +102,12 @@ watch(
     </div>
 
     <div class="inspector-scroll">
-      <InspectorSectionPanel v-if="tab === 'section'" />
-      <InspectorPagePanel v-else :tab="tab" />
+      <TabSection v-if="tab === 'section'" />
+      <TabLayout v-else-if="tab === 'layout'" />
+      <TabTheme v-else-if="tab === 'theme'" />
+      <TabTokens v-else-if="tab === 'tokens'" />
+      <TabTemplate v-else-if="tab === 'template'" />
+      <TabAdvanced v-else />
     </div>
 
     <footer class="right-foot">

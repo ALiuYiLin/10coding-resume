@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { X } from '@lucide/vue'
 import { Button } from '@10coding-resume/components'
 
-import AtsPanel from '@/components/editor/assistant/AtsPanel.vue'
+import AtsPanel from '@/components/editor/inspector/AtsPanel.vue'
 import EditorBlockPanel from '@/components/editor/structure/EditorBlockPanel.vue'
 import EditorInspector from '@/components/editor/inspector/EditorInspector.vue'
 import { useEditorUiStore } from '@/stores/editor-ui'

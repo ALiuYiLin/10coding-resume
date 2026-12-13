@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ExportDialog from '@/components/ExportDialog.vue'
-import AtsPanel from '@/components/editor/assistant/AtsPanel.vue'
+import AtsPanel from '@/components/editor/inspector/AtsPanel.vue'
 import EditorBlockPanel from '@/components/editor/structure/EditorBlockPanel.vue'
 import EditorDrawers from '@/components/editor/shell/EditorDrawers.vue'
 import EditorInspector from '@/components/editor/inspector/EditorInspector.vue'
