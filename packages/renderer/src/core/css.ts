@@ -22,9 +22,9 @@ function advancedCssFor(
   if (documentCss) {
     const mode = config?.advancedCss?.mode ?? 'stylesheet'
     if (mode === 'declarations') {
-      rules.push(`@scope (${rootSelector}) {\n:scope {\n${documentCss}\n}\n}`)
+      rules.push(`${rootSelector} {\n${documentCss}\n}`)
     } else {
-      rules.push(`@scope (${rootSelector}) {\n${documentCss}\n}`)
+      rules.push(`${rootSelector} {\n${documentCss}\n}`)
     }
   }
 
@@ -37,7 +37,7 @@ function advancedCssFor(
     if (mode === 'declarations') {
       rules.push(`${selector} {\n${advancedCss}\n}`)
     } else {
-      rules.push(`@scope (${selector}) {\n${advancedCss}\n}`)
+      rules.push(`${rootSelector} {\n${advancedCss}\n}`)
     }
   }
 

@@ -22,10 +22,10 @@ const config = computed<AdvancedCssConfig | undefined>(() =>
     ? store.design.sectionStyles?.[props.sectionKey]?.advancedCss
     : store.design.advancedCss,
 )
-const isStylesheet = computed(() => config.value?.mode === 'stylesheet')
-const ruleCount = computed(
-  () => draft.value.split(';').map((item) => item.trim()).filter(Boolean).length,
+const sectionClass = computed(() =>
+  props.sectionKey.startsWith('custom:') ? 'custom' : props.sectionKey,
 )
+const ruleCount = computed(() => (draft.value.match(/\{/g) ?? []).length)
 
 function sync(): void {
   draft.value = config.value?.css ?? ''
@@ -52,13 +52,18 @@ watch(
 function validate(css: string): string | null {
   if (!css.trim()) return null
   if (typeof CSSStyleSheet === 'undefined') return null
+
+  function hasUsableRule(rules: CSSRuleList): boolean {
+    return [...rules].some((rule) => {
+      if ('style' in rule && (rule as CSSStyleRule).style.length > 0) return true
+      return 'cssRules' in rule && hasUsableRule((rule as CSSGroupingRule).cssRules)
+    })
+  }
+
   try {
     const sheet = new CSSStyleSheet()
-    sheet.replaceSync(`.classic-root { ${css} }`)
-    const rule = sheet.cssRules[0] as CSSStyleRule | undefined
-    if (!rule?.style || rule.style.length === 0) {
-      return '无法识别 CSS 声明'
-    }
+    sheet.replaceSync(css)
+    if (!hasUsableRule(sheet.cssRules)) return '无法识别 CSS 规则'
     return null
   } catch {
     return 'CSS 语法错误'
@@ -66,12 +71,11 @@ function validate(css: string): string | null {
 }
 
 function apply(): void {
-  if (isStylesheet.value) return
   const problem = validate(draft.value)
   error.value = problem ?? ''
   if (problem) return
 
-  const value: AdvancedCssConfig = { mode: 'declarations', css: draft.value }
+  const value: AdvancedCssConfig = { mode: 'stylesheet', css: draft.value }
   if (props.scope === 'section') store.setSectionAdvancedCss(props.sectionKey, value)
   else store.setDocumentAdvancedCss(value)
   applied.value = true
@@ -89,20 +93,25 @@ function onInput(): void {
 }
 
 function insert(snippet: string): void {
-  if (isStylesheet.value) return
   const element = textarea.value
+  const value =
+    draft.value.trim() === ''
+      ? props.scope === 'section'
+        ? `.classic-section--${sectionClass.value} {\n  ${snippet}\n}`
+        : `& {\n  ${snippet}\n}`
+      : snippet
   const start = element?.selectionStart ?? draft.value.length
   const end = element?.selectionEnd ?? draft.value.length
   const before = draft.value.slice(0, start)
   const after = draft.value.slice(end)
   const prefix = before && !before.endsWith('\n') ? '\n' : ''
-  draft.value = `${before}${prefix}${snippet}${after}`
+  draft.value = `${before}${prefix}${value}${after}`
   applied.value = false
   schedule()
   void nextTick(() => {
     const next = element ?? textarea.value
     next?.focus()
-    const cursor = start + prefix.length + snippet.length
+    const cursor = start + prefix.length + value.length
     next?.setSelectionRange(cursor, cursor)
   })
 }
@@ -133,18 +142,13 @@ const quickProps = [
   <section class="advanced-editor">
     <div class="group-label">样式 · CSS</div>
 
-    <p v-if="isStylesheet" class="advanced-warning">
-      当前作用域已有完整样式表，P4 才会提供完整样式表编辑。
-    </p>
-
     <textarea
       ref="textarea"
       v-model="draft"
       class="advanced-code"
-      :readonly="isStylesheet"
       spellcheck="false"
-      aria-label="自定义 CSS 声明"
-      placeholder="padding-bottom: 8px;"
+      aria-label="自定义 CSS 样式表"
+      placeholder=".classic-section--skills {&#10;  color: red;&#10;}"
       @input="onInput"
     />
 
@@ -154,7 +158,6 @@ const quickProps = [
         :key="item.label"
         type="button"
         class="advanced-chip"
-        :disabled="isStylesheet"
         @click="insert(item.value)"
       >
         {{ item.label }}
@@ -196,7 +199,7 @@ const quickProps = [
 }
 
 .advanced-code {
-  min-height: 132px;
+  min-height: 160px;
   padding: 8px;
   resize: vertical;
   border: 1px solid var(--color-line);
@@ -211,18 +214,6 @@ const quickProps = [
 
 .advanced-code:focus {
   border-color: var(--color-accent);
-}
-
-.advanced-code[readonly] {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.advanced-warning {
-  margin: 0;
-  color: var(--color-warn);
-  font-size: var(--text-2xs);
-  line-height: 1.5;
 }
 
 .advanced-quick {

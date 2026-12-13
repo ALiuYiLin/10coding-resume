@@ -35,7 +35,7 @@ const ruleCount = computed(
 const selector = computed(() =>
   scope.value === 'section'
     ? `[data-resume-section="${sectionKey.value}"]`
-    : ':scope',
+    : '&',
 )
 const domPath = computed(() =>
   scope.value === 'section'
@@ -132,7 +132,7 @@ async function copySelector(): Promise<void> {
         </div>
         <pre class="advanced-dom__code">{{ domSnippet }}</pre>
         <p class="advanced-dom__hint">
-          {{ scope === 'section' ? `作用域：${sectionName}（包含跨页片段）` : '文档级 CSS 中 :scope 指向模板根节点' }}
+          {{ scope === 'section' ? `作用域：${sectionName}（包含跨页片段）` : '完整 CSS 会嵌套在模板实例根节点内；& 指向根节点' }}
         </p>
       </section>
 

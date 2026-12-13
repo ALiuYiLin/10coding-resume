@@ -138,7 +138,7 @@ const config = {
   advancedCss: {
     mode: 'stylesheet',
     css: `
-      :scope .classic-entry-meta {
+      .classic-entry-meta {
         letter-spacing: 0.2px;
       }
     `,
@@ -172,9 +172,24 @@ const config = {
 
 ### 作用域
 
-- 文档级 CSS 通过 `@scope ([data-resume-instance='...'])` 隔离。
-- 区块级 CSS 通过 `@scope ([data-resume-instance='...'] [data-resume-section='key'])` 隔离。
-- 文档级完整样式表中使用 `:scope` 指向模板根节点。
+- 文档级完整样式表会嵌套在 `[data-resume-instance='...']` 内，选择器相对实例根节点解析。
+- 区块级 `declarations` 会自动套用 `[data-resume-section='key']`。
+- 区块级 `stylesheet` 会嵌套在实例根节点内；作用域选择只用于定位和选择器提示，完整样式表应自行使用稳定选择器限定目标。
+- 在完整样式表中，`&` 指向实例根节点。
+
+示例：
+
+```css
+/* 完整样式表：按实例隔离 */
+.classic-section--projects {
+  border-left: 2px solid var(--classic-accent);
+}
+
+/* 需要直接指向实例根节点时 */
+& {
+  --classic-accent: #8A3B2E;
+}
+```
 
 ### 不与 Token 重复
 
@@ -194,18 +209,19 @@ const config = {
 
 ## 5. 当前状态
 
-P1 已完成：
+已完成：
 
 - 稳定 DOM 数据属性
 - 组件基础样式 + Token + `advancedCss` 的顺序覆盖
 - Section Tokens 从内联 style 改为实例级 CSS 规则
 - `advancedCss` 运行时注入
+- 文档级 / 区块级完整 CSS 按实例嵌套隔离
 - 画布与文档共用同一份生成的 CSS
+- web 高级面板的持久化与基础编辑
 
 尚未完成：
 
-- 高级设置 UI
-- CSS 持久化 / 版本恢复
+- 高级编辑器全屏与规则管理
 - 独立 `.css` 导出
 - PDF 导出样式注入
 - CSS 校验与错误提示
