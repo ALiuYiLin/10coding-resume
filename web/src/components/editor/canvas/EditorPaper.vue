@@ -50,6 +50,8 @@ const templateConfig = computed(() => ({
   sectionRule: design.value.sectionRule,
   sections: design.value.sectionStyles,
   tokens: design.value.tokens,
+  advancedCss: design.value.advancedCss,
+  cssVars: design.value.cssVars,
 }))
 const canvasEl = ref<HTMLElement>()
 

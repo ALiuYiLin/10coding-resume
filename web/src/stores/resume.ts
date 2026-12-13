@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { editorResume, type EditorResume } from '@/data/mock'
 import { customSectionKey, defaultSectionOrder } from '@10coding-resume/renderer'
 import type {
+  AdvancedCssConfig,
   HeaderVariant,
   SectionHeadVariant,
   SectionPresentation,
@@ -17,6 +18,7 @@ export interface SectionStyleSettings {
   head?: SectionHeadVariant
   presentation?: SectionPresentation
   rule?: boolean
+  advancedCss?: AdvancedCssConfig
 }
 
 export interface DesignSettings {
@@ -28,6 +30,9 @@ export interface DesignSettings {
   sectionRule?: boolean
   sectionStyles?: Record<string, SectionStyleSettings>
   tokens?: TemplateTokens
+  advancedCss?: AdvancedCssConfig
+  /** 兼容旧配置；高级 CSS 应优先使用 advancedCss。 */
+  cssVars?: Record<string, string>
 }
 
 const DEFAULT_DESIGN: DesignSettings = {
@@ -36,6 +41,7 @@ const DEFAULT_DESIGN: DesignSettings = {
   accent: '#14584a',
   sectionStyles: {},
   tokens: {},
+  cssVars: {},
 }
 
 function normalizeDesign(input?: Partial<DesignSettings> | null): DesignSettings {
@@ -47,6 +53,7 @@ function normalizeDesign(input?: Partial<DesignSettings> | null): DesignSettings
     theme: input?.theme ?? (legacyCompact ? 'brick' : undefined),
     sectionStyles: { ...input?.sectionStyles },
     tokens: { ...input?.tokens },
+    cssVars: { ...input?.cssVars },
   }
 }
 
@@ -269,6 +276,14 @@ export const useResumeStore = defineStore('resume', {
 
     setTokens(tokens: TemplateTokens) {
       this.setDesign({ tokens: { ...this.design.tokens, ...tokens } })
+    },
+
+    setDocumentAdvancedCss(value: AdvancedCssConfig) {
+      this.setDesign({ advancedCss: value })
+    },
+
+    setSectionAdvancedCss(key: string, value: AdvancedCssConfig) {
+      this.setSectionStyle(key, { advancedCss: value })
     },
 
     toggleSection(key: string) {

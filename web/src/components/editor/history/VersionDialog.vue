@@ -41,6 +41,8 @@ const templateConfig = computed(() => ({
   sectionRule: props.version?.design.sectionRule,
   sections: props.version?.design.sectionStyles,
   tokens: props.version?.design.tokens,
+  advancedCss: props.version?.design.advancedCss,
+  cssVars: props.version?.design.cssVars,
 }))
 
 const title = computed(() => {
